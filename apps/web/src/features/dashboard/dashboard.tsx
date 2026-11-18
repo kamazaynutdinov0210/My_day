@@ -44,7 +44,11 @@ export function Dashboard() {
   const events = useTodayEvents(range);
   const hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", hourCycle: "h23" }).format(now));
   const greeting = hour < 5 ? "Доброй ночи" : hour < 12 ? "Доброе утро" : hour < 18 ? "Добрый день" : "Добрый вечер";
-  const scheduled = (events.data ?? []).reduce((sum, e) => sum + Math.max(0, (Date.parse(e.endAt) - Date.parse(e.startAt)) / 60000), 0);
+  const scheduled = (events.data ?? []).reduce((sum, e) => {
+    const start = Date.parse(e.startAt);
+    const end = Date.parse(e.endAt);
+    return sum + Math.max(0, (end - start) / 60000);
+  }, 0);
 
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-6">
@@ -135,6 +139,8 @@ function TaskRow({ task }: { task: Task }) {
 function TasksSection({ overdueBefore }: { overdueBefore: string }) {
   const active = useActiveTasks();
   const overdue = useOverdueTasks(overdueBefore);
+  // Build once so the active-list filter below is O(n) instead of O(n*m).
+  const overdueIds = new Set((overdue.data?.items ?? []).map((t) => t.id));
   const retry = () => { void active.refetch(); void overdue.refetch(); };
   return (
     <Section title="Задачи" aside={overdue.data && overdue.data.pagination.totalItems > 0
@@ -150,7 +156,7 @@ function TasksSection({ overdueBefore }: { overdueBefore: string }) {
         ) : (
           <ul className="space-y-2.5">
             {overdue.data.items.map((t) => <TaskRow key={t.id} task={t} />)}
-            {active.data.items.filter((t) => !overdue.data.items.some((o) => o.id === t.id)).map((t) => <TaskRow key={t.id} task={t} />)}
+            {active.data.items.filter((t) => !overdueIds.has(t.id)).map((t) => <TaskRow key={t.id} task={t} />)}
           </ul>
         )
       )}

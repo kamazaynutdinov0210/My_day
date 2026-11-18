@@ -199,25 +199,6 @@ enum EntityType {
   ENCRYPTION_OPERATION
 }
 
-enum EncryptionOperationType {
-  ENCRYPT
-  DECRYPT
-  HASH
-  KEYGEN
-}
-
-enum EncryptionCategory {
-  SYMMETRIC
-  ASYMMETRIC
-  HASHING
-  KEY_DERIVATION
-}
-
-enum EncryptionStatus {
-  SUCCESS
-  FAILED
-}
-
 // ─────────────────────────────────────────────────────────────────────────
 // CORE: USER / SESSION
 // ─────────────────────────────────────────────────────────────────────────
@@ -239,7 +220,6 @@ model User {
   passwordResetTokens      PasswordResetToken[]
   emailVerificationTokens EmailVerificationToken[]
   oauthAccounts            OAuthAccount[]
-  encryptionHistories  EncryptionHistory[]
   tasks                Task[]
   projects             Project[]
   projectMemberships   ProjectMember[]
@@ -314,24 +294,6 @@ model OAuthAccount {
   @@unique([provider, providerUserId])
   @@index([userId])
   @@map("oauth_accounts")
-}
-
-model EncryptionHistory {
-  id            String                  @id @default(cuid())
-  userId        String
-  user          User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  operationType EncryptionOperationType
-  algorithm     String                  // "AES-256-GCM", "ChaCha20-Poly1305", "RSA-OAEP", "SHA-256", etc.
-  category      EncryptionCategory
-  dataType      String                  @default("TEXT") // "TEXT", "FILE", "JSON", "KEY"
-  status        EncryptionStatus        @default(SUCCESS)
-  metadata      Json?                   // non-sensitive operational metadata
-  createdAt     DateTime                @default(now())
-
-  @@index([userId, createdAt])
-  @@index([userId, algorithm])
-  @@index([userId, operationType])
-  @@map("encryption_histories")
 }
 
 // ─────────────────────────────────────────────────────────────────────────

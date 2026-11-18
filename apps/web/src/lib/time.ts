@@ -1,9 +1,22 @@
 // Display/range helpers. Candidates to move into packages/shared (Architect owns it).
 
+// Reuse Intl.DateTimeFormat instances: constructing them is relatively
+// expensive and these helpers run on every render of lists/dashboards.
+const _fmtCache = new Map<string, Intl.DateTimeFormat>();
+function cachedFormat(locale: string, options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
+  const key = locale + "|" + JSON.stringify(options);
+  let fmt = _fmtCache.get(key);
+  if (!fmt) {
+    fmt = new Intl.DateTimeFormat(locale, options);
+    _fmtCache.set(key, fmt);
+  }
+  return fmt;
+}
+
 /** UTC [from, to) bounds of "today" in the given IANA timezone. Assumes no DST shift within the day. */
 export function zonedDayRange(tz: string, now = new Date()): { from: string; to: string } {
-  const ymd = new Intl.DateTimeFormat("en-CA", { timeZone: tz }).format(now);
-  const parts = new Intl.DateTimeFormat("en-CA", {
+  const ymd = cachedFormat("en-CA", { timeZone: tz }).format(now);
+  const parts = cachedFormat("en-CA", {
     timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit",
     hour: "2-digit", minute: "2-digit", second: "2-digit",
   }).formatToParts(now);
@@ -15,14 +28,14 @@ export function zonedDayRange(tz: string, now = new Date()): { from: string; to:
 }
 
 export function minutesOfDay(iso: string, tz: string): number {
-  const parts = new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+  const parts = cachedFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
     .formatToParts(new Date(iso));
   const n = (t: string) => Number(parts.find((p) => p.type === t)?.value);
   return n("hour") * 60 + n("minute");
 }
 
 export function formatTime(iso: string, tz: string, locale = "ru-RU"): string {
-  return new Intl.DateTimeFormat(locale, { timeZone: tz, hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
+  return cachedFormat(locale, { timeZone: tz, hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
 }
 
 export function formatDuration(minutes: number): string {
@@ -32,7 +45,7 @@ export function formatDuration(minutes: number): string {
 
 /** Offset (wall clock minus UTC) of `tz` at the given instant, in ms. */
 function tzOffsetMs(instantMs: number, tz: string): number {
-  const parts = new Intl.DateTimeFormat("en-CA", {
+  const parts = cachedFormat("en-CA", {
     timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit",
     hour: "2-digit", minute: "2-digit", second: "2-digit",
   }).formatToParts(new Date(instantMs));
@@ -51,9 +64,9 @@ export function endOfZonedDay(ymd: string, tz: string): string {
 
 /** Calendar day (YYYY-MM-DD) of an instant in `tz`. */
 export function zonedYmd(iso: string, tz: string): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: tz }).format(new Date(iso));
+  return cachedFormat("en-CA", { timeZone: tz }).format(new Date(iso));
 }
 
 export function formatDueDate(iso: string, tz: string, locale = "ru-RU"): string {
-  return new Intl.DateTimeFormat(locale, { timeZone: tz, day: "numeric", month: "short" }).format(new Date(iso));
+  return cachedFormat(locale, { timeZone: tz, day: "numeric", month: "short" }).format(new Date(iso));
 }

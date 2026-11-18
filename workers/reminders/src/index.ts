@@ -10,7 +10,7 @@ async function processDueReminders() {
     take: 100,
   });
 
-  for (const reminder of due) {
+  await Promise.all(due.map(async (reminder) => {
     try {
       // Delivery is handled by the notifications layer; here we mark as sent.
       await prisma.reminder.update({
@@ -21,7 +21,7 @@ async function processDueReminders() {
     } catch (err) {
       console.error(`[reminders-worker] Failed to process ${reminder.id}`, err);
     }
-  }
+  }));
 }
 
 async function main() {

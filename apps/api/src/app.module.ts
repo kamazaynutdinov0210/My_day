@@ -11,8 +11,7 @@ import { RemindersModule } from './reminders/reminders.module';import { Calendar
 import { NotesModule } from './notes/notes.module';
 import { SearchModule } from './search/search.module';import { NotificationsModule } from './notifications/notifications.module';
 import { ActivityModule } from './activity/activity.module';
-import { AiModule } from './ai/ai.module';import { AnalyticsModule } from './analytics/analytics.module';import { CryptoModule } from './crypto/crypto.module';
-import { HealthModule } from './health/health.module';
+import { AiModule } from './ai/ai.module';import { AnalyticsModule } from './analytics/analytics.module';import { HealthModule } from './health/health.module';
 import { IntegrationsModule } from './integrations/integrations.module';import { TagsModule } from './tags/tags.module';
 import { EmailsModule } from './emails/emails.module';
 import { MessagesModule } from './messages/messages.module';
@@ -28,7 +27,6 @@ import { TimeEntriesModule } from './time-entries/time-entries.module';
     AnalyticsModule,
     AuthModule,
     BriefingModule,
-    CryptoModule,
     EmailsModule,
     HealthModule,
     IntegrationsModule,

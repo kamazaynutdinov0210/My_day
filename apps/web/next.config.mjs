@@ -1,5 +1,12 @@
 /** @type {import('next').NextConfig} */
+import path from "path";
+
 const nextConfig = {
+  outputFileTracingRoot: path.resolve(process.cwd()),
+  experimental: {
+    optimizePackageImports: ["@my-day/ui", "@my-day/types", "@my-day/api-client"],
+  },
+  poweredByHeader: false,
   // Workspace packages ship TypeScript sources.
   transpilePackages: ["@my-day/types", "@my-day/api-client", "@my-day/ui"],
 

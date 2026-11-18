@@ -10,7 +10,8 @@ export function Providers({ children }: { children: ReactNode }) {
       new QueryClient({
         defaultOptions: {
           queries: {
-            staleTime: 30_000,
+            staleTime: 60_000,
+            gcTime: 5 * 60_000,
             // A 401/403/404 will not fix itself on retry.
             retry: (count, error) => !(error instanceof ApiError && error.status >= 400 && error.status < 500) && count < 2,
           },

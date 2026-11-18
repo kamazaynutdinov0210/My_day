@@ -36,17 +36,28 @@ export class AnalyticsService {
       };
     });
 
-    // Build a simple 7-day trend
-    const trend: Array<{ date: string; completedTasks: number; focusMinutes: number }> = [];
-    for (let i = 6; i >= 0; i--) {
+    // Build a simple 7-day trend. Issue all day-counts concurrently instead of
+    // awaiting them one after another, so the overview endpoint is not
+    // serialized behind 7 round-trips to the database.
+    const trendDays = Array.from({ length: 7 }, (_, idx) => {
+      const i = 6 - idx;
       const day = new Date(now.getTime() - i * 86_400_000);
       const dayStart = new Date(day.getFullYear(), day.getMonth(), day.getDate());
       const dayEnd = new Date(dayStart.getTime() + 86_400_000);
-      const count = await this.prisma.task.count({
-        where: { userId, status: 'COMPLETED', completedAt: { gte: dayStart, lt: dayEnd } },
-      });
-      trend.push({ date: dayStart.toISOString().slice(0, 10), completedTasks: count, focusMinutes: 0 });
-    }
+      return { dayStart, dayEnd };
+    });
+    const counts = await Promise.all(
+      trendDays.map(({ dayStart, dayEnd }) =>
+        this.prisma.task.count({
+          where: { userId, status: 'COMPLETED', completedAt: { gte: dayStart, lt: dayEnd } },
+        }),
+      ),
+    );
+    const trend: Array<{ date: string; completedTasks: number; focusMinutes: number }> = trendDays.map(({ dayStart }, idx) => ({
+      date: dayStart.toISOString().slice(0, 10),
+      completedTasks: counts[idx] ?? 0,
+      focusMinutes: 0,
+    }));
 
     return {
       range: { from: fromDate.toISOString(), to: toDate.toISOString() },

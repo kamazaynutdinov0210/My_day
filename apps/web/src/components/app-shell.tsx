@@ -16,17 +16,10 @@ const NAV = [
       { href: "/", label: "My Day", icon: "☀️", ready: true },
       { href: "/tasks", label: "Tasks", icon: "✓", ready: true },
       { href: "/projects", label: "Projects", icon: "◈", ready: true },
+      { href: "/plans", label: "Plan Tracer", icon: "▦", ready: true },
       { href: "/calendar", label: "Calendar", icon: "▦", ready: true },
       { href: "/notes", label: "Notes", icon: "✎", ready: true },
       { href: "/reminders", label: "Reminders", icon: "⏰", ready: true },
-    ],
-  },
-  {
-    section: "Security",
-    items: [
-      { href: "/encryption", label: "Encryption", icon: "⬡", ready: true },
-      { href: "/encryption-history", label: "Encryption History", icon: "◷", ready: true },
-      { href: "/password-generator", label: "Password Generator", icon: "⊛", ready: true },
     ],
   },
   {

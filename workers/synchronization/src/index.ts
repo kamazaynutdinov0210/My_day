@@ -5,12 +5,12 @@ const POLL_INTERVAL_MS = 5 * 60 * 1000;
 
 async function sync() {
   const accounts = await prisma.integrationAccount.findMany({ where: { status: 'CONNECTED' } });
-  for (const account of accounts) {
-    await prisma.integrationAccount.update({
+  await Promise.all(accounts.map((account) =>
+    prisma.integrationAccount.update({
       where: { id: account.id },
       data: { lastSyncedAt: new Date(), lastError: null },
-    });
-  }
+    }),
+  ));
   if (accounts.length > 0) console.log(`[sync-worker] Synced ${accounts.length} integration accounts`);
 }
 
