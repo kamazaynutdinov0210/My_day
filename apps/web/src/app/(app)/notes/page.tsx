@@ -10,8 +10,17 @@ export default function NotesPage() {
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [tagIds, setTagIds] = useState<string[]>([]);
+  const [filterTagIds, setFilterTagIds] = useState<string[]>([]);
   const [newTag, setNewTag] = useState("");
-  const notes = useQuery({ queryKey: ["notes"], queryFn: () => api.notes.list({ page: 1, pageSize: 50 }) });
+  const notes = useQuery({
+    queryKey: ["notes", filterTagIds],
+    queryFn: () =>
+      api.notes.list({
+        page: 1,
+        pageSize: 50,
+        tagIds: filterTagIds.length ? filterTagIds : undefined,
+      }),
+  });
   const tags = useQuery({ queryKey: ["tags"], queryFn: () => api.tags.list() });
 
   const tagById = useMemo(() => new Map((tags.data ?? []).map((t) => [t.id, t])), [tags.data]);
@@ -43,6 +52,9 @@ export default function NotesPage() {
 
   const toggleTag = (id: string) =>
     setTagIds((prev) => (prev.includes(id) ? prev.filter((tagId) => tagId !== id) : [...prev, id]));
+
+  const toggleFilterTag = (id: string) =>
+    setFilterTagIds((prev) => (prev.includes(id) ? prev.filter((tagId) => tagId !== id) : [...prev, id]));
 
   return (
     <div className="p-4 md:p-8 space-y-6 max-w-4xl">
@@ -112,7 +124,46 @@ export default function NotesPage() {
         </Button>
       </div>
 
+      {(tags.data ?? []).length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-xs text-muted">Filter · any tag</span>
+          {(tags.data ?? []).map((tag) => {
+            const active = filterTagIds.includes(tag.id);
+            return (
+              <button
+                key={tag.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => toggleFilterTag(tag.id)}
+                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                  active
+                    ? "border-accent bg-accent text-accent-fg"
+                    : "border-line text-muted hover:border-accent hover:text-accent"
+                }`}
+              >
+                {tag.name}
+              </button>
+            );
+          })}
+          {filterTagIds.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setFilterTagIds([])}
+              className="text-xs text-muted underline-offset-2 hover:text-accent hover:underline"
+            >
+              Clear
+            </button>
+          )}
+        </div>
+      )}
+
       {notes.isPending && <p className="text-muted text-sm">Loading…</p>}
+
+      {!notes.isPending && (notes.data?.items ?? []).length === 0 && (
+        <p className="text-muted text-sm">
+          {filterTagIds.length > 0 ? "No notes with the selected tags." : "No notes yet."}
+        </p>
+      )}
 
       <div className="space-y-3">
         {(notes.data?.items ?? []).map((n) => (

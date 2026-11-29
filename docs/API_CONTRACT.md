@@ -185,7 +185,8 @@ DELETE /api/tags/:id                                              → { success:
 Tags are shared by tasks and notes: `CreateTaskInput`/`UpdateTaskInput` and
 `CreateNoteInput`/`UpdateNoteInput` accept `tagIds`, `TaskFilterParams` and
 `NoteFilterParams` accept `tagIds` for filtering, and `Task`/`Note` responses
-include the assigned `tagIds`.
+include the assigned `tagIds`. Multi-value `tagIds` filters match rows carrying
+_any_ of the given tags (OR), not all of them.
 
 ## 13. Activity log
 
