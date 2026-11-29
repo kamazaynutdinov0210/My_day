@@ -63,13 +63,15 @@ class WorkerModule {}
 async function processDueReminders(mailService: MailService) {
   const now = new Date();
 
-  // Atomically claim up to BATCH_SIZE due reminders using SKIP LOCKED
+  // Atomically claim up to BATCH_SIZE due reminders using SKIP LOCKED.
+  // Raw parameters arrive as text, so both enum comparisons need an explicit
+  // cast to "ReminderStatus" or Postgres rejects enum = text.
   const claimed = await prisma.$queryRaw<{ id: string }[]>`
     UPDATE "reminders"
-    SET "status" = ${ReminderStatus.PROCESSING}
+    SET "status" = ${ReminderStatus.PROCESSING}::"ReminderStatus"
     WHERE id IN (
       SELECT id FROM "reminders"
-      WHERE "status" = ${ReminderStatus.SCHEDULED}
+      WHERE "status" = ${ReminderStatus.SCHEDULED}::"ReminderStatus"
         AND "remindAt" <= ${now}
       ORDER BY "remindAt"
       LIMIT ${BATCH_SIZE}
