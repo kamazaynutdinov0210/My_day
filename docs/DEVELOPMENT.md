@@ -4,7 +4,7 @@
 
 Node.js ≥ 20, pnpm, Docker + Docker Compose. Copy `.env.example` to `.env`
 and fill in local values before running anything (`docker compose up`
-brings up Postgres/Redis with matching defaults for local dev).
+brings up Postgres with matching defaults for local dev).
 
 ## 2. Common commands
 
@@ -112,7 +112,7 @@ KNOWN ISSUES:
 1. **Architecture** — this phase. Architect AI produces `docs/`,
    `prisma/schema.prisma`, `packages/types/`, workspace config.
 2. **Foundation** — monorepo apps scaffolded (Next.js app, NestJS app),
-   Postgres/Redis/BullMQ wired, Docker images built for real, auth
+   Postgres wired, Docker images built for real, auth
    foundation, `packages/api-client`, `packages/ui` base.
 3. **Parallel features** — Backend, Frontend, Workers, Integrations,
    Analytics, AI Assistant AIs work concurrently against the stable

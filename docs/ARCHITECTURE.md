@@ -35,7 +35,7 @@ through "Changing the contract."
 | Backend | NestJS, TypeScript |
 | Database | PostgreSQL |
 | ORM | Prisma |
-| Cache / Queue | Redis, BullMQ |
+| Cache / Queue | Redis, BullMQ (target for the unimplemented worker domains; not deployed today — reminders run on PostgreSQL polling, see `docs/EVENTS.md` §1) |
 | API style | REST, documented via OpenAPI/Swagger |
 | Charts | Recharts |
 | Auth | HTTP-only secure session cookies (no client-side session storage) |

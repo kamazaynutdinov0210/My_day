@@ -182,6 +182,10 @@ GET    /api/tags                                                 → Tag[]
 POST   /api/tags                  { CreateTagInput }             → Tag
 DELETE /api/tags/:id                                              → { success: true, data: null }
 ```
+Tags are shared by tasks and notes: `CreateTaskInput`/`UpdateTaskInput` and
+`CreateNoteInput`/`UpdateNoteInput` accept `tagIds`, `TaskFilterParams` and
+`NoteFilterParams` accept `tagIds` for filtering, and `Task`/`Note` responses
+include the assigned `tagIds`.
 
 ## 13. Activity log
 
@@ -262,7 +266,7 @@ brief).
 ## 21. Health
 
 ```
-GET    /api/health                → { status: "ok", db: "ok" | "error", redis: "ok" | "error" }
+GET    /api/health                → { status: "ok" | "error", db: "ok" | "error" }
 ```
 Used by Docker health checks (`docker-compose.yml`).
 
@@ -273,21 +277,6 @@ rate limiting (`RATE_LIMIT_WINDOW_MS`, `RATE_LIMIT_MAX` in `.env.example`).
 Exceeding the limit returns `429` with `error.code = "RATE_LIMITED"`.
 
 ## 23. OpenAPI/Swagger
-
-## 24. Cryptography & Encryption History
-
-```
-GET    /api/crypto/algorithms                                         → EncryptionAlgorithmInfo[]
-POST   /api/crypto/encrypt        { EncryptInput }                    → EncryptResult
-POST   /api/crypto/decrypt        { DecryptInput }                    → DecryptResult
-POST   /api/crypto/hash           { HashInput }                       → HashResult
-POST   /api/crypto/generate-keypair { KeyPairInput }                  → KeyPairResult
-GET    /api/crypto/history        ?EncryptionHistoryFilterParams + pg → EncryptionHistoryItem[]
-GET    /api/crypto/history/:id                                        → EncryptionHistoryItem
-DELETE /api/crypto/history/:id                                        → { success: true, data: null }
-DELETE /api/crypto/history                                            → { success: true, count: number }
-```
-Security rule: `EncryptResult`, `DecryptResult`, and `HashResult` return processed data to the active caller only. Plaintext, passwords, encryption keys, and private keys are NEVER persisted to `EncryptionHistory` or server logs. Only operational metadata (algorithm, duration, payload size, timestamp, status) is stored.
 
 `apps/api` exposes live Swagger UI at `/api/docs` and a machine-readable
 spec at `/api/docs-json`, generated from NestJS decorators, kept in sync

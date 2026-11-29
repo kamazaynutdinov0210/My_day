@@ -1,6 +1,6 @@
 # My Day — Personal Productivity OS
 
-My Day is a full-stack personal productivity operating system with task management, projects, calendar, notes, reminders, notifications, analytics, integrations, AI assistant, encryption tools, password generation, and encryption history.
+My Day is a full-stack personal productivity operating system with task management, projects, calendar, notes, reminders, notifications, analytics, integrations, and an AI assistant.
 
 ## Tech Stack
 
@@ -41,7 +41,6 @@ docs/
 - Node.js >= 20
 - pnpm 9
 - PostgreSQL
-- Redis (optional, for workers)
 
 ### Install
 
@@ -90,7 +89,6 @@ See `docs/deployment/` for hosting comparison, architecture, guide, mobile/PWA, 
 - Argon2 password hashing
 - Secure password recovery tokens
 - User-scoped data access
-- Encryption history sanitization
 
 ## License
 

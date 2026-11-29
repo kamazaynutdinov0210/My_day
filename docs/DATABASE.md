@@ -18,8 +18,8 @@ Prisma's `$queryRaw` with parameterized input.
 User
  ├── Session[]
  ├── PasswordResetToken[]
+ ├── EmailVerificationToken[]
  ├── OAuthAccount[]
- ├── EncryptionHistory[]
  ├── Task[] ───────────────┐
  ├── Project[] (owner) ────┤
  ├── ProjectMember[]       │
@@ -51,6 +51,10 @@ Task
  ├── Reminder[]
  └── TimeEntry[]
 
+Note
+ ├── Project? (belongs to)
+ └── NoteTag[] ─ Tag
+
 CalendarEvent
  ├── Project? (belongs to)
  └── Reminder[]
@@ -61,11 +65,11 @@ Integration (catalog, one row per provider)
 
 ## 3. Entities (§9 of the brief)
 
-`User`, `Session`, `PasswordResetToken`, `OAuthAccount`, `EncryptionHistory`,
+`User`, `Session`, `PasswordResetToken`, `EmailVerificationToken`, `OAuthAccount`,
 `Task`, `TaskComment`, `Project`, `ProjectMember`, `CalendarEvent`, `Reminder`,
-`Notification`, `Note`, `Tag`, `TaskTag`, `ProjectTag`, `ActivityLog`,
+`Notification`, `Note`, `Tag`, `TaskTag`, `ProjectTag`, `NoteTag`, `ActivityLog`,
 `Integration`, `IntegrationAccount`, `Message`, `EmailMessage`, `DailyBriefing`,
-`TimeEntry`, `AnalyticsSnapshot` — all defined in `prisma/schema.prisma`. 24 models
+`TimeEntry`, `AnalyticsSnapshot` — all defined in `prisma/schema.prisma`. 25 models
 total; see that file for exact fields, types, and indexes.
 
 ## 4. Notable design decisions
@@ -76,9 +80,6 @@ total; see that file for exact fields, types, and indexes.
   SHA-256 hashes (`PasswordResetToken.tokenHash`). Raw tokens are never stored
   or logged. Single-use and time-limited. Resetting a password immediately
   revokes all existing sessions.
-- **Encryption History**: Persisted in PostgreSQL per user. Never stores
-  plaintext, decrypted output, encryption keys, or private key material.
-  Only metadata (algorithm, operation type, duration, byte size) is stored.
 - **OAuth Accounts**: Stored in `OAuthAccount` linked to the user account,
   enabling passwordless Google authentication while keeping account ownership
   coherent and isolated.
@@ -96,10 +97,14 @@ total; see that file for exact fields, types, and indexes.
 - **Recurrence**: `recurrenceFreq` enum covers common cases; `recurrenceRule`
   stores an RFC 5545 `RRULE` string for `CUSTOM` or anything the enum can't
   express, avoiding a second recurrence table in the MVP.
-- **Reminders are server-side**: `Reminder.jobId` links a row to its BullMQ
-  job so the reminder survives process restarts (queue is Redis-backed);
-  see `docs/EVENTS.md`. No `setTimeout`/`setInterval` reminder path exists
-  in this schema or is permitted anywhere in the app (§14 of the brief).
+- **Reminders are server-side**: the `Reminder` row itself is the durable
+  job — `workers/reminders` claims due rows directly from PostgreSQL with
+  `FOR UPDATE SKIP LOCKED` and moves them through
+  `SCHEDULED → PROCESSING → SENT`, so a pending reminder survives process
+  restarts; see `docs/EVENTS.md`. The legacy `jobId` column was dropped in
+  migration `20261129010000_drop_reminder_job_id`. No
+  `setTimeout`/`setInterval` reminder path exists in this schema or is
+  permitted anywhere in the app (§14 of the brief).
 - **Integration credentials**: `IntegrationAccount.accessTokenEnc` /
   `refreshTokenEnc` are stored encrypted at rest (encryption key from env,
   never the token itself) and are never selected into any API response —
@@ -143,11 +148,12 @@ explicit opt-in flag documented separately.
 
 ## 8. Persistence guarantee
 
-Because all state lives in PostgreSQL (entities) and Redis (BullMQ job
-queue, itself backed by its own persistence/AOF configuration in
-`docker-compose.yml`), a browser reload, an `apps/api` restart, or a
-`workers/*` restart never loses task/project/event/reminder data or
-in-flight background jobs — the central requirement in §1 of the brief.
+Because all state — entities as well as pending work, since due reminders
+are claimed straight out of the `reminders` table — lives in PostgreSQL
+(the only stateful service in `docker-compose.yml`), a browser reload, an
+`apps/api` restart, or a `workers/*` restart never loses
+task/project/event/reminder data or in-flight background work — the central
+requirement in §1 of the brief.
 
 ## 9. Full-text search (Notes)
 

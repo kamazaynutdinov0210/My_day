@@ -80,7 +80,8 @@ OAuth; the bot token lives only in `TELEGRAM_BOT_TOKEN`.
 
 Two paths populate local data from a provider:
 
-1. **Poll**: `integrations.sync` BullMQ job runs on a schedule per
+1. **Poll**: `integrations.sync` (target BullMQ queue, not implemented in
+   Phase 1 — nothing enqueues or drains it yet) runs on a schedule per
    `IntegrationAccount`, calling the adapter's `syncEvents`/equivalent
    method and upserting rows (`Message`, `EmailMessage`,
    `CalendarEvent`) using the provider's `externalId` for idempotency.

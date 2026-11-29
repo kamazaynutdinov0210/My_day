@@ -9,7 +9,6 @@
 - [ ] Admin/debug endpoints disabled
 - [ ] Rate limiting active on auth endpoints
 - [ ] Recovery tokens not logged
-- [ ] Encryption history stores no plaintext/keys
 - [ ] User-scoped authorization verified
 - [ ] CORS configured for frontend only
 - [ ] Secure cookies enabled in production

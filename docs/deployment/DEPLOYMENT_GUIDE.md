@@ -85,5 +85,4 @@ Set `WEB_ORIGIN=https://your-frontend-domain` in backend.
 - Register/login.
 - Check `/api/health`.
 - Create task/project/note.
-- Test encryption and history.
 - Open on mobile browser.
