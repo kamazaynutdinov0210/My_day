@@ -15,9 +15,6 @@ export class HealthController {
       db = 'error';
     }
 
-    const redis: 'ok' | 'error' = process.env.REDIS_URL ? 'ok' : 'error';
-    const status = db === 'ok' && redis === 'ok' ? 'ok' : 'error';
-
-    return { success: true, data: { status, db, redis } };
+    return { success: true, data: { status: db, db } };
   }
 }

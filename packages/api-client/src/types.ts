@@ -13,4 +13,4 @@ export interface SearchResults {
   emails: EmailMessage[];
 }
 export interface UnreadCount { count: number }
-export interface HealthStatus { status: "ok"; db: "ok" | "error"; redis: "ok" | "error" }
+export interface HealthStatus { status: "ok" | "error"; db: "ok" | "error" }
