@@ -72,6 +72,7 @@ enum RecurrenceFrequency {
 
 enum ReminderStatus {
   SCHEDULED
+  PROCESSING
   SENT
   DISMISSED
   FAILED
@@ -454,6 +455,7 @@ model Note {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  tags NoteTag[]
 
   // Reserved for future semantic search (see docs/AI_CONTRACT.md §Knowledge Search):
   // embedding vector storage will be added via a separate NoteEmbedding model
@@ -482,9 +484,6 @@ model Reminder {
   task         Task?           @relation(fields: [taskId], references: [id], onDelete: Cascade)
   eventId      String?
   event        CalendarEvent?  @relation(fields: [eventId], references: [id], onDelete: Cascade)
-
-  // BullMQ job id backing this reminder, so the worker can locate/cancel it.
-  jobId        String?
 
   createdAt    DateTime        @default(now())
   updatedAt    DateTime        @updatedAt
@@ -531,6 +530,7 @@ model Tag {
 
   taskTags    TaskTag[]
   projectTags ProjectTag[]
+  noteTags    NoteTag[]
 
   @@unique([userId, name])
   @@map("tags")
@@ -554,6 +554,16 @@ model ProjectTag {
 
   @@id([projectId, tagId])
   @@map("project_tags")
+}
+
+model NoteTag {
+  noteId String
+  note   Note   @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  tagId  String
+  tag    Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([noteId, tagId])
+  @@map("note_tags")
 }
 
 // ─────────────────────────────────────────────────────────────────────────

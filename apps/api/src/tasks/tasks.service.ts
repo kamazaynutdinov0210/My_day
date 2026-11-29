@@ -7,6 +7,14 @@ import type { CreateTaskDto } from './dto/create-task.dto';
 import type { ListTasksQuery } from './dto/list-tasks.query';
 import type { UpdateTaskDto } from './dto/update-task.dto';
 
+const WITH_TAGS = { tags: { select: { tagId: true } } } as const;
+
+/** Flattens the TaskTag join rows into the `tagIds` shape the shared Task type exposes. */
+function withTagIds<T extends { tags?: { tagId: string }[] }>(task: T) {
+  const { tags, ...rest } = task;
+  return { ...rest, tagIds: (tags ?? []).map((tag) => tag.tagId) };
+}
+
 @Injectable()
 export class TasksService {
   constructor(private readonly prisma: PrismaService, private readonly activity: ActivityService) {}
@@ -17,10 +25,10 @@ export class TasksService {
     const where = this.buildWhere(userId, query);
     const skip = (page - 1) * pageSize;
     const [items, total] = await this.prisma.$transaction([
-      this.prisma.task.findMany({ where, orderBy: [{ dueDate: 'asc' }, { createdAt: 'desc' }], skip, take: pageSize }),
+      this.prisma.task.findMany({ where, include: WITH_TAGS, orderBy: [{ dueDate: 'asc' }, { createdAt: 'desc' }], skip, take: pageSize }),
       this.prisma.task.count({ where }),
     ]);
-    return { items, page, pageSize, total };
+    return { items: items.map(withTagIds), page, pageSize, total };
   }
 
   /** Marks a task completed (POST /tasks/:id/complete). Reuses update() so completedAt and the activity log stay consistent. */
@@ -54,9 +62,9 @@ export class TasksService {
   }
 
   async get(userId: string, id: string) {
-    const task = await this.prisma.task.findFirst({ where: { id, userId } });
+    const task = await this.prisma.task.findFirst({ where: { id, userId }, include: WITH_TAGS });
     if (!task) throw new NotFoundException('Task not found');
-    return task;
+    return withTagIds(task);
   }
 
   async create(userId: string, dto: CreateTaskDto) {
@@ -65,6 +73,9 @@ export class TasksService {
     }
     if (dto.projectId) {
       await this.assertProjectMembership(userId, dto.projectId);
+    }
+    if (dto.tagIds?.length) {
+      await this.assertOwnedTags(userId, dto.tagIds);
     }
 
     const task = await this.prisma.task.create({
@@ -81,11 +92,13 @@ export class TasksService {
         parentTaskId: dto.parentTaskId,
         recurrenceFreq: dto.recurrenceFreq,
         recurrenceRule: dto.recurrenceRule,
+        ...(dto.tagIds?.length ? { tags: { create: dto.tagIds.map((tagId) => ({ tagId })) } } : {}),
       },
+      include: WITH_TAGS,
     });
 
     await this.activity.create({ userId, action: 'TASK_CREATED', entityType: 'TASK', entityId: task.id });
-    return task;
+    return withTagIds(task);
   }
 
   async update(userId: string, id: string, dto: UpdateTaskDto) {
@@ -95,6 +108,7 @@ export class TasksService {
       await this.assertOwnedTask(userId, dto.parentTaskId);
     }
     if (dto.projectId) await this.assertProjectMembership(userId, dto.projectId);
+    if (dto.tagIds?.length) await this.assertOwnedTags(userId, dto.tagIds);
 
     const status = dto.status ?? current.status;
     const completedAt =
@@ -119,8 +133,12 @@ export class TasksService {
         ...(dto.parentTaskId !== undefined ? { parentTaskId: dto.parentTaskId } : {}),
         ...(dto.recurrenceFreq !== undefined ? { recurrenceFreq: dto.recurrenceFreq } : {}),
         ...(dto.recurrenceRule !== undefined ? { recurrenceRule: dto.recurrenceRule } : {}),
+        ...(dto.tagIds !== undefined
+          ? { tags: { deleteMany: {}, create: dto.tagIds.map((tagId) => ({ tagId })) } }
+          : {}),
         completedAt,
       },
+      include: WITH_TAGS,
     });
 
     await this.activity.create({
@@ -129,7 +147,7 @@ export class TasksService {
       entityType: 'TASK',
       entityId: task.id,
     });
-    return task;
+    return withTagIds(task);
   }
 
   async remove(userId: string, id: string) {
@@ -137,6 +155,13 @@ export class TasksService {
     await this.prisma.task.delete({ where: { id } });
     await this.activity.create({ userId, action: 'TASK_DELETED', entityType: 'TASK', entityId: id });
     return { deleted: true };
+  }
+
+  private async assertOwnedTags(userId: string, tagIds: string[]) {
+    const unique = [...new Set(tagIds)];
+    if (!unique.length) return;
+    const count = await this.prisma.tag.count({ where: { userId, id: { in: unique } } });
+    if (count !== unique.length) throw new BadRequestException('Tag not found');
   }
 
   private async assertOwnedTask(userId: string, taskId: string) {

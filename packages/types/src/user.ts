@@ -33,12 +33,7 @@ export interface AuthRegisterInput {
 }
 
 export interface GoogleAuthInput {
-  credential?: string;
-  code?: string;
-  redirectUri?: string;
-  name?: string;
-  email?: string;
-  photoUrl?: string;
+  credential: string;
 }
 
 export interface ForgotPasswordInput {
