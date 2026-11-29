@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { AuthService } from './auth.service';
+import { BadRequestException, ConflictException, UnauthorizedException } from '@nestjs/common';
 
 describe('AuthService', () => {
   it('prevents account enumeration on forgot password request', async () => {
@@ -15,7 +16,7 @@ describe('AuthService', () => {
 
     const result = await service.forgotPassword({ email: 'nonexistent@example.com' });
     expect(result.success).toBe(true);
-    expect(result.message).toContain('If that email is registered');
+    expect(result.data?.message).toContain('If that email is registered');
     expect(prisma.passwordResetToken.create).not.toHaveBeenCalled();
   });
 
@@ -104,10 +105,21 @@ describe('AuthService', () => {
     );
   });
 
-  it('authenticates with Google OAuth, creating user and OAuth account if new', async () => {
-    const prisma = {
+  // SEC-01: Google OAuth security tests
+  describe('googleAuth', () => {
+    const mockResponse = { cookie: vi.fn(), clearCookie: vi.fn() };
+    const mockGooglePayload = {
+      sub: 'google-sub-123',
+      email: 'googleuser@gmail.com',
+      email_verified: true,
+      name: 'Google User',
+      picture: 'https://example.com/avatar.jpg',
+    };
+
+    const createMockPrisma = (overrides = {}) => ({
       oAuthAccount: {
         findUnique: vi.fn().mockResolvedValue(null),
+        create: vi.fn().mockResolvedValue({}),
       },
       user: {
         findUnique: vi.fn().mockResolvedValue(null),
@@ -121,28 +133,120 @@ describe('AuthService', () => {
       session: {
         create: vi.fn().mockResolvedValue({ id: 's-1' }),
       },
-    };
-    const service = new AuthService(prisma as never);
-    const mockResponse = {
-      cookie: vi.fn(),
-      clearCookie: vi.fn(),
-    };
+      ...overrides,
+    });
 
-    const res = await service.googleAuth(
-      {
-        email: 'googleuser@gmail.com',
-        name: 'Google User',
-      },
-      mockResponse as never,
-    );
+    it('rejects when GOOGLE_CLIENT_ID is not configured', async () => {
+      const service = new AuthService(createMockPrisma() as never);
+      await expect(service.googleAuth({ credential: 'some-token' }, mockResponse as never))
+        .rejects.toThrow(BadRequestException);
+    });
 
-    expect(res.success).toBe(true);
-    expect(res.data.user.email).toBe('googleuser@gmail.com');
-    expect(mockResponse.cookie).toHaveBeenCalledWith(
-      'my_day_session',
-      expect.any(String),
-      expect.objectContaining({ httpOnly: true }),
-    );
+    it('rejects invalid/unsigned Google credential', async () => {
+      const prisma = createMockPrisma();
+      const service = new AuthService(prisma as never);
+      // Manually inject a googleClient that will reject
+      (service as unknown as { googleClient: { verifyIdToken: ReturnType<typeof vi.fn> } }).googleClient = {
+        verifyIdToken: vi.fn().mockRejectedValue(new Error('Invalid token')),
+      };
+      await expect(service.googleAuth({ credential: 'invalid-token' }, mockResponse as never))
+        .rejects.toThrow(UnauthorizedException);
+    });
+
+    it('rejects credential with unverified email', async () => {
+      const prisma = createMockPrisma();
+      const service = new AuthService(prisma as never);
+      (service as unknown as { googleClient: { verifyIdToken: ReturnType<typeof vi.fn> } }).googleClient = {
+        verifyIdToken: vi.fn().mockResolvedValue({
+          getPayload: () => ({ ...mockGooglePayload, email_verified: false }),
+        }),
+      };
+      await expect(service.googleAuth({ credential: 'valid-token' }, mockResponse as never))
+        .rejects.toThrow(UnauthorizedException);
+    });
+
+    it('creates new user with verified email when Google account is new', async () => {
+      const prisma = createMockPrisma();
+      const service = new AuthService(prisma as never);
+      (service as unknown as { googleClient: { verifyIdToken: ReturnType<typeof vi.fn> } }).googleClient = {
+        verifyIdToken: vi.fn().mockResolvedValue({
+          getPayload: () => mockGooglePayload,
+        }),
+      };
+
+      const res = await service.googleAuth({ credential: 'valid-token' }, mockResponse as never);
+
+      expect(res.success).toBe(true);
+      expect(res.data.user.email).toBe('googleuser@gmail.com');
+      expect(mockResponse.cookie).toHaveBeenCalledWith(
+        'my_day_session',
+        expect.any(String),
+        expect.objectContaining({ httpOnly: true }),
+      );
+      expect(prisma.user.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({ emailVerified: true }),
+        }),
+      );
+    });
+
+    it('links Google to existing user only when email is verified', async () => {
+      const existingUser = { id: 'u-existing', email: 'googleuser@gmail.com', emailVerified: true };
+      const prisma = createMockPrisma({
+        oAuthAccount: { findUnique: vi.fn().mockResolvedValue(null), create: vi.fn().mockResolvedValue({}) },
+        user: { findUnique: vi.fn().mockResolvedValue(existingUser) },
+      });
+      const service = new AuthService(prisma as never);
+      (service as unknown as { googleClient: { verifyIdToken: ReturnType<typeof vi.fn> } }).googleClient = {
+        verifyIdToken: vi.fn().mockResolvedValue({
+          getPayload: () => mockGooglePayload,
+        }),
+      };
+
+      const res = await service.googleAuth({ credential: 'valid-token' }, mockResponse as never);
+
+      expect(res.success).toBe(true);
+      expect(prisma.oAuthAccount.create).toHaveBeenCalledWith(
+        expect.objectContaining({ data: expect.objectContaining({ userId: 'u-existing' }) }),
+      );
+    });
+
+    it('rejects linking Google to existing user with unverified email', async () => {
+      const existingUser = { id: 'u-existing', email: 'googleuser@gmail.com', emailVerified: false };
+      const prisma = createMockPrisma({
+        oAuthAccount: { findUnique: vi.fn().mockResolvedValue(null) },
+        user: { findUnique: vi.fn().mockResolvedValue(existingUser) },
+      });
+      const service = new AuthService(prisma as never);
+      (service as unknown as { googleClient: { verifyIdToken: ReturnType<typeof vi.fn> } }).googleClient = {
+        verifyIdToken: vi.fn().mockResolvedValue({
+          getPayload: () => mockGooglePayload,
+        }),
+      };
+
+      await expect(service.googleAuth({ credential: 'valid-token' }, mockResponse as never))
+        .rejects.toThrow(ConflictException);
+    });
+
+    it('logs in existing OAuth account', async () => {
+      const existingUser = { id: 'u-oauth', email: 'googleuser@gmail.com', emailVerified: true };
+      const prisma = createMockPrisma({
+        oAuthAccount: {
+          findUnique: vi.fn().mockResolvedValue({ user: existingUser, providerUserId: 'google-sub-123' }),
+        },
+      });
+      const service = new AuthService(prisma as never);
+      (service as unknown as { googleClient: { verifyIdToken: ReturnType<typeof vi.fn> } }).googleClient = {
+        verifyIdToken: vi.fn().mockResolvedValue({
+          getPayload: () => mockGooglePayload,
+        }),
+      };
+
+      const res = await service.googleAuth({ credential: 'valid-token' }, mockResponse as never);
+
+      expect(res.success).toBe(true);
+      expect(res.data.user.id).toBe('u-oauth');
+      expect(prisma.user.create).not.toHaveBeenCalled();
+    });
   });
 });
-

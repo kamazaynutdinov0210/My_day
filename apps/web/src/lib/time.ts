@@ -1,3 +1,5 @@
+import { zonedLocalToUtc as sharedZonedLocalToUtc } from '@my-day/types';
+
 // Display/range helpers. Candidates to move into packages/shared (Architect owns it).
 
 // Reuse Intl.DateTimeFormat instances: constructing them is relatively
@@ -69,4 +71,13 @@ export function zonedYmd(iso: string, tz: string): string {
 
 export function formatDueDate(iso: string, tz: string, locale = "ru-RU"): string {
   return cachedFormat(locale, { timeZone: tz, day: "numeric", month: "short" }).format(new Date(iso));
+}
+
+/**
+ * Convert a local datetime string (from <input type="datetime-local">) to UTC ISO string
+ * in the given IANA timezone. Handles DST transitions with two-pass correction.
+ * Input format: "YYYY-MM-DDTHH:mm" or "YYYY-MM-DDTHH:mm:ss"
+ */
+export function zonedLocalToUtc(local: string, tz: string): string {
+  return sharedZonedLocalToUtc(local, tz).toISOString();
 }

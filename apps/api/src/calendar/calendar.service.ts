@@ -1,13 +1,18 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { ActivityService } from '../activity/activity.service';
+import { OwnershipService } from '../common/ownership.service';
 import type { CreateEventDto } from './dto/create-event.dto';
 import type { ListEventsQuery } from './dto/list-events.query';
 import type { UpdateEventDto } from './dto/update-event.dto';
 
 @Injectable()
 export class CalendarService {
-  constructor(private readonly prisma: PrismaService, private readonly activity: ActivityService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly activity: ActivityService,
+    private readonly ownership: OwnershipService,
+  ) {}
 
   /** Events overlapping [from, to). Returns the plain array the contract expects (not paginated). */
   list(userId: string, query: Partial<ListEventsQuery> = {}) {
@@ -36,6 +41,15 @@ export class CalendarService {
     const endAt = new Date(dto.endAt);
     if (endAt <= startAt) throw new BadRequestException('endAt must be after startAt');
 
+    if (dto.projectId) await this.ownership.assertProjectMembership(userId, dto.projectId);
+
+    // Default to user's timezone if not provided
+    let timezone = dto.timezone;
+    if (!timezone) {
+      const user = await this.prisma.user.findUnique({ where: { id: userId }, select: { timezone: true } });
+      timezone = user?.timezone ?? 'Asia/Tashkent';
+    }
+
     const event = await this.prisma.calendarEvent.create({
       data: {
         userId,
@@ -43,7 +57,7 @@ export class CalendarService {
         description: dto.description,
         startAt,
         endAt,
-        timezone: dto.timezone,
+        timezone,
         location: dto.location,
         category: dto.category,
         priority: dto.priority,
@@ -62,6 +76,8 @@ export class CalendarService {
     const startAt = dto.startAt !== undefined ? new Date(dto.startAt) : current.startAt;
     const endAt = dto.endAt !== undefined ? new Date(dto.endAt) : current.endAt;
     if (endAt <= startAt) throw new BadRequestException('endAt must be after startAt');
+
+    if (dto.projectId) await this.ownership.assertProjectMembership(userId, dto.projectId);
 
     const event = await this.prisma.calendarEvent.update({
       where: { id },

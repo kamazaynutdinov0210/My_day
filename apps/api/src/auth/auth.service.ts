@@ -10,6 +10,7 @@ import type { RegisterDto } from './dto/register.dto';
 import type { GoogleAuthDto } from './dto/google-auth.dto';
 import type { ForgotPasswordDto } from './dto/forgot-password.dto';
 import type { ResetPasswordDto } from './dto/reset-password.dto';
+import { OAuth2Client } from 'google-auth-library';
 
 const SESSION_COOKIE = 'my_day_session';
 const CSRF_COOKIE = 'my_day_csrf';
@@ -19,8 +20,14 @@ const DEFAULT_TIMEZONE = 'Asia/Tashkent';
 @Injectable()
 export class AuthService {
   private readonly logger = new Logger(AuthService.name);
+  private readonly googleClient: OAuth2Client | null = null;
 
-  constructor(private readonly prisma: PrismaService, private readonly mailService?: MailService) {}
+  constructor(private readonly prisma: PrismaService, private readonly mailService?: MailService) {
+    const clientId = process.env.GOOGLE_CLIENT_ID;
+    if (clientId) {
+      this.googleClient = new OAuth2Client(clientId);
+    }
+  }
   async register(dto: RegisterDto, response: Response) {
     const email = dto.email.trim().toLowerCase();
     const existing = await this.prisma.user.findUnique({ where: { email } });
@@ -55,47 +62,39 @@ export class AuthService {
   }
 
   async googleAuth(dto: GoogleAuthDto, response: Response) {
-    let email = dto.email?.trim().toLowerCase();
-    let name = dto.name?.trim();
-    let googleSub = dto.credential || dto.code || randomBytes(16).toString('hex');
-    let avatarUrl = dto.photoUrl;
-
-    // Verify/decode Google ID Token (JWT) if credential is provided.
-    if (dto.credential) {
-      let verified = false;
-      try {
-        const res = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(dto.credential)}`);
-        if (res.ok) {
-          const payload = await res.json() as Record<string, unknown>;
-          if (payload.email) email = String(payload.email).trim().toLowerCase();
-          if (payload.name) name = String(payload.name).trim();
-          if (payload.sub) googleSub = String(payload.sub);
-          if (payload.picture) avatarUrl = String(payload.picture);
-          verified = true;
-        }
-      } catch {
-        verified = false;
-      }
-
-      if (!verified) {
-        try {
-          const parts = dto.credential.split('.');
-          if (parts.length === 3) {
-            const payloadJson = Buffer.from(parts[1]!, 'base64url').toString('utf8');
-            const payload = JSON.parse(payloadJson);
-            if (payload.email) email = String(payload.email).trim().toLowerCase();
-            if (payload.name) name = String(payload.name).trim();
-            if (payload.sub) googleSub = String(payload.sub);
-            if (payload.picture) avatarUrl = String(payload.picture);
-          }
-        } catch (e) {
-          this.logger.warn(`Failed to parse Google credential token: ${e instanceof Error ? e.message : e}`);
-        }
-      }
+    if (!this.googleClient) {
+      throw new BadRequestException('Google sign-in is not configured');
     }
 
-    if (!email) {
-      throw new BadRequestException('Google authentication failed: email is required');
+    let payload: { sub: string; email: string; email_verified: boolean; name?: string; picture?: string };
+    try {
+      const ticket = await this.googleClient.verifyIdToken({
+        idToken: dto.credential,
+        audience: process.env.GOOGLE_CLIENT_ID,
+      });
+      const googlePayload = ticket.getPayload();
+      if (!googlePayload) {
+        throw new UnauthorizedException('Invalid Google credential');
+      }
+      payload = {
+        sub: googlePayload.sub,
+        email: googlePayload.email!,
+        email_verified: googlePayload.email_verified ?? false,
+        name: googlePayload.name,
+        picture: googlePayload.picture,
+      };
+    } catch (err) {
+      this.logger.warn(`Google ID token verification failed: ${err instanceof Error ? err.message : err}`);
+      throw new UnauthorizedException('Invalid or expired Google credential');
+    }
+
+    const email = payload.email.trim().toLowerCase();
+    const googleSub = payload.sub;
+    const name = payload.name?.trim();
+    const avatarUrl = payload.picture;
+
+    if (!payload.email_verified) {
+      throw new UnauthorizedException('Google account email is not verified');
     }
 
     // Check if OAuth account exists
@@ -116,6 +115,12 @@ export class AuthService {
       const existingUser = await this.prisma.user.findUnique({ where: { email } });
 
       if (existingUser) {
+        // Link only if the existing user has verified email (B5 default)
+        if (!existingUser.emailVerified) {
+          throw new ConflictException(
+            'An account with this email exists but is not verified. Please sign in with your password and link Google in your profile settings.',
+          );
+        }
         user = existingUser;
         // Link OAuth account
         await this.prisma.oAuthAccount.create({
@@ -138,6 +143,7 @@ export class AuthService {
             name: name || email.split('@')[0] || 'Google User',
             avatarUrl: avatarUrl || null,
             timezone: DEFAULT_TIMEZONE,
+            emailVerified: true, // Google verified the email
             oauthAccounts: {
               create: {
                 provider: 'google',
@@ -182,13 +188,13 @@ export class AuthService {
 
     return {
       success: true,
-      message: 'If that email is registered in our system, a password reset link has been sent.',
+      data: { message: 'If that email is registered in our system, a password reset link has been sent.' },
     };
   }
 
   async verifyResetToken(token: string) {
     if (!token || typeof token !== 'string') {
-      return { success: true, valid: false };
+      return { success: true, data: { valid: false } };
     }
 
     const tokenHash = this.hashToken(token.trim());
@@ -202,13 +208,12 @@ export class AuthService {
     });
 
     if (!record) {
-      return { success: true, valid: false };
+      return { success: true, data: { valid: false } };
     }
 
     return {
       success: true,
-      valid: true,
-      email: record.user.email,
+      data: { valid: true, email: record.user.email },
     };
   }
 
@@ -246,7 +251,7 @@ export class AuthService {
 
     return {
       success: true,
-      message: 'Your password has been successfully updated. Please log in with your new password.',
+      data: { message: 'Your password has been successfully updated. Please log in with your new password.' },
     };
   }
 
@@ -267,7 +272,7 @@ export class AuthService {
       this.prisma.emailVerificationToken.update({ where: { id: record.id }, data: { usedAt: new Date() } }),
     ]);
 
-    return { success: true, message: 'Email verified successfully' };
+    return { success: true, data: { message: 'Email verified successfully' } };
   }
 
   async requestEmailVerification(userId: string, email: string) {
@@ -290,7 +295,7 @@ export class AuthService {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) throw new NotFoundException('User not found');
     await this.requestEmailVerification(user.id, user.email);
-    return { success: true, message: 'Verification email sent' };
+    return { success: true, data: { message: 'Verification email sent' } };
   }
 
   async logout(sessionToken: string | undefined, response: Response) {
@@ -374,7 +379,16 @@ export class AuthService {
 
   // Stateless double-submit token: HMAC of the session token, keyed by CSRF_SECRET.
   private csrfFor(sessionToken: string) {
-    const secret = process.env.CSRF_SECRET || 'dev-insecure-csrf-secret-change-in-production-min32';
+    const secret = process.env.CSRF_SECRET;
+    if (!secret) {
+      if (process.env.NODE_ENV === 'production') {
+        throw new Error('CSRF_SECRET environment variable is required in production');
+      }
+      this.logger.warn('CSRF_SECRET not set, using insecure fallback (dev only)');
+      return createHmac('sha256', 'dev-insecure-csrf-secret-change-in-production-min32')
+        .update(sessionToken)
+        .digest('base64url');
+    }
     return createHmac('sha256', secret).update(sessionToken).digest('base64url');
   }
 

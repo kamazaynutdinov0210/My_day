@@ -5,6 +5,9 @@ import { configureApp } from './app.setup';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+  // Trust proxy for correct IP addresses and secure cookies behind reverse proxy
+  const httpAdapter = app.getHttpAdapter();
+  httpAdapter.getInstance().set('trust proxy', 1);
   configureApp(app);
 
   const swaggerConfig = new DocumentBuilder()

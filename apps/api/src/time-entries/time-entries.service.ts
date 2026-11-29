@@ -1,9 +1,13 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { OwnershipService } from '../common/ownership.service';
 
 @Injectable()
 export class TimeEntriesService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly ownership: OwnershipService,
+  ) {}
 
   async list(userId: string, taskId?: string, from?: string, to?: string, page = 1, pageSize = 20) {
     const where: Record<string, unknown> = { userId };
@@ -29,6 +33,8 @@ export class TimeEntriesService {
   async create(userId: string, dto: {
     taskId?: string; startedAt: string; endedAt?: string; source?: string; note?: string;
   }) {
+    if (dto.taskId) await this.ownership.assertOwnedTask(userId, dto.taskId);
+
     const startedAt = new Date(dto.startedAt);
     const endedAt = dto.endedAt ? new Date(dto.endedAt) : null;
     const durationMinutes =

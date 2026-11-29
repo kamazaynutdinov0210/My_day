@@ -2,10 +2,11 @@ import { Body, Controller, Post, UseGuards } from '@nestjs/common';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import type { AuthenticatedRequest } from '../common/decorators/current-user.decorator';
 import { SessionAuthGuard } from '../common/guards/session-auth.guard';
+import { CsrfGuard } from '../common/guards/csrf.guard';
 import { AiService } from './ai.service';
 
 @Controller('ai')
-@UseGuards(SessionAuthGuard)
+@UseGuards(SessionAuthGuard, CsrfGuard)
 export class AiController {
   constructor(private readonly ai: AiService) {}
 
