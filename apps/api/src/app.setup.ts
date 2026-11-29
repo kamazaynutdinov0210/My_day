@@ -10,10 +10,13 @@ export function configureApp(app: INestApplication) {
   app.setGlobalPrefix('api');
   app.use(helmet());
   app.use(cookieParser());
-  app.enableCors({
-    origin: process.env.WEB_ORIGIN?.split(',').map((value) => value.trim()) ?? false,
-    credentials: true,
-  });
+  // WEB_ORIGIN wins; otherwise fall back to the web app's own URL so a local
+  // checkout works without extra configuration.
+  const allowedOrigins = (process.env.WEB_ORIGIN || process.env.APP_URL || '')
+    .split(',')
+    .map((value) => value.trim())
+    .filter(Boolean);
+  app.enableCors({ origin: allowedOrigins.length ? allowedOrigins : false, credentials: true });
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,

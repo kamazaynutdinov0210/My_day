@@ -50,20 +50,36 @@ pnpm install
 
 ### Environment
 
-Copy `.env.example` to `.env` and fill values.
+```bash
+cp .env.example .env
+```
+
+Only `DATABASE_URL` and `CSRF_SECRET` (32+ chars) are required; everything
+else has a working default, and provider keys are optional — an unset
+integration is simply reported as not connected. No Redis is needed.
 
 ### Database
 
+Start PostgreSQL (the compose file runs only the database unless you ask for
+the full stack), then apply the schema:
+
 ```bash
-pnpm db:migrate
-pnpm db:generate
+pnpm docker:up postgres     # or use your own PostgreSQL
+pnpm exec prisma migrate deploy   # apply the committed migrations
+pnpm db:seed                # optional demo data
 ```
+
+Use `pnpm db:migrate` instead of `migrate deploy` when you are authoring a new
+migration.
 
 ### Run
 
 ```bash
 pnpm dev
 ```
+
+Turborepo builds the shared `@my-day/types` package first, then starts the API
+(watch mode), the web app and the reminders worker together.
 
 - Web: http://localhost:3000
 - API: http://localhost:3001

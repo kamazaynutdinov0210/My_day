@@ -29,12 +29,16 @@ const envValidationSchema = Joi.object({
   NODE_ENV: Joi.string().valid('development', 'production', 'test').default('development'),
   API_PORT: Joi.number().default(3001),
   DATABASE_URL: Joi.string().uri().required(),
-  JWT_SECRET: Joi.string().min(32).required(),
+  // Sessions are opaque http-only cookies, so no signing key is required; the
+  // CSRF cookie is the only one that needs a secret.
   CSRF_SECRET: Joi.string().min(32).required(),
-  GOOGLE_CLIENT_ID: Joi.string().required(),
-  GOOGLE_CLIENT_SECRET: Joi.string().required(),
-  WEB_ORIGIN: Joi.string().uri().required(),
-  EMAIL_FROM: Joi.string().email().default('noreply@myday.local'),
+  APP_URL: Joi.string().uri().default('http://localhost:3000'),
+  // Browser origin allowed by CORS; defaults to APP_URL when unset.
+  WEB_ORIGIN: Joi.string().uri().allow(''),
+  // Optional integrations: unset means the provider is simply not configured.
+  GOOGLE_CLIENT_ID: Joi.string().allow(''),
+  GOOGLE_CLIENT_SECRET: Joi.string().allow(''),
+  EMAIL_FROM: Joi.string().email({ tlds: { allow: false } }).default('noreply@myday.local'),
   SMTP_HOST: Joi.string().hostname().allow(''),
   SMTP_PORT: Joi.number().default(587),
   SMTP_USER: Joi.string().allow(''),
