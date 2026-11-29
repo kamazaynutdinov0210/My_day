@@ -74,3 +74,41 @@ jobs:
       # Fails (exit code 2) if schema.prisma was edited without adding a migration.
       - name: Schema has no changes missing from migrations
         run: pnpm exec prisma migrate diff --from-url "$DATABASE_URL" --to-schema-datamodel prisma/schema.prisma --exit-code
+
+      # A green build does not prove the server can start (e.g. a workspace package
+      # resolved to raw TypeScript), so boot the compiled API against the migrated
+      # database and require the health check to pass.
+      - name: Build the API and its workspace dependencies
+        run: pnpm exec turbo run build --filter=@my-day/api...
+
+      - name: API boots and reports a healthy database
+        env:
+          API_PORT: 3001
+          APP_URL: http://localhost:3000
+          CSRF_SECRET: ci-only-csrf-secret-with-at-least-32-chars
+        run: |
+          set -euo pipefail
+          node apps/api/dist/main.js > api.log 2>&1 &
+          api_pid=$!
+          trap 'kill "$api_pid" 2>/dev/null || true' EXIT
+
+          ready=""
+          for attempt in $(seq 1 30); do
+            if curl -sf http://localhost:3001/api/health -o health.json; then
+              ready="yes"
+              break
+            fi
+            sleep 1
+          done
+
+          echo "--- api log ---"
+          cat api.log
+          if [ -z "$ready" ]; then
+            echo "API did not answer /api/health within 30s" >&2
+            exit 1
+          fi
+
+          echo "--- health ---"
+          cat health.json
+          grep -q '"status":"ok"' health.json
+          grep -q '"db":"ok"' health.json
