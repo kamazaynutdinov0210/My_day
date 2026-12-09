@@ -12,6 +12,7 @@ function makeService() {
   const tasks = { create: vi.fn().mockResolvedValue({ id: 'task-1' }) };
   const calendar = { create: vi.fn().mockResolvedValue({ id: 'event-1' }) };
   const reminders = { create: vi.fn().mockResolvedValue({ id: 'reminder-1' }) };
+  const habits = { create: vi.fn().mockResolvedValue({ id: 'habit-1' }) };
   const provider = {
     generateText: vi.fn().mockResolvedValue({ text: 'summary', provider: 'openai', model: 'gpt-4o-mini' }),
   };
@@ -20,9 +21,10 @@ function makeService() {
     tasks as never,
     calendar as never,
     reminders as never,
+    habits as never,
     provider as never,
   );
-  return { service, prisma, tasks, calendar, reminders, provider };
+  return { service, prisma, tasks, calendar, reminders, habits, provider };
 }
 
 function confirmRequest(overrides: Partial<AIConfirmActionRequest> = {}): AIConfirmActionRequest {
@@ -103,6 +105,41 @@ describe('AiService', () => {
       await expect(
         service.confirm('u-1', confirmRequest({ action: { type: 'drop_tables', input: {} } as never })),
       ).rejects.toThrow(BadRequestException);
+    });
+
+    it('creates a habit through the shared re-validation path', async () => {
+      const { service, habits } = makeService();
+
+      const result = await service.confirm(
+        'u-1',
+        confirmRequest({ action: { type: 'create_habit', input: { name: 'Meditation', scheduleDays: [6] } } }),
+      );
+
+      expect(habits.create).toHaveBeenCalledWith('u-1', expect.objectContaining({ name: 'Meditation' }));
+      expect(result).toEqual({ id: 'habit-1' });
+    });
+
+    it('rejects an invalid habit payload instead of passing it through', async () => {
+      const { service, habits } = makeService();
+
+      await expect(
+        service.confirm('u-1', confirmRequest({ action: { type: 'create_habit', input: { name: '' } } })),
+      ).rejects.toThrow(BadRequestException);
+      expect(habits.create).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('chat', () => {
+    it('proposes a habit creation when the user asks for one', async () => {
+      const { service } = makeService();
+
+      const result = await service.chat('u-1', { message: 'add a meditation habit' });
+
+      expect(result.proposedAction).toEqual({
+        type: 'create_habit',
+        input: { name: 'add a meditation habit', scheduleDays: [], reminderTime: null },
+      });
+      expect(result.reply).toContain('proposed action');
     });
   });
 

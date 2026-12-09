@@ -1,11 +1,35 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { ActivityService } from '../activity/activity.service';
+import { NotificationType, NotificationPriority, EntityType } from '@prisma/client';
 import type { ListNotificationsQuery } from './dto/list-notifications.query';
 
 @Injectable()
 export class NotificationsService {
   constructor(private readonly prisma: PrismaService, private readonly activity: ActivityService) {}
+
+  async create(data: {
+    userId: string;
+    type: NotificationType;
+    title: string;
+    message: string;
+    entityType: EntityType;
+    entityId: string;
+    priority?: NotificationPriority;
+  }) {
+    const notification = await this.prisma.notification.create({
+      data: {
+        userId: data.userId,
+        type: data.type,
+        title: data.title,
+        message: data.message,
+        priority: data.priority ?? NotificationPriority.NORMAL,
+        entityType: data.entityType,
+        entityId: data.entityId,
+      },
+    });
+    return notification;
+  }
 
   async list(userId: string, query: ListNotificationsQuery) {
     const where = {

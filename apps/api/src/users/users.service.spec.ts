@@ -161,6 +161,8 @@ describe('UsersService', () => {
         timeEntry: { findMany: vi.fn().mockResolvedValue([]) },
         session: { findMany: vi.fn().mockResolvedValue([]) },
         oAuthAccount: { findMany: vi.fn().mockResolvedValue([]) },
+        habit: { findMany: vi.fn().mockResolvedValue([]) },
+        habitLog: { findMany: vi.fn().mockResolvedValue([]) },
       });
       prisma.user.findUnique.mockResolvedValue({ id: 'u-1', email: 'a@example.com' });
       const service = new UsersService(prisma as never);

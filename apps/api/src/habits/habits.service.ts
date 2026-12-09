@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { ActivityService } from '../activity/activity.service';
 import { OwnershipService } from '../common/ownership.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { zonedLocalToUtc, zonedYmd } from '@my-day/types';
 import {
   computeCompletionRate,
@@ -28,6 +29,7 @@ export class HabitsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly activity: ActivityService,
+    private readonly notifications: NotificationsService,
     private readonly ownership: OwnershipService,
   ) {}
 
@@ -65,6 +67,7 @@ export class HabitsService {
     });
 
     await this.activity.create({ userId, action: 'HABIT_CREATED', entityType: 'HABIT', entityId: habit.id });
+    await this.scheduleReminderNotification(userId, habit, dto.reminderTime);
     return habit;
   }
 
@@ -86,6 +89,7 @@ export class HabitsService {
     });
 
     await this.activity.create({ userId, action: 'HABIT_UPDATED', entityType: 'HABIT', entityId: id });
+    await this.scheduleReminderNotification(userId, updated, dto.reminderTime);
     return updated;
   }
 
@@ -299,6 +303,50 @@ export class HabitsService {
   }
 
   // ── Helpers ────────────────────────────────────────────────────────────
+
+  private async scheduleReminderNotification(
+    userId: string,
+    habit: { id: string; name: string; reminderTime: string | null; scheduleDays: number[] },
+    reminderTime: string | null | undefined,
+  ) {
+    if (!reminderTime) return;
+    const day = new Date().getUTCDay();
+    if (habit.scheduleDays.length > 0 && !habit.scheduleDays.includes(day)) {
+      // Not scheduled today; still notify if it's a scheduled day — compute next occurrence.
+      const next = this.nextScheduledDay(habit.scheduleDays, new Date());
+      if (!next) return;
+      const target = new Date(next);
+      const [hh, mm] = reminderTime.split(':').map(Number);
+      target.setUTCHours(hh ?? 0, mm ?? 0, 0, 0);
+      if (target.getTime() <= Date.now()) return;
+      await this.notifications.create({
+        userId,
+        type: 'REMINDER',
+        title: `Habit reminder: ${habit.name}`,
+        message: `Time for your habit "${habit.name}"`,
+        entityType: 'HABIT',
+        entityId: habit.id,
+      });
+      return;
+    }
+    await this.notifications.create({
+      userId,
+      type: 'REMINDER',
+      title: `Habit reminder: ${habit.name}`,
+      message: `Time for your habit "${habit.name}"`,
+      entityType: 'HABIT',
+      entityId: habit.id,
+    });
+  }
+
+  private nextScheduledDay(scheduleDays: number[], from: Date): Date | null {
+    if (scheduleDays.length === 0) return null;
+    for (let offset = 0; offset < 8; offset += 1) {
+      const d = new Date(Date.UTC(from.getUTCFullYear(), from.getUTCMonth(), from.getUTCDate() + offset));
+      if (scheduleDays.includes(d.getUTCDay())) return d;
+    }
+    return null;
+  }
 
   private toWireHabit(h: {
     id: string;
