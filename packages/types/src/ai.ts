@@ -1,5 +1,6 @@
 import type { EntityId, IsoDateTime } from "./common.js";
 import type { CreateCalendarEventInput } from "./event.js";
+import type { CreateHabitInput } from "./habit.js";
 import type { CreateReminderInput } from "./reminder.js";
 import type { CreateTaskInput } from "./task.js";
 
@@ -56,7 +57,8 @@ export interface AIChatResponse {
 export type AIProposedAction =
   | { type: "create_task"; input: CreateTaskInput }
   | { type: "create_calendar_event"; input: CreateCalendarEventInput }
-  | { type: "create_reminder"; input: CreateReminderInput };
+  | { type: "create_reminder"; input: CreateReminderInput }
+  | { type: "create_habit"; input: CreateHabitInput };
 
 /** POST /api/ai/actions/confirm — required before any AIProposedAction is persisted. */
 export interface AIConfirmActionRequest {

@@ -65,6 +65,9 @@ export const REMINDER_STATUS = [
 ] as const;
 export type ReminderStatus = (typeof REMINDER_STATUS)[number];
 
+export const HABIT_LOG_STATUS = ["COMPLETED", "SKIPPED"] as const;
+export type HabitLogStatus = (typeof HABIT_LOG_STATUS)[number];
+
 export const REMINDER_CHANNEL = ["BROWSER", "EMAIL", "TELEGRAM"] as const;
 export type ReminderChannel = (typeof REMINDER_CHANNEL)[number];
 
@@ -153,6 +156,9 @@ export const ACTIVITY_ACTION = [
   "INTEGRATION_CONNECTED",
   "INTEGRATION_DISCONNECTED",
   "AI_ACTION_EXECUTED",
+  "HABIT_CREATED",
+  "HABIT_UPDATED",
+  "HABIT_DELETED",
 ] as const;
 export type ActivityAction = (typeof ACTIVITY_ACTION)[number];
 
@@ -166,5 +172,7 @@ export const ENTITY_TYPE = [
   "INTEGRATION",
   "MESSAGE",
   "EMAIL_MESSAGE",
+  "ENCRYPTION_OPERATION",
+  "HABIT",
 ] as const;
 export type EntityType = (typeof ENTITY_TYPE)[number];

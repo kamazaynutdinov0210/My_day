@@ -185,6 +185,9 @@ enum ActivityAction {
   INTEGRATION_CONNECTED
   INTEGRATION_DISCONNECTED
   AI_ACTION_EXECUTED
+  HABIT_CREATED
+  HABIT_UPDATED
+  HABIT_DELETED
 }
 
 enum EntityType {
@@ -198,6 +201,61 @@ enum EntityType {
   MESSAGE
   EMAIL_MESSAGE
   ENCRYPTION_OPERATION
+  HABIT
+}
+
+// Habit tracking (see docs/DATABASE.md §Habits).
+// Only COMPLETED and SKIPPED are persisted; MISSED/DUE_TODAY/UPCOMING/NOT_SCHEDULED are derived.
+enum HabitLogStatus {
+  COMPLETED
+  SKIPPED
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// HABITS
+// ─────────────────────────────────────────────────────────────────────────
+
+// A user-defined recurring routine. The schedule is a set of weekdays
+// (0 = Sunday .. 6 = Saturday) stored as an Int[]; `reminderTime` is an
+// optional "HH:mm" 24h string. Logs live in HabitLog with a per-day
+// (habitId, date) unique constraint; MISSED/DUE_TODAY/UPCOMING/NOT_SCHEDULED
+// are derived, never stored (see docs/DATABASE.md §Habits).
+model Habit {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  name          String
+  icon          String   // icon key, e.g. "moon", "dumbbell"
+  color         String   // color key / hex, e.g. "#8b5cf6"
+  scheduleDays Int[]    // 0 (Sun) .. 6 (Sat); empty array = every day
+  reminderTime String?  // "HH:mm" 24h
+  position     Int
+  startDate    DateTime @default(now())
+  archivedAt   DateTime?
+
+  logs          HabitLog[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([userId, archivedAt, position])
+  @@map("habits")
+}
+
+model HabitLog {
+  id           String         @id @default(cuid())
+  habitId     String
+  habit       Habit          @relation(fields: [habitId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date        DateTime       @db.Date // user's local calendar day, date only
+  status      HabitLogStatus @default(COMPLETED)
+  note        String?
+  completedAt DateTime?
+
+  @@unique([habitId, date])
+  @@index([userId, date])
+  @@map("habit_logs")
 }
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -222,6 +280,8 @@ model User {
   emailVerificationTokens EmailVerificationToken[]
   oauthAccounts            OAuthAccount[]
   tasks                Task[]
+  habits               Habit[]
+  habitLogs            HabitLog[]
   projects             Project[]
   projectMemberships   ProjectMember[]
   events               CalendarEvent[]
@@ -745,6 +805,7 @@ model AnalyticsSnapshot {
   actualMinutes  Int
   meetingMinutes Int
   focusMinutes   Int
+  habitsCompleted Int
 
   computedAt     DateTime        @default(now())
 

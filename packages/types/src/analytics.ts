@@ -14,6 +14,7 @@ export interface AnalyticsSnapshot {
   actualMinutes: number;
   meetingMinutes: number;
   focusMinutes: number;
+  habitsCompleted: number;
   computedAt: IsoDateTime;
 }
 
@@ -44,4 +45,8 @@ export interface AnalyticsOverview {
   focusMinutes: number;
   projectProgress: Array<{ projectId: EntityId; name: string; progressPercent: number }>;
   trend: Array<{ date: string; completedTasks: number; focusMinutes: number }>;
+  /** Habits (additive, computed from real HabitLog rows — no fake data). */
+  habitsActive: number;
+  habitsCompletedToday: number;
+  habitCompletionRate: number | null;
 }
