@@ -1,6 +1,6 @@
 # My Day — Personal Productivity OS
 
-My Day is a full-stack personal productivity operating system with task management, projects, calendar, notes, reminders, notifications, analytics, integrations, and an AI assistant.
+My Day is a full-stack personal productivity operating system with task management, projects, calendar, notes, reminders, notifications, habits (monthly matrix tracker), analytics, integrations, and an AI assistant.
 
 ## Tech Stack
 

@@ -322,3 +322,45 @@ Exceeding the limit returns `429` with `error.code = "RATE_LIMITED"`.
 `apps/api` exposes live Swagger UI at `/api/docs` and a machine-readable
 spec at `/api/docs-json`, generated from NestJS decorators, kept in sync
 with this document by Backend AI as endpoints are implemented.
+
+## 24. Habits
+
+All endpoints require a session (`SessionAuthGuard`); mutations also require
+CSRF (`CsrfGuard`). Every habit is user-scoped: accessing another user's
+habit returns `404`. Request bodies are validated with class-validator
+(`whitelist`, `forbidNonWhitelisted`).
+
+| Method & path | Purpose |
+|---|---|
+| `GET /habits?includeArchived=true` | List the user's habits ordered by `position`, `createdAt`. Archived excluded unless requested. |
+| `POST /habits` | Create a habit. Body: `name` (1–80 chars, required), `icon`, `color`, `scheduleDays` (`Int[]` 0–6, empty = every day), `reminderTime` (`HH:mm` or null), `position`, `startDate` (ISO date-time, defaults to now). Max 50 active habits per user (`400` beyond). |
+| `PATCH /habits/:id` | Partial update; `archivedAt` set/unset archives/restores. |
+| `DELETE /habits/:id` | Hard-delete the habit and its logs. |
+| `PATCH /habits/reorder` | Body `{ orderedIds: string[] }` — must be exactly the user's habit ids; positions are rewritten. |
+| `PUT /habits/:id/logs/:date` | Upsert a log for `date` (`YYYY-MM-DD`). Body: `status` (`COMPLETED` \| `SKIPPED`), optional `note`. Rejects dates before `startDate` and `COMPLETED` for future dates (`400`). Idempotent. |
+| `DELETE /habits/:id/logs/:date` | Clear the log for that date; returns `{ deleted: boolean }`. |
+| `GET /habits/matrix?month=YYYY-MM` | Monthly matrix: `habits`, per-day aggregates (`scheduled`, `completed`, `completionRate`), derived cells, and `perHabit` stats. |
+| `GET /habits/stats?month=YYYY-MM` | Monthly stats: `overallCompletionRate`, `weekly` buckets (Mon–Sun), `daily` series, `topHabits` / `needsAttention` (top 5 each), `streaks` per habit. |
+
+**Cell derivation (server-side, never stored).** Only `COMPLETED` and
+`SKIPPED` are persisted (`HabitLog`). Each matrix cell is derived from the
+habit's `scheduleDays` + `startDate` and "today" in the user's timezone:
+`COMPLETED` (logged completed), `MISSED` (past, scheduled, not done),
+`DUE_TODAY` (today, scheduled, not done), `UPCOMING` (future, scheduled),
+`NOT_SCHEDULED` (weekday not in schedule, before `startDate`, or that day
+not scheduled).
+
+**Streaks & completion.** Streak = consecutive scheduled days completed;
+non-scheduled days are transparent and `SKIPPED` does not break a streak.
+Completion rate = `completed / scheduled` (all scheduled days in the month,
+including future days), `null` when nothing is scheduled.
+
+**Entries created.** `ActivityLog(HABIT_CREATED | HABIT_UPDATED | HABIT_DELETED)`
+on mutations (`EntityType.HABIT`). When `reminderTime` is set, a
+`REMINDER`-type in-app `Notification` (`entityType=HABIT`) is created via
+the existing notification pipeline. Habits and their logs are included in
+`GET /users/me/export` and cascade-deleted with the user. The AI confirm
+flow accepts `{ type: "create_habit", input: CreateHabitInput }` and
+re-validates through `CreateHabitDto`. Analytics overview gains additive
+`habitsActive`, `habitsCompletedToday`, `habitCompletionRate` fields and the
+daily snapshot gains `habitsCompleted`.

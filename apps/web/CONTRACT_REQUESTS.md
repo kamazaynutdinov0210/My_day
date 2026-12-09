@@ -18,3 +18,20 @@ works with the current contract and states the assumption it made.
 7. **`parentTaskId: null` filter** ("root tasks only") cannot be expressed in a query string; needs an explicit flag.
 8. **Dashboard counters** ("unread messages", etc.) have no count endpoint. The UI uses
    `meta.pagination.totalItems` from list calls with `pageSize=1`.
+
+## Resolved by the habits feature (2026-12)
+
+The habits contract (`docs/API_CONTRACT.md` §24) was implemented end-to-end,
+so the following assumptions are now fixed in the contract — no request
+outstanding:
+
+9. **Habit log upsert uses `PUT /habits/:id/logs/:date`** (idempotent), with
+   `DELETE` on the same path to clear a day. Only `COMPLETED`/`SKIPPED` are
+   ever stored; `MISSED`/`DUE_TODAY`/`UPCOMING`/`NOT_SCHEDULED` are derived
+   server-side from `scheduleDays` + `startDate` + user timezone.
+10. **Habit reminder notifications** (`Notification` type `REMINDER`,
+    `entityType=HABIT`) are created immediately when a habit with
+    `reminderTime` is created/updated — there is no recurring scheduler job
+    in this phase; the reminders worker is untouched.
+11. **Empty `scheduleDays` means "every day"** (documented in
+    `@my-day/types` `HabitScheduleDays`).

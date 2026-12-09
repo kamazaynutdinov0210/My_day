@@ -77,6 +77,9 @@ Applies to the BullMQ target design in §2, and to the shipped
 | `Reminder` fires | `Reminder.status = SENT`, `sentAt` | `notifications.dispatch` |
 | `CalendarEvent` created/moved | `CalendarEvent` row, `ActivityLog(EVENT_CREATED \| EVENT_MOVED)` | reschedule any linked `reminders.due` jobs |
 | `IntegrationAccount` connected | `IntegrationAccount.status = CONNECTED`, `ActivityLog(INTEGRATION_CONNECTED)` | `integrations.sync` (immediate) |
+| `Habit` created/updated | `Habit` row, `ActivityLog(HABIT_CREATED \| HABIT_UPDATED)`; if `reminderTime` set, an in-app `Notification(REMINDER, entityType=HABIT)` | — (notification is written immediately; no worker job) |
+| `Habit` deleted | `Habit` + its `HabitLog` rows removed, `ActivityLog(HABIT_DELETED)` | — |
+| `HabitLog` upserted/cleared | `HabitLog` row (unique `(habitId, date)`); no activity entry | — (matrix/stats are computed live on read) |
 | Provider webhook received | — (validated first) | `integrations.webhook` |
 | Every morning per user | — | `briefing.morning` → writes `DailyBriefing` row → `notifications.dispatch` |
 | Nightly | — | `analytics.aggregate` per active user for the prior day |

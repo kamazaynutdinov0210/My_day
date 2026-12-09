@@ -166,9 +166,15 @@ database schema.
 
 ## 10. Extensibility
 
-The architecture is intentionally additive: Finance, Habits, Time
-Tracking, Pomodoro, Contacts/CRM, Files, Documents, Bookmarks, a personal
-knowledge base, automation, and further AI agents should be addable later
-without rewriting the core system — new Prisma models, new
-`packages/types` modules, new NestJS modules, new BullMQ queues, and new
-Next.js routes, following the same contract-first process.
+The architecture is intentionally additive: Finance, Time Tracking,
+Pomodoro, Contacts/CRM, Files, Documents, Bookmarks, a personal knowledge
+base, automation, and further AI agents should be addable later without
+rewriting the core system — new Prisma models, new `packages/types`
+modules, new NestJS modules, new BullMQ queues, and new Next.js routes,
+following the same contract-first process. Habits is the reference
+implementation of this pattern: `Habit`/`HabitLog` models (§"Habits" in
+`docs/DATABASE.md`), a NestJS `habits` module, pure helpers and wire types
+in `@my-day/types`, a typed `habits` namespace in `@my-day/api-client`, and
+a `/habits` Next.js route under `apps/web/src/features/habits` — no core
+changes beyond additive analytics fields and an `EntityType.HABIT` enum
+value.

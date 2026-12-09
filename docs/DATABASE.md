@@ -34,7 +34,9 @@ User
  ├── EmailMessage[]        │
  ├── DailyBriefing[]       │
  ├── TimeEntry[]           │
- └── AnalyticsSnapshot[]   │
+ ├── AnalyticsSnapshot[]   │
+ ├── Habit[] ──────────────┤
+ └── HabitLog[]            │
                            │
 Project ◄───────────────────┘
  ├── Task[]
@@ -61,6 +63,9 @@ CalendarEvent
 
 Integration (catalog, one row per provider)
  └── IntegrationAccount[] (per-user connection)
+
+Habit
+ └── HabitLog[] (unique per (habitId, date))
 ```
 
 ## 3. Entities (§9 of the brief)
@@ -69,8 +74,9 @@ Integration (catalog, one row per provider)
 `Task`, `TaskComment`, `Project`, `ProjectMember`, `CalendarEvent`, `Reminder`,
 `Notification`, `Note`, `Tag`, `TaskTag`, `ProjectTag`, `NoteTag`, `ActivityLog`,
 `Integration`, `IntegrationAccount`, `Message`, `EmailMessage`, `DailyBriefing`,
-`TimeEntry`, `AnalyticsSnapshot` — all defined in `prisma/schema.prisma`. 25 models
-total; see that file for exact fields, types, and indexes.
+`TimeEntry`, `AnalyticsSnapshot`, `Habit`, `HabitLog` — all defined in
+`prisma/schema.prisma`. 27 models total; see that file for exact fields,
+types, and indexes.
 
 ## 4. Notable design decisions
 
@@ -122,6 +128,19 @@ total; see that file for exact fields, types, and indexes.
   brief) and is user-editable. `CalendarEvent.timezone` is stored
   per-event so events created while traveling render correctly regardless
   of the viewer's current timezone.
+- **Habits**: `Habit` carries `scheduleDays` (`Int[]`, 0 = Sunday … 6 =
+  Saturday; empty means every day), `reminderTime` (`HH:mm`, nullable),
+  `position`, `startDate`, and `archivedAt`. `HabitLog` stores one row per
+  `(habitId, date)` — `date` is `@db.Date` (the user's local calendar day,
+  never a timestamp) — with `status` (`COMPLETED` | `SKIPPED`), an optional
+  `note`, and `completedAt`. Only `COMPLETED`/`SKIPPED` are persisted;
+  `MISSED`/`DUE_TODAY`/`UPCOMING`/`NOT_SCHEDULED` are derived server-side
+  from schedule + `startDate` + the user's timezone, so the client clock is
+  never trusted. Indexes: `Habit@@index([userId, archivedAt, position])`,
+  `HabitLog@@index([userId, date])`, `HabitLog@@index([habitId, date])`,
+  plus the `@@unique([habitId, date])` upsert key. Migrations:
+  `20261209120000_add_habits`, `20261209130000_add_habits_analytics_completed`
+  (additive `AnalyticsSnapshot.habitsCompleted`).
 
 ## 5. Indexing strategy
 
@@ -144,7 +163,9 @@ migration file; schema changes always go through a new migration.
 explicitly refuses to run when `NODE_ENV=production` and never creates
 fake `User`/`Task`/`Project`/`AnalyticsSnapshot` rows, per §37 of the
 brief ("No fake data"). Per-user demo data, if ever added, must be an
-explicit opt-in flag documented separately.
+explicit opt-in flag documented separately. The one opt-in exception is
+habits: setting `SEED_HABITS_USER_ID` creates the 8 starter habits plus
+~30 days of sample logs for that (local) user.
 
 ## 8. Persistence guarantee
 

@@ -53,6 +53,55 @@ async function main(): Promise<void> {
   // Per-user demo data (if desired) must be added explicitly by Backend AI
   // as an opt-in seed flag, never as default seed behavior, to avoid the
   // "fake analytics" / "hardcoded counters" trap described in §37.
+
+  // ── Opt-in habits demo data ─────────────────────────────────────────────
+  // Set SEED_HABITS_USER_ID to a local user's id to create the 8 starter
+  // habits plus ~30 days of sample logs for that user. Never set in prod.
+  const habitsUserId = process.env.SEED_HABITS_USER_ID;
+  if (habitsUserId) {
+    const starters = [
+      { name: "Wake up 06:00", icon: "☀", color: "#f59e0b", reminderTime: "06:00" },
+      { name: "Meditation", icon: "✿", color: "#06b6d4", reminderTime: "07:00" },
+      { name: "Gym", icon: "●", color: "#ef4444", reminderTime: "08:00" },
+      { name: "Cold shower", icon: "◆", color: "#3b82f6", reminderTime: null },
+      { name: "Deep work", icon: "▲", color: "#8b5cf6", reminderTime: "09:00" },
+      { name: "Read 10 pages", icon: "✓", color: "#22c55e", reminderTime: "21:00" },
+      { name: "Learn a skill", icon: "star", color: "#ec4899", reminderTime: "20:00" },
+      { name: "Sleep before 23:00", icon: "♥", color: "#14b8a6", reminderTime: "22:30" },
+    ];
+    const today = new Date();
+    today.setUTCHours(0, 0, 0, 0);
+    for (let i = 0; i < starters.length; i += 1) {
+      const s = starters[i]!;
+      const existing = await prisma.habit.findFirst({ where: { userId: habitsUserId, name: s.name } });
+      const habit =
+        existing ??
+        (await prisma.habit.create({
+          data: {
+            userId: habitsUserId,
+            name: s.name,
+            icon: s.icon,
+            color: s.color,
+            scheduleDays: [0, 1, 2, 3, 4, 5, 6],
+            reminderTime: s.reminderTime,
+            position: i,
+            startDate: new Date(today.getTime() - 30 * 86_400_000),
+          },
+        }));
+      // ~30 days of logs: deterministic pattern (miss every 5th day, skip every 11th).
+      for (let d = 1; d <= 30; d += 1) {
+        const date = new Date(today.getTime() - d * 86_400_000);
+        const status = d % 11 === 0 ? "SKIPPED" : d % 5 === 0 ? null : "COMPLETED";
+        if (!status) continue;
+        await prisma.habitLog.upsert({
+          where: { habitId_date: { habitId: habit.id, date } },
+          create: { habitId: habit.id, userId: habitsUserId, date, status, completedAt: status === "COMPLETED" ? date : null },
+          update: { status, completedAt: status === "COMPLETED" ? date : null },
+        });
+      }
+    }
+    console.log(`[seed] Habit starters + 30d logs created for user ${habitsUserId}`);
+  }
 }
 
 main()
