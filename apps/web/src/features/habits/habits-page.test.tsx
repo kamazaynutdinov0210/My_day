@@ -30,7 +30,17 @@ import { HabitsPage } from "./habits-page";
 
 const m = api as unknown as {
   auth: { me: ReturnType<typeof vi.fn> };
-  habits: Record<string, ReturnType<typeof vi.fn>>;
+  habits: {
+    list: ReturnType<typeof vi.fn>;
+    create: ReturnType<typeof vi.fn>;
+    update: ReturnType<typeof vi.fn>;
+    remove: ReturnType<typeof vi.fn>;
+    reorder: ReturnType<typeof vi.fn>;
+    setLog: ReturnType<typeof vi.fn>;
+    clearLog: ReturnType<typeof vi.fn>;
+    matrix: ReturnType<typeof vi.fn>;
+    stats: ReturnType<typeof vi.fn>;
+  };
 };
 
 const now = new Date();
