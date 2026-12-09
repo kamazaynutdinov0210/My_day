@@ -43,10 +43,11 @@ async function snapshot() {
     const start = new Date(from);
     const end = new Date(to);
 
-    const [completed, overdue, total] = await Promise.all([
+    const [completed, overdue, total, habitsCompleted] = await Promise.all([
       prisma.task.count({ where: { userId: user.id, status: 'COMPLETED', completedAt: { gte: start, lt: end } } }),
       prisma.task.count({ where: { userId: user.id, status: { not: 'COMPLETED' }, dueDate: { lt: now } } }),
       prisma.task.count({ where: { userId: user.id } }),
+      prisma.habitLog.count({ where: { userId: user.id, status: 'COMPLETED', date: { gte: start, lt: end } } }),
     ]);
     const completionRate = total > 0 ? completed / total : 0;
 
@@ -64,11 +65,13 @@ async function snapshot() {
         actualMinutes: 0,
         meetingMinutes: 0,
         focusMinutes: 0,
+        habitsCompleted,
       },
       update: {
         tasksCompleted: completed,
         tasksOverdue: overdue,
         completionRate,
+        habitsCompleted,
       },
     });
   }

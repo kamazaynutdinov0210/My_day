@@ -6,10 +6,12 @@ import { PrismaService } from '../prisma/prisma.service';
 import { TasksService } from '../tasks/tasks.service';
 import { CalendarService } from '../calendar/calendar.service';
 import { RemindersService } from '../reminders/reminders.service';
+import { HabitsService } from '../habits/habits.service';
 import { AiProviderService } from './ai-provider.service';
 import { CreateTaskDto } from '../tasks/dto/create-task.dto';
 import { CreateEventDto } from '../calendar/dto/create-event.dto';
 import { CreateReminderDto } from '../reminders/dto/create-reminder.dto';
+import { CreateHabitDto } from '../habits/dto/create-habit.dto';
 import type { AIChatRequest, AIChatResponse, AIConfirmActionRequest, AIResponse, AISummarizeRequest, AIProposedAction } from '@my-day/types';
 
 @Injectable()
@@ -19,6 +21,7 @@ export class AiService {
     private readonly tasks: TasksService,
     private readonly calendar: CalendarService,
     private readonly reminders: RemindersService,
+    private readonly habits: HabitsService,
     private readonly provider: AiProviderService,
   ) {}
 
@@ -46,6 +49,11 @@ export class AiService {
         type: 'create_reminder',
         input: { title: message, remindAt: new Date(Date.now() + 3600_000).toISOString() } as never,
       };
+    } else if (lower.includes('habit') || lower.includes('привычк')) {
+      proposedAction = {
+        type: 'create_habit',
+        input: { name: message, scheduleDays: [], reminderTime: null } as never,
+      };
     }
 
     const reply = proposedAction
@@ -68,6 +76,9 @@ export class AiService {
     }
     if (action.type === 'create_reminder') {
       return this.reminders.create(userId, await this.validateInput(CreateReminderDto, action.input));
+    }
+    if (action.type === 'create_habit') {
+      return this.habits.create(userId, await this.validateInput(CreateHabitDto, action.input));
     }
     throw new BadRequestException('Unsupported action type');
   }

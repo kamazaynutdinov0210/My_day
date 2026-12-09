@@ -59,6 +59,8 @@ export class UsersService {
       timeEntries,
       sessions,
       oauthAccounts,
+      habits,
+      habitLogs,
     ] = await Promise.all([
       this.prisma.task.findMany({ where: { userId } }),
       this.prisma.project.findMany({ where: { ownerId: userId } }),
@@ -101,6 +103,8 @@ export class UsersService {
         where: { userId },
         select: { provider: true, email: true, createdAt: true },
       }),
+      this.prisma.habit.findMany({ where: { userId } }),
+      this.prisma.habitLog.findMany({ where: { userId } }),
     ]);
 
     return {
@@ -122,6 +126,8 @@ export class UsersService {
       timeEntries,
       sessions,
       oauthAccounts,
+      habits,
+      habitLogs,
     };
   }
 

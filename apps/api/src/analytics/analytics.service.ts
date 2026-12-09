@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { zonedDayRange } from '@my-day/types';
+import { habitScheduledOn } from '@my-day/types';
 
 @Injectable()
 export class AnalyticsService {
@@ -54,6 +55,16 @@ export class AnalyticsService {
       focusMinutes: 0,
     }));
 
+    // Habit figures for today (additive; computed from real HabitLog rows).
+    const todayRange = zonedDayRange(tz, now);
+    const todayYmd = new Date(todayRange.from).toISOString().slice(0, 10);
+    const habits = await this.prisma.habit.findMany({ where: { userId, archivedAt: null } });
+    const habitsActive = habits.length;
+    const habitsCompletedToday = await this.prisma.habitLog.count({
+      where: { userId, status: 'COMPLETED', date: { gte: new Date(todayRange.from), lt: new Date(todayRange.to) } },
+    });
+    const habitsScheduledToday = habits.filter((h) => habitScheduledOn(h, todayYmd)).length;
+
     return {
       range: { from: fromDate.toISOString(), to: toDate.toISOString() },
       tasksCompleted: completedTasks,
@@ -65,6 +76,9 @@ export class AnalyticsService {
       focusMinutes: actualMinutes,
       projectProgress,
       trend,
+      habitsActive,
+      habitsCompletedToday,
+      habitCompletionRate: habitsScheduledToday > 0 ? habitsCompletedToday / habitsScheduledToday : null,
     };
   }
 }

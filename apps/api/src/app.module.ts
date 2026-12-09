@@ -18,6 +18,7 @@ import { NotificationsModule } from './notifications/notifications.module';
 import { ActivityModule } from './activity/activity.module';
 import { AiModule } from './ai/ai.module';
 import { AnalyticsModule } from './analytics/analytics.module';
+import { HabitsModule } from './habits/habits.module';
 import { HealthModule } from './health/health.module';
 import { IntegrationsModule } from './integrations/integrations.module';
 import { TagsModule } from './tags/tags.module';
@@ -62,6 +63,7 @@ const envValidationSchema = Joi.object({
     AiModule,
     AnalyticsModule,
     AuthModule,
+    HabitsModule,
     BriefingModule,
     EmailsModule,
     HealthModule,
