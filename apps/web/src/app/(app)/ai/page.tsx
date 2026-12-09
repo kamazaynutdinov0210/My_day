@@ -26,6 +26,10 @@ export default function AiPage() {
   return (
     <div className="p-4 md:p-8 space-y-6 max-w-2xl">
       <h1 className="text-2xl font-semibold text-fg">AI Assistant</h1>
+      <p className="text-sm text-muted">
+        This is a rule-based helper: it recognises keywords and proposes a task,
+        event or reminder for you to confirm. It is not a general chat model.
+      </p>
 
       <div className="rounded-xl border border-line/50 bg-surface p-4 space-y-3">
         <textarea

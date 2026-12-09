@@ -1,10 +1,15 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
+import { plainToInstance } from 'class-transformer';
+import { validateOrReject } from 'class-validator';
 import { randomBytes } from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { TasksService } from '../tasks/tasks.service';
 import { CalendarService } from '../calendar/calendar.service';
 import { RemindersService } from '../reminders/reminders.service';
 import { AiProviderService } from './ai-provider.service';
+import { CreateTaskDto } from '../tasks/dto/create-task.dto';
+import { CreateEventDto } from '../calendar/dto/create-event.dto';
+import { CreateReminderDto } from '../reminders/dto/create-reminder.dto';
 import type { AIChatRequest, AIChatResponse, AIConfirmActionRequest, AIResponse, AISummarizeRequest, AIProposedAction } from '@my-day/types';
 
 @Injectable()
@@ -18,6 +23,7 @@ export class AiService {
   ) {}
 
   async chat(userId: string, input: AIChatRequest): Promise<AIChatResponse> {
+    void userId;
     const message = input.message.trim();
     const conversationId = input.conversationId ?? randomBytes(12).toString('hex');
 
@@ -55,18 +61,36 @@ export class AiService {
     }
     const action = input.action;
     if (action.type === 'create_task') {
-      return this.tasks.create(userId, action.input as never);
+      return this.tasks.create(userId, await this.validateInput(CreateTaskDto, action.input));
     }
     if (action.type === 'create_calendar_event') {
-      return this.calendar.create(userId, action.input as never);
+      return this.calendar.create(userId, await this.validateInput(CreateEventDto, action.input));
     }
     if (action.type === 'create_reminder') {
-      return this.reminders.create(userId, action.input as never);
+      return this.reminders.create(userId, await this.validateInput(CreateReminderDto, action.input));
     }
-    return null;
+    throw new BadRequestException('Unsupported action type');
+  }
+
+  /**
+   * Re-validate an AI-proposed payload with the same DTO the public endpoint
+   * uses, so an assistant can never bypass validation or ownership checks.
+   */
+  private async validateInput<T extends object>(cls: new () => T, input: unknown): Promise<T> {
+    const dto = plainToInstance(cls, input ?? {});
+    try {
+      await validateOrReject(dto, { whitelist: true, forbidNonWhitelisted: true });
+    } catch {
+      throw new BadRequestException('Invalid action input');
+    }
+    return dto;
   }
 
   async summarize(userId: string, input: AISummarizeRequest): Promise<AIResponse> {
+    if (!process.env.OPENAI_API_KEY) {
+      throw new BadRequestException('AI summarization is not configured');
+    }
+
     let text = '';
     if (input.entityType === 'note') {
       const note = await this.prisma.note.findFirst({ where: { id: input.entityId, userId } });
@@ -78,6 +102,7 @@ export class AiService {
       const email = await this.prisma.emailMessage.findFirst({ where: { id: input.entityId, userId } });
       text = email?.bodyPreview ?? '';
     }
+
     const response = await this.provider.generateText({
       prompt: `Summarize the following ${input.entityType} in 3 sentences: ${text}`,
       maxTokens: 256,

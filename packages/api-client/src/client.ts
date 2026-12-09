@@ -13,7 +13,7 @@ import type {
   ProjectFilterParams, Reminder, ReminderStatus, ResetPasswordInput, Tag, Task,
   TaskComment, TaskFilterParams, TimeEntry, UpdateCalendarEventInput, UpdateNoteInput,
   UpdateProjectInput, UpdateReminderInput, UpdateTaskInput, UpdateUserSettingsInput,
-  User, VerifyResetTokenResult,
+  User, UserDataExport, UserSession, ChangePasswordInput, DeleteAccountInput, VerifyResetTokenResult,
 } from "@my-day/types";
 import { createHttp, type HttpOptions, type Page } from "./http.js";
 import type { HealthStatus, SearchResults, UnreadCount } from "./types.js";
@@ -59,17 +59,18 @@ export function createApiClient(options: HttpOptions = {}) {
     users: {
       me: () => get<User>("/users/me"),
       updateMe: (i: UpdateUserSettingsInput) => send<User>("PATCH", "/users/me", i),
+      exportData: () => get<UserDataExport>("/users/me/export"),
+      deleteMe: (i: DeleteAccountInput) => send<null>("DELETE", "/users/me", i),
+      sessions: () => get<UserSession[]>("/users/me/sessions"),
+      revokeSession: (id: EntityId) => send<null>("DELETE", `/users/me/sessions/${id}`),
+      revokeOtherSessions: () => send<null>("DELETE", "/users/me/sessions"),
+      changePassword: (i: ChangePasswordInput) => send<null>("POST", "/users/me/password", i),
     },
     tasks: {
       ...crud<Task, CreateTaskInput, UpdateTaskInput, TaskFilterParams>("/tasks"),
       complete: (id: EntityId) => send<Task>("POST", `/tasks/${id}/complete`),
-      comments: (id: EntityId) => get<TaskComment[]>(`/tasks/${id}/comments`),
-      addComment: (id: EntityId, body: string) => send<TaskComment>("POST", `/tasks/${id}/comments`, { body }),
     },
-    projects: {
-      ...crud<Project, CreateProjectInput, UpdateProjectInput, ProjectFilterParams>("/projects"),
-      tasks: (id: EntityId, q?: Paged<TaskFilterParams>) => list<Task>(`/projects/${id}/tasks`, q),
-    },
+    projects: crud<Project, CreateProjectInput, UpdateProjectInput, ProjectFilterParams>("/projects"),
     calendar: {
       /** `from`/`to` are required by the contract (bounded range query). Not paginated. */
       events: (q: CalendarEventFilterParams) => get<CalendarEvent[]>("/calendar/events", q),
@@ -96,7 +97,6 @@ export function createApiClient(options: HttpOptions = {}) {
       create: (i: CreateTagInput) => send<Tag>("POST", "/tags", i),
       remove: (id: EntityId) => send<null>("DELETE", `/tags/${id}`),
     },
-    activity: { list: (q?: Paged<ActivityLogFilterParams>) => list<ActivityLogEntry>("/activity", q) },
     search: (q: string) => get<SearchResults>("/search", { q }),
     messages: {
       list: (q?: Paged<MessageFilterParams>) => list<Message>("/messages", q),

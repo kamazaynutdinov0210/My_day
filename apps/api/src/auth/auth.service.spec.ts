@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { AuthService } from './auth.service';
-import { BadRequestException, ConflictException, UnauthorizedException } from '@nestjs/common';
+import { ConflictException, ServiceUnavailableException, UnauthorizedException } from '@nestjs/common';
 
 describe('AuthService', () => {
   it('prevents account enumeration on forgot password request', async () => {
@@ -136,10 +136,10 @@ describe('AuthService', () => {
       ...overrides,
     });
 
-    it('rejects when GOOGLE_CLIENT_ID is not configured', async () => {
+    it('rejects when GOOGLE_CLIENT_ID is not configured (503)', async () => {
       const service = new AuthService(createMockPrisma() as never);
       await expect(service.googleAuth({ credential: 'some-token' }, mockResponse as never))
-        .rejects.toThrow(BadRequestException);
+        .rejects.toThrow(ServiceUnavailableException);
     });
 
     it('rejects invalid/unsigned Google credential', async () => {
@@ -247,6 +247,20 @@ describe('AuthService', () => {
       expect(res.success).toBe(true);
       expect(res.data.user.id).toBe('u-oauth');
       expect(prisma.user.create).not.toHaveBeenCalled();
+    });
+
+    it('R1 inverted: does not issue a session when no Google credential is provided', async () => {
+      const prisma = createMockPrisma();
+      const service = new AuthService(prisma as never);
+      (service as unknown as { googleClient: { verifyIdToken: ReturnType<typeof vi.fn> } }).googleClient = {
+        verifyIdToken: vi.fn().mockRejectedValue(new Error('missing credential')),
+      };
+
+      await expect(
+        service.googleAuth({} as never, mockResponse as never),
+      ).rejects.toThrow(UnauthorizedException);
+      expect(prisma.session.create).not.toHaveBeenCalled();
+      expect(prisma.oAuthAccount.create).not.toHaveBeenCalled();
     });
   });
 });

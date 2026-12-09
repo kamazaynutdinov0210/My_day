@@ -479,6 +479,8 @@ model Reminder {
   remindAt     DateTime
   channel      ReminderChannel @default(BROWSER)
   status       ReminderStatus  @default(SCHEDULED)
+  retryCount   Int             @default(0)
+  lastError    String?
 
   taskId       String?
   task         Task?           @relation(fields: [taskId], references: [id], onDelete: Cascade)

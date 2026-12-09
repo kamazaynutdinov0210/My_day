@@ -1,8 +1,10 @@
-import { IsDateString, IsOptional, IsString, MaxLength } from 'class-validator';
+import { IsCuid } from '../../common/validators/is-cuid';
+import { IsDateString, IsEnum, IsOptional, IsString, MaxLength } from 'class-validator';
+import { TimeEntrySource } from '@prisma/client';
 
 export class CreateTimeEntryDto {
   @IsOptional()
-  @IsString()
+  @IsCuid()
   taskId?: string;
 
   @IsDateString()
@@ -13,8 +15,8 @@ export class CreateTimeEntryDto {
   endedAt?: string;
 
   @IsOptional()
-  @IsString()
-  source?: string;
+  @IsEnum(TimeEntrySource)
+  source?: TimeEntrySource;
 
   @IsOptional()
   @IsString()

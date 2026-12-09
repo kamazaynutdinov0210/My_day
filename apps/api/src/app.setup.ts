@@ -10,8 +10,7 @@ export function configureApp(app: INestApplication) {
   app.setGlobalPrefix('api');
   app.use(helmet());
   app.use(cookieParser());
-  // WEB_ORIGIN wins; otherwise fall back to the web app's own URL so a local
-  // checkout works without extra configuration.
+  // WEB_ORIGIN wins; otherwise fall back to the web app's own URL so a local checkout works without extra configuration.
   const allowedOrigins = (process.env.WEB_ORIGIN || process.env.APP_URL || '')
     .split(',')
     .map((value) => value.trim())

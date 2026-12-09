@@ -90,8 +90,6 @@ export class TasksService {
         estimatedDuration: dto.estimatedDuration,
         projectId: dto.projectId,
         parentTaskId: dto.parentTaskId,
-        recurrenceFreq: dto.recurrenceFreq,
-        recurrenceRule: dto.recurrenceRule,
         ...(dto.tagIds?.length ? { tags: { create: dto.tagIds.map((tagId) => ({ tagId })) } } : {}),
       },
       include: WITH_TAGS,
@@ -131,8 +129,6 @@ export class TasksService {
         ...(dto.actualDuration !== undefined ? { actualDuration: dto.actualDuration } : {}),
         ...(dto.projectId !== undefined ? { projectId: dto.projectId } : {}),
         ...(dto.parentTaskId !== undefined ? { parentTaskId: dto.parentTaskId } : {}),
-        ...(dto.recurrenceFreq !== undefined ? { recurrenceFreq: dto.recurrenceFreq } : {}),
-        ...(dto.recurrenceRule !== undefined ? { recurrenceRule: dto.recurrenceRule } : {}),
         ...(dto.tagIds !== undefined
           ? { tags: { deleteMany: {}, create: dto.tagIds.map((tagId) => ({ tagId })) } }
           : {}),

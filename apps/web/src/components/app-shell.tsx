@@ -7,28 +7,33 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { api } from "@/lib/api";
+import { useI18n, type MessageKey } from "@/lib/i18n";
 import { useUi } from "@/stores/ui";
+import { LanguageSwitcher } from "./language-switcher";
 
-const NAV = [
+type NavItem = { href: string; label: MessageKey; icon: string; ready: boolean };
+
+const NAV: { section: MessageKey; items: NavItem[] }[] = [
   {
-    section: "Workspace",
+    section: "nav.workspace",
     items: [
-      { href: "/", label: "My Day", icon: "☀️", ready: true },
-      { href: "/tasks", label: "Tasks", icon: "✓", ready: true },
-      { href: "/projects", label: "Projects", icon: "◈", ready: true },
-      { href: "/plans", label: "Plan Tracer", icon: "▦", ready: true },
-      { href: "/calendar", label: "Calendar", icon: "▦", ready: true },
-      { href: "/notes", label: "Notes", icon: "✎", ready: true },
-      { href: "/reminders", label: "Reminders", icon: "⏰", ready: true },
+      { href: "/", label: "nav.myDay", icon: "☀️", ready: true },
+      { href: "/tasks", label: "nav.tasks", icon: "✓", ready: true },
+      { href: "/projects", label: "nav.projects", icon: "◈", ready: true },
+      { href: "/plans", label: "nav.plans", icon: "▦", ready: true },
+      { href: "/calendar", label: "nav.calendar", icon: "▦", ready: true },
+      { href: "/notes", label: "nav.notes", icon: "✎", ready: true },
+      { href: "/reminders", label: "nav.reminders", icon: "⏰", ready: true },
+      { href: "/settings", label: "nav.settings", icon: "⚙", ready: true },
     ],
   },
   {
-    section: "Insights",
+    section: "nav.insights",
     items: [
-      { href: "/notifications", label: "Notifications", icon: "◎", ready: true },
-      { href: "/analytics", label: "Analytics", icon: "▲", ready: true },
-      { href: "/integrations", label: "Integrations", icon: "⌁", ready: true },
-      { href: "/ai", label: "AI Assistant", icon: "✦", ready: true },
+      { href: "/notifications", label: "nav.notifications", icon: "◎", ready: true },
+      { href: "/analytics", label: "nav.analytics", icon: "▲", ready: true },
+      { href: "/integrations", label: "nav.integrations", icon: "⌁", ready: false },
+      { href: "/ai", label: "nav.ai", icon: "✦", ready: true },
     ],
   },
 ];
@@ -37,6 +42,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const qc = useQueryClient();
+  const { t } = useI18n();
   const { navOpen, setNavOpen } = useUi();
   const me = useQuery({ queryKey: ["me"], queryFn: api.auth.me, retry: false });
 
@@ -75,9 +81,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       <main className="mx-auto max-w-md p-8">
         <StateMessage
           tone="error"
-          title="Failed to load profile"
+          title={t("shell.profileLoadFailed")}
           hint={me.error.message}
-          action={<Button variant="outline" onClick={() => me.refetch()}>Retry</Button>}
+          action={<Button variant="outline" onClick={() => me.refetch()}>{t("shell.retry")}</Button>}
         />
       </main>
     );
@@ -119,11 +125,11 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
 
         {/* Navigation */}
-        <nav id="main-nav" aria-label="Main navigation" className="flex-1 overflow-y-auto px-3 py-4">
+        <nav id="main-nav" aria-label={t("nav.mainLabel")} className="flex-1 overflow-y-auto px-3 py-4">
           {NAV.map((group) => (
             <div key={group.section} className="mb-5">
               <p className="mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-widest text-muted/60">
-                {group.section}
+                {t(group.section)}
               </p>
               <div className="flex flex-col gap-0.5">
                 {group.items.map((item) =>
@@ -144,7 +150,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                       <span className={cn("text-base leading-none", pathname === item.href ? "text-accent" : "opacity-70")}>
                         {item.icon}
                       </span>
-                      {item.label}
+                      {t(item.label)}
                     </Link>
                   ) : (
                     <span
@@ -153,7 +159,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                       className="flex cursor-not-allowed items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-muted/40"
                     >
                       <span className="text-base leading-none opacity-40">{item.icon}</span>
-                      {item.label}
+                      {t(item.label)}
                     </span>
                   ),
                 )}
@@ -172,6 +178,9 @@ export function AppShell({ children }: { children: ReactNode }) {
               <p className="truncate text-sm font-medium text-fg">{me.data?.name}</p>
             </div>
             <p className="mb-2 truncate text-xs text-muted">{me.data?.email}</p>
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <LanguageSwitcher className="w-full" />
+            </div>
             <Button
               variant="ghost"
               size="sm"
@@ -179,7 +188,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               disabled={logout.isPending}
               onClick={() => logout.mutate()}
             >
-              {logout.isPending ? "Signing out…" : "Sign out"}
+              {logout.isPending ? t("shell.signingOut") : t("shell.signOut")}
             </Button>
           </div>
         </div>

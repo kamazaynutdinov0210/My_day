@@ -1,8 +1,12 @@
-# Production multi-stage Dockerfile for My Day Workers
-FROM node:20-alpine AS base
+# Production image for My Day background workers.
+# docker-compose starts this image once per worker with a different command.
+FROM node:22-alpine AS base
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
-RUN corepack enable
+# Prisma's query/schema engines need OpenSSL; Alpine does not ship it.
+RUN apk add --no-cache openssl libc6-compat
+# Install pnpm directly so containers never try to download it at runtime.
+RUN npm install -g pnpm@9.15.9
 
 FROM base AS builder
 WORKDIR /app
@@ -16,9 +20,7 @@ RUN pnpm --filter @my-day/worker-notifications build
 FROM base AS runner
 WORKDIR /app
 ENV NODE_ENV=production
-COPY --from=builder /app/package.json /app/pnpm-lock.yaml /app/pnpm-workspace.yaml ./
-COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/workers ./workers
-COPY --from=builder /app/prisma ./prisma
-
+COPY --from=builder /app /app
+RUN chown -R node:node /app
+USER node
 CMD ["node", "workers/reminders/dist/index.js"]

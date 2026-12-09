@@ -1,11 +1,12 @@
 import { IsEmail, IsOptional, IsString, Length, MaxLength } from 'class-validator';
+import { IsIanaTimezone } from '../../common/validators/is-iana-timezone';
 
 export class RegisterDto {
   @IsEmail()
   email!: string;
 
   @IsString()
-  @Length(8, 128)
+  @Length(10, 128)
   password!: string;
 
   @IsString()
@@ -15,5 +16,6 @@ export class RegisterDto {
   @IsOptional()
   @IsString()
   @MaxLength(100)
+  @IsIanaTimezone()
   timezone?: string;
 }

@@ -1,15 +1,48 @@
 import { PrismaClient } from '@prisma/client';
 
+function tzOffsetMs(instantMs: number, tz: string): number {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit',
+  }).formatToParts(new Date(instantMs));
+  const g = (t: string) => Number(parts.find((p) => p.type === t)?.value);
+  const wallAsUtc = Date.UTC(g('year'), g('month') - 1, g('day'), g('hour'), g('minute'), g('second'));
+  return wallAsUtc - Math.floor(instantMs / 1000) * 1000;
+}
+
+function startOfZonedDay(year: number, month: number, day: number, tz: string): number {
+  const wall = Date.UTC(year, month - 1, day);
+  const first = wall - tzOffsetMs(wall, tz);
+  return wall - tzOffsetMs(first, tz);
+}
+
+function zonedDayRange(tz: string, now = new Date()): { from: string; to: string } {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).formatToParts(now);
+  const g = (t: string) => Number(parts.find((p) => p.type === t)?.value);
+  const year = g('year');
+  const month = g('month');
+  const day = g('day');
+  const start = startOfZonedDay(year, month, day, tz);
+  const next = new Date(Date.UTC(year, month - 1, day + 1));
+  const end = startOfZonedDay(next.getUTCFullYear(), next.getUTCMonth() + 1, next.getUTCDate(), tz);
+  return { from: new Date(start).toISOString(), to: new Date(end).toISOString() };
+}
+
 const prisma = new PrismaClient();
 const POLL_INTERVAL_MS = 24 * 60 * 60 * 1000;
 
 async function snapshot() {
   const now = new Date();
-  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const end = new Date(start.getTime() + 86_400_000);
 
-  const users = await prisma.user.findMany({ select: { id: true } });
+  const users = await prisma.user.findMany({ select: { id: true, timezone: true } });
   for (const user of users) {
+    const tz = user.timezone || 'Asia/Tashkent';
+    const { from, to } = zonedDayRange(tz, now);
+    const start = new Date(from);
+    const end = new Date(to);
+
     const [completed, overdue, total] = await Promise.all([
       prisma.task.count({ where: { userId: user.id, status: 'COMPLETED', completedAt: { gte: start, lt: end } } }),
       prisma.task.count({ where: { userId: user.id, status: { not: 'COMPLETED' }, dueDate: { lt: now } } }),

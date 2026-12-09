@@ -13,14 +13,21 @@ NODE_ENV=production
 APP_URL=https://your-frontend-domain
 API_URL=https://your-backend-domain
 DATABASE_URL=postgresql://...
-CSRF_SECRET=long-random-secret
-SESSION_SECRET=long-random-secret
+CSRF_SECRET=long-random-secret-at-least-32-chars
 WEB_ORIGIN=https://your-frontend-domain
 ```
+
+`CSRF_SECRET` is the only required secret: sessions are opaque random tokens
+stored hashed in the database, so there is no `SESSION_SECRET`.
 
 Optional:
 
 ```env
+# Set to true when serving over HTTPS (default outside development).
+COOKIE_SECURE=true
+# Only when the API is reachable exclusively through a reverse proxy.
+TRUST_PROXY=1
+GOOGLE_CLIENT_ID=...
 SMTP_HOST=...
 SMTP_PORT=587
 SMTP_USER=...
@@ -70,8 +77,12 @@ node apps/api/dist/main.js
 4. Add environment variable:
 
 ```env
-NEXT_PUBLIC_API_URL=https://your-backend-domain/api
+API_URL=https://your-backend-domain
 ```
+
+The browser calls `/api/*` on the same origin; Next.js rewrites it to the API.
+Do not expose a separate `NEXT_PUBLIC_API_URL`, which would put the session
+cookie on a cross-site request.
 
 5. Deploy.
 
@@ -86,3 +97,21 @@ Set `WEB_ORIGIN=https://your-frontend-domain` in backend.
 - Check `/api/health`.
 - Create task/project/note.
 - Open on mobile browser.
+
+## 7. Docker Compose (self-hosted)
+
+`docker compose up --build` starts PostgreSQL, applies migrations, then starts
+the API, the web app and the three background workers:
+
+```bash
+cp .env.example .env        # set a real CSRF_SECRET
+docker compose up --build
+```
+
+- Web: http://localhost:3000 (the browser talks only to this origin)
+- API: internal only on `api:3001`; not published to the host
+- Health: `docker compose exec web wget -qO- http://api:3001/api/health`
+
+`TRUST_PROXY=1` is set for the API in Compose because the only path to it is the
+Next.js proxy. Do not publish the API port directly: with `TRUST_PROXY` enabled,
+a directly reachable API would trust a spoofed `X-Forwarded-For` header.

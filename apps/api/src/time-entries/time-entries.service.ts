@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { OwnershipService } from '../common/ownership.service';
 
@@ -37,8 +37,18 @@ export class TimeEntriesService {
 
     const startedAt = new Date(dto.startedAt);
     const endedAt = dto.endedAt ? new Date(dto.endedAt) : null;
+    if (Number.isNaN(startedAt.getTime())) throw new BadRequestException('startedAt must be a valid date');
+    if (endedAt && Number.isNaN(endedAt.getTime())) throw new BadRequestException('endedAt must be a valid date');
+    if (endedAt && endedAt.getTime() <= startedAt.getTime()) throw new BadRequestException('endedAt must be after startedAt');
+
+    // Only one active (running) timer per user.
+    if (!endedAt) {
+      const active = await this.prisma.timeEntry.findFirst({ where: { userId, endedAt: null }, select: { id: true } });
+      if (active) throw new ConflictException('An active timer is already running');
+    }
+
     const durationMinutes =
-      endedAt && !Number.isNaN(startedAt.getTime()) && !Number.isNaN(endedAt.getTime())
+      endedAt
         ? Math.round((endedAt.getTime() - startedAt.getTime()) / 60000)
         : null;
 

@@ -48,7 +48,52 @@ export function isValidIanaTimezone(timezone: string): boolean {
   try {
     Intl.DateTimeFormat(undefined, { timeZone: timezone });
     return true;
-  } catch (e) {
+  } catch {
     return false;
   }
 }
+
+/** Offset (wall clock minus UTC) of `tz` at the given instant, in ms. */
+function tzOffsetMs(instantMs: number, tz: string): number {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit',
+  }).formatToParts(new Date(instantMs));
+  const g = (type: string) => Number(parts.find((p) => p.type === type)?.value);
+  const wallAsUtc = Date.UTC(g('year'), g('month') - 1, g('day'), g('hour'), g('minute'), g('second'));
+  return wallAsUtc - Math.floor(instantMs / 1000) * 1000;
+}
+
+/** UTC instant of local midnight for a calendar date in `tz`, DST-aware (two passes). */
+function startOfZonedDay(year: number, month: number, day: number, tz: string): number {
+  const wall = Date.UTC(year, month - 1, day);
+  const first = wall - tzOffsetMs(wall, tz);
+  return wall - tzOffsetMs(first, tz);
+}
+
+/**
+ * UTC [from, to) bounds of "today" in the given IANA timezone.
+ * The end is the next local midnight, so DST days are 23 or 25 hours long
+ * instead of always being forced to 24.
+ */
+export function zonedDayRange(tz: string, now = new Date()): { from: string; to: string } {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).formatToParts(now);
+  const g = (t: string) => Number(parts.find((p) => p.type === t)?.value);
+  const year = g('year');
+  const month = g('month');
+  const day = g('day');
+
+  const start = startOfZonedDay(year, month, day, tz);
+  // Advance the calendar date (not a fixed 24h) before resolving the next midnight.
+  const next = new Date(Date.UTC(year, month - 1, day + 1));
+  const end = startOfZonedDay(next.getUTCFullYear(), next.getUTCMonth() + 1, next.getUTCDate(), tz);
+  return { from: new Date(start).toISOString(), to: new Date(end).toISOString() };
+}
+
+/** Calendar day (YYYY-MM-DD) of an instant in `tz`. */
+export function zonedYmd(iso: string, tz: string): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: tz }).format(new Date(iso));
+}
+

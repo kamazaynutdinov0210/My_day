@@ -1,8 +1,9 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
 import * as Joi from 'joi';
+import { AppThrottlerGuard } from './common/guards/app-throttler.guard';
 import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from './auth/auth.module';
 import { BriefingModule } from './briefing/briefing.module';
@@ -43,6 +44,13 @@ const envValidationSchema = Joi.object({
   SMTP_PORT: Joi.number().default(587),
   SMTP_USER: Joi.string().allow(''),
   SMTP_PASSWORD: Joi.string().allow(''),
+  // Reverse-proxy trust: false (default), a hop count, or a CIDR string.
+  TRUST_PROXY: Joi.alternatives().try(Joi.boolean(), Joi.number().integer().min(0), Joi.string()).default(false),
+  // Force Secure cookies. Defaults to true outside development (see AuthService).
+  COOKIE_SECURE: Joi.boolean().allow('').optional(),
+  OPENAI_API_KEY: Joi.string().allow(''),
+  OPENAI_COMPATIBLE_BASE_URL: Joi.string().uri().allow(''),
+  AI_MODEL: Joi.string().allow(''),
 }).unknown();
 
 @Module({
@@ -71,6 +79,6 @@ const envValidationSchema = Joi.object({
     SearchModule,
     CommonModule,
   ],
-  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
+  providers: [{ provide: APP_GUARD, useClass: AppThrottlerGuard }],
 })
 export class AppModule {}

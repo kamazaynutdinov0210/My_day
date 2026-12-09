@@ -25,6 +25,8 @@ export class AiProviderService implements AIProvider {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${apiKey}`,
         },
+        // Never let a hung provider hold a request open indefinitely.
+        signal: AbortSignal.timeout(15_000),
         body: JSON.stringify({
           model: process.env.AI_MODEL || 'gpt-4o-mini',
           messages: [{ role: 'user', content: input.prompt }],

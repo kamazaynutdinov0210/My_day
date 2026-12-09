@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException, ServiceUnavailableException, UnauthorizedException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { MailService } from '../mail/mail.service';
 import { PUBLIC_USER_SELECT } from '../users/public-user';
@@ -52,7 +52,12 @@ export class AuthService {
   async login(dto: LoginDto, response: Response) {
     const email = dto.email.trim().toLowerCase();
     const user = await this.prisma.user.findUnique({ where: { email } });
-    if (!user || !(await argon2.verify(user.passwordHash, dto.password))) {
+    if (!user) {
+      // Dummy verification to avoid timing-based account enumeration.
+      await argon2.verify('$argon2id$v=19$m=65536,t=3,p=4$AAAAAAAAAAAAAAAAAAAAAA$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA', dto.password).catch(() => false);
+      throw new UnauthorizedException('Invalid email or password');
+    }
+    if (!(await argon2.verify(user.passwordHash, dto.password))) {
       throw new UnauthorizedException('Invalid email or password');
     }
 
@@ -63,7 +68,7 @@ export class AuthService {
 
   async googleAuth(dto: GoogleAuthDto, response: Response) {
     if (!this.googleClient) {
-      throw new BadRequestException('Google sign-in is not configured');
+      throw new ServiceUnavailableException('Google sign-in is not configured');
     }
 
     let payload: { sub: string; email: string; email_verified: boolean; name?: string; picture?: string };
@@ -180,7 +185,9 @@ export class AuthService {
       });
 
       const resetUrl = `${process.env.APP_URL || 'http://localhost:3000'}/reset-password?token=${rawToken}`;
-      await this.mailService?.sendPasswordReset(email, resetUrl);
+      void this.mailService?.sendPasswordReset(email, resetUrl).catch((err) => {
+        this.logger.warn(`Failed to send password reset email: ${err instanceof Error ? err.message : err}`);
+      });
       if (process.env.NODE_ENV !== 'production') {
         this.logger.log(`[PASSWORD RESET] Recovery email queued for ${email} (token not logged)`);
       }
@@ -285,7 +292,9 @@ export class AuthService {
     });
 
     const verifyUrl = `${process.env.APP_URL || 'http://localhost:3000'}/verify-email?token=${rawToken}`;
-    await this.mailService?.sendEmailVerification(email, verifyUrl);
+    void this.mailService?.sendEmailVerification(email, verifyUrl).catch((err) => {
+      this.logger.warn(`Failed to send verification email: ${err instanceof Error ? err.message : err}`);
+    });
     if (process.env.NODE_ENV !== 'production') {
       this.logger.log(`[EMAIL VERIFICATION] Verification email queued for ${email} (token not logged)`);
     }
@@ -354,7 +363,7 @@ export class AuthService {
       },
     });
 
-    const secure = process.env.NODE_ENV === 'production';
+    const secure = this.cookieSecure();
     response.cookie(SESSION_COOKIE, sessionToken, {
       httpOnly: true,
       secure,
@@ -372,20 +381,28 @@ export class AuthService {
   }
 
   private clearCookies(response: Response) {
-    const secure = process.env.NODE_ENV === 'production';
+    const secure = this.cookieSecure();
     response.clearCookie(SESSION_COOKIE, { httpOnly: true, secure, sameSite: 'strict', path: '/' });
     response.clearCookie(CSRF_COOKIE, { httpOnly: false, secure, sameSite: 'strict', path: '/' });
+  }
+
+  /** COOKIE_SECURE overrides the default (Secure only in production). */
+  private cookieSecure(): boolean {
+    const raw = process.env.COOKIE_SECURE;
+    if (raw === 'true') return true;
+    if (raw === 'false') return false;
+    return process.env.NODE_ENV === 'production';
   }
 
   // Stateless double-submit token: HMAC of the session token, keyed by CSRF_SECRET.
   private csrfFor(sessionToken: string) {
     const secret = process.env.CSRF_SECRET;
     if (!secret) {
-      if (process.env.NODE_ENV === 'production') {
-        throw new Error('CSRF_SECRET environment variable is required in production');
+      if (process.env.NODE_ENV === 'production' || process.env.NODE_ENV === 'development') {
+        throw new Error('CSRF_SECRET environment variable is required');
       }
-      this.logger.warn('CSRF_SECRET not set, using insecure fallback (dev only)');
-      return createHmac('sha256', 'dev-insecure-csrf-secret-change-in-production-min32')
+      // Test-only fallback
+      return createHmac('sha256', 'test-csrf-secret')
         .update(sessionToken)
         .digest('base64url');
     }

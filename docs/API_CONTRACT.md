@@ -76,6 +76,20 @@ Hashed with **argon2id** (library: `argon2`). Plaintext passwords are never
 logged, stored, or returned. Minimum length 10 characters, validated at the
 API boundary.
 
+### 4.2 Google sign-in (ID token)
+
+`POST /api/auth/google` accepts exactly `{ "credential": "<Google ID token JWT>" }`
+(`GoogleAuthInput`). The token is verified with Google (signature, `aud` =
+`GOOGLE_CLIENT_ID`, `iss`, `exp`, `email_verified`). Anything else — missing
+credential, unsigned token, wrong audience, expired token, `email_verified=false`
+— is rejected with `401` and no session is issued.
+
+When `GOOGLE_CLIENT_ID` is not configured the endpoint answers `503` with
+`error.code = "SERVICE_UNAVAILABLE"`; the web client hides the button in that
+case. A verified Google identity is linked to the user record via
+`OAuthAccount.providerUserId = payload.sub` only; it never derives a user from
+an email that is not verified by Google.
+
 ### 4.2 Session cookie
 
 | Property | Value |
@@ -103,9 +117,29 @@ exempt. There is no separate token endpoint.
 ## 5. Users
 
 ```
-GET    /api/users/me                                            → User
-PATCH  /api/users/me              { UpdateUserSettingsInput }   → User
+GET    /api/users/me                                            → { success: true, data: User }
+PATCH  /api/users/me              { UpdateUserSettingsInput }   → { success: true, data: User }
+GET    /api/users/me/export                                        → { success: true, data: UserDataExport }
+DELETE /api/users/me             { DeleteAccountInput }        → { success: true, data: null }
+GET    /api/users/me/sessions                                        → UserSession[]
+DELETE /api/users/me/sessions                       (revoke all but current) → { success: true, data: null }
+DELETE /api/users/me/sessions/:id                  (revoke one)         → { success: true, data: null }
+POST   /api/users/me/password            { ChangePasswordInput } → { success: true, data: null }
 ```
+
+- `UpdateUserSettingsInput` accepts optional `name`, `timezone` (IANA, validated
+  with `@IsIanaTimeZone`), `locale` and `themePreference`.
+- `GET /api/users/me/export` returns the full personal dataset (tasks, projects,
+  events, notes, reminders, notifications, tags, activity, integrations,
+  messages/emails, briefings, time entries, sessions, OAuth links) with credential
+  material (hashes, tokens, OAuth secrets) excluded; sessions are returned with
+  token hashes stripped.
+- `DELETE /api/users/me` requires `{ "password": "..." }` for password accounts or
+  `{ "confirm": "DELETE" }` for Google-only accounts; the request is throttled
+  (5/min).
+- Sessions: list with per-session `current` flag; `DELETE
+  /sessions/:id` revokes one session; `DELETE /sessions` revokes every session
+  except the one referenced by the current cookie.
 
 ## 6. Tasks
 
@@ -245,13 +279,19 @@ Every figure returned is computed from real `Task`/`CalendarEvent`/
 
 ## 19. Integrations
 
+External integrations are disabled by default (`FEATURE_INTEGRATIONS=false`).
+
 ```
 GET    /api/integrations                                               → IntegrationCatalogEntry[]
 GET    /api/integrations/accounts                                      → IntegrationAccount[]
 POST   /api/integrations/:provider/connect   { ConnectIntegrationInput } → IntegrationAccount
 POST   /api/integrations/:provider/disconnect                          → { success: true, data: null }
-POST   /api/integrations/:provider/webhook   (raw provider payload)    → 200 OK (see docs/INTEGRATIONS.md)
 ```
+
+`POST /api/integrations/:provider/connect` returns `501 Not Implemented` unless
+the `FEATURE_INTEGRATIONS` flag is enabled; the webhook route is not mounted in
+that mode. Real OAuth/webhook flows are tracked as a separate feature (see
+`docs/INTEGRATIONS.md` and README «Known limitations»).
 
 ## 20. AI
 

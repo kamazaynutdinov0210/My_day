@@ -3,19 +3,20 @@ import { PrismaClient } from '@prisma/client';
 const prisma = new PrismaClient();
 const POLL_INTERVAL_MS = 5 * 60 * 1000;
 
+/**
+ * External provider sync is not implemented yet. Until a real OAuth flow and
+ * provider adapters exist, this worker must not fabricate progress: touching
+ * `lastSyncedAt` would make the UI claim data was synced when nothing was.
+ */
 async function sync() {
-  const accounts = await prisma.integrationAccount.findMany({ where: { status: 'CONNECTED' } });
-  await Promise.all(accounts.map((account) =>
-    prisma.integrationAccount.update({
-      where: { id: account.id },
-      data: { lastSyncedAt: new Date(), lastError: null },
-    }),
-  ));
-  if (accounts.length > 0) console.log(`[sync-worker] Synced ${accounts.length} integration accounts`);
+  if (process.env.FEATURE_INTEGRATIONS !== 'true') {
+    return;
+  }
+  console.warn('[sync-worker] FEATURE_INTEGRATIONS is enabled but no provider adapters are implemented; skipping');
 }
 
 async function main() {
-  console.log('[sync-worker] Starting');
+  console.log('[sync-worker] Starting (integrations disabled)');
   await sync();
   setInterval(() => { void sync(); }, POLL_INTERVAL_MS);
 }

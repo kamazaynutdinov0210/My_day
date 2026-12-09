@@ -41,21 +41,25 @@ export class AuthController {
   }
 
   @Get('verify-reset-token')
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
   verifyResetToken(@Query('token') token: string) {
     return this.authService.verifyResetToken(token);
   }
 
   @Post('reset-password')
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
   resetPassword(@Body() dto: ResetPasswordDto) {
     return this.authService.resetPassword(dto);
   }
 
   @Get('verify-email')
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
   verifyEmail(@Query('token') token: string) {
     return this.authService.verifyEmail(token);
   }
 
   @Post('resend-verification')
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @UseGuards(SessionAuthGuard, CsrfGuard)
   resendVerification(@CurrentUser() user: AuthenticatedRequest['user']) {
     return this.authService.resendEmailVerification(user.id);

@@ -1,5 +1,39 @@
 import { describe, expect, it } from "vitest";
-import { endOfZonedDay, zonedYmd, zonedLocalToUtc } from "./time";
+import { endOfZonedDay, safeTimezone, zonedDayRange, zonedYmd, zonedLocalToUtc } from "./time";
+
+describe("safeTimezone", () => {
+  it("keeps a valid IANA zone", () => {
+    expect(safeTimezone("America/New_York")).toBe("America/New_York");
+  });
+  it("falls back instead of throwing on an invalid zone", () => {
+    expect(safeTimezone("Mars/Base")).toBe("Asia/Tashkent");
+    expect(safeTimezone(undefined)).toBe("Asia/Tashkent");
+  });
+  it("lets date helpers survive an invalid zone", () => {
+    expect(() => zonedDayRange("Mars/Base")).not.toThrow();
+    expect(zonedYmd("2026-12-05T00:00:00Z", "Mars/Base")).toBe("2026-12-05");
+  });
+});
+
+describe("zonedDayRange", () => {
+  it("returns the UTC bounds of the local calendar day", () => {
+    const { from, to } = zonedDayRange("Asia/Tashkent", new Date("2026-10-30T12:00:00Z"));
+    expect(from).toBe("2026-10-29T19:00:00.000Z");
+    expect(to).toBe("2026-10-30T19:00:00.000Z");
+  });
+  it("uses a 23-hour day on spring-forward (New York, 8 Mar 2026)", () => {
+    const { from, to } = zonedDayRange("America/New_York", new Date("2026-03-08T12:00:00Z"));
+    expect(from).toBe("2026-03-08T05:00:00.000Z");
+    expect(to).toBe("2026-03-09T04:00:00.000Z");
+    expect(Date.parse(to) - Date.parse(from)).toBe(23 * 3_600_000);
+  });
+  it("uses a 25-hour day on fall-back (New York, 1 Nov 2026)", () => {
+    const { from, to } = zonedDayRange("America/New_York", new Date("2026-11-01T12:00:00Z"));
+    expect(from).toBe("2026-11-01T04:00:00.000Z");
+    expect(to).toBe("2026-11-02T05:00:00.000Z");
+    expect(Date.parse(to) - Date.parse(from)).toBe(25 * 3_600_000);
+  });
+});
 
 describe("date-only due dates", () => {
   it("Tashkent (UTC+5): end of 30 Oct is 18:59Z", () => {

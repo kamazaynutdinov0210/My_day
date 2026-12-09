@@ -21,6 +21,32 @@ export interface UpdateUserSettingsInput {
   themePreference?: ThemePreference;
 }
 
+export interface UserSession {
+  id: EntityId;
+  userAgent: string | null;
+  ipAddress: string | null;
+  expiresAt: string;
+  createdAt: string;
+  revokedAt: string | null;
+  current: boolean;
+}
+
+export interface ChangePasswordInput {
+  currentPassword: string;
+  newPassword: string;
+}
+
+export interface DeleteAccountInput {
+  password?: string;
+  confirm?: "DELETE";
+}
+
+export interface UserDataExport {
+  exportedAt: string;
+  user: User;
+  [collection: string]: unknown;
+}
+
 export interface AuthLoginInput {
   email: string;
   password: string;
@@ -30,6 +56,7 @@ export interface AuthRegisterInput {
   email: string;
   password: string;
   name: string;
+  timezone?: string;
 }
 
 export interface GoogleAuthInput {

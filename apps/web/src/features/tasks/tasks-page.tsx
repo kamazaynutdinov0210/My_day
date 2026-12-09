@@ -6,10 +6,11 @@ import { Button, Skeleton, StateMessage, cn } from "@my-day/ui";
 import { useQuery } from "@tanstack/react-query";
 import { cloneElement, useEffect, useId, useRef, useState, type FormEvent, type ReactElement } from "react";
 import { api } from "@/lib/api";
+import { useI18n, type MessageKey } from "@/lib/i18n";
 import { endOfZonedDay, formatDueDate, zonedYmd } from "@/lib/time";
 import { useDebounced } from "@/lib/use-debounced";
 import {
-  PRIORITY_LABEL, PRIORITY_OPTIONS, STATUS_LABEL, STATUS_OPTIONS, TAB_LABEL, type TaskTab,
+  PRIORITY_KEY, PRIORITY_OPTIONS, STATUS_KEY, STATUS_OPTIONS, TAB_KEY, type TaskTab,
 } from "./labels";
 import { useCreateTask, useDeleteTask, useTasks, useToggleTask, useUpdateTask } from "./queries";
 
@@ -19,13 +20,14 @@ const FIELD =
   "h-10 w-full rounded-md border border-line bg-bg px-3 text-sm text-fg placeholder:text-muted " +
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent aria-[invalid=true]:border-bad";
 
-const EMPTY_TEXT: Record<TaskTab, { title: string; hint: string }> = {
-  active: { title: "Активных задач нет", hint: "Создайте задачу кнопкой «Новая задача»." },
-  done: { title: "Выполненных задач пока нет", hint: "Отметьте задачу галочкой, и она появится здесь." },
-  all: { title: "Задач пока нет", hint: "Создайте первую задачу кнопкой «Новая задача»." },
+const EMPTY_TEXT: Record<TaskTab, { title: MessageKey; hint: MessageKey }> = {
+  active: { title: "tasks.emptyActiveTitle", hint: "tasks.emptyActiveHint" },
+  done: { title: "tasks.emptyDoneTitle", hint: "tasks.emptyDoneHint" },
+  all: { title: "tasks.emptyAllTitle", hint: "tasks.emptyAllHint" },
 };
 
 export function TasksPage() {
+  const { t, dateLocale } = useI18n();
   const me = useQuery({ queryKey: ["me"], queryFn: api.auth.me });
   const tz = me.data?.timezone ?? "Asia/Tashkent";
 
@@ -51,60 +53,62 @@ export function TasksPage() {
     <div className="mx-auto flex max-w-4xl flex-col gap-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-semibold">Задачи</h1>
+          <h1 className="text-3xl font-semibold">{t("tasks.title")}</h1>
           <p className="text-sm text-muted" aria-live="polite">
-            {tasks.data ? `Найдено: ${tasks.data.pagination.totalItems}` : "\u00a0"}
+            {tasks.data ? t("tasks.found", { count: tasks.data.pagination.totalItems }) : "\u00a0"}
           </p>
         </div>
-        <Button onClick={() => setEditing("new")}>Новая задача</Button>
+        <Button onClick={() => setEditing("new")}>{t("tasks.new")}</Button>
       </header>
 
       <div className="flex flex-wrap items-center gap-3">
-        <div role="group" aria-label="Показать задачи" className="flex rounded-md border border-line p-0.5">
-          {TABS.map((t) => (
-            <button key={t} type="button" aria-pressed={tab === t} onClick={() => { setTab(t); setPage(1); }}
+        <div role="group" aria-label={t("tasks.tabGroup")} className="flex rounded-md border border-line p-0.5">
+          {TABS.map((tabKey) => (
+            <button key={tabKey} type="button" aria-pressed={tab === tabKey} onClick={() => { setTab(tabKey); setPage(1); }}
               className={cn("rounded px-3 py-1.5 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent",
-                tab === t ? "bg-raised font-medium text-fg" : "text-muted hover:text-fg")}>
-              {TAB_LABEL[t]}
+                tab === tabKey ? "bg-raised font-medium text-fg" : "text-muted hover:text-fg")}>
+              {t(TAB_KEY[tabKey])}
             </button>
           ))}
         </div>
-        <select aria-label="Приоритет" value={priority} className={cn(FIELD, "w-auto min-w-40")}
+        <select aria-label={t("tasks.priorityFilter")} value={priority} className={cn(FIELD, "w-auto min-w-40")}
           onChange={(e) => { setPriority(e.target.value as TaskPriority | ""); setPage(1); }}>
-          <option value="">Любой приоритет</option>
-          {PRIORITY_OPTIONS.map((p) => <option key={p} value={p}>{PRIORITY_LABEL[p]}</option>)}
+          <option value="">{t("tasks.anyPriority")}</option>
+          {PRIORITY_OPTIONS.map((p) => <option key={p} value={p}>{t(PRIORITY_KEY[p])}</option>)}
         </select>
-        <input type="search" aria-label="Поиск по задачам" placeholder="Поиск…" value={searchInput}
+        <input type="search" aria-label={t("tasks.searchLabel")} placeholder={t("tasks.searchPlaceholder")} value={searchInput}
           className={cn(FIELD, "min-w-48 flex-1 sm:max-w-xs")}
           onChange={(e) => { setSearchInput(e.target.value); setPage(1); }} />
       </div>
 
-      <section aria-label="Список задач" aria-busy={tasks.isFetching} className="rounded-lg border border-line bg-surface p-5">
+      <section aria-label={t("tasks.listLabel")} aria-busy={tasks.isFetching} className="rounded-lg border border-line bg-surface p-5">
         {tasks.isPending && (
           <div className="space-y-3"><Skeleton className="h-6" /><Skeleton className="h-6" /><Skeleton className="h-6 w-2/3" /></div>
         )}
         {tasks.isError && (
-          <StateMessage tone="error" title="Не удалось загрузить задачи" hint={tasks.error.message}
-            action={<Button variant="outline" size="sm" onClick={() => tasks.refetch()}>Повторить</Button>} />
+          <StateMessage tone="error" title={t("tasks.loadFailed")} hint={tasks.error.message}
+            action={<Button variant="outline" size="sm" onClick={() => tasks.refetch()}>{t("tasks.retry")}</Button>} />
         )}
         {tasks.data && tasks.data.items.length === 0 && (
           filtered
-            ? <StateMessage title="Ничего не найдено" hint="Попробуйте изменить поиск или приоритет."
-                action={<Button variant="outline" size="sm" onClick={resetFilters}>Сбросить фильтры</Button>} />
-            : <StateMessage title={EMPTY_TEXT[tab].title} hint={EMPTY_TEXT[tab].hint} />
+            ? <StateMessage title={t("tasks.notFound")} hint={t("tasks.notFoundHint")}
+                action={<Button variant="outline" size="sm" onClick={resetFilters}>{t("tasks.resetFilters")}</Button>} />
+            : <StateMessage title={t(EMPTY_TEXT[tab].title)} hint={t(EMPTY_TEXT[tab].hint)} />
         )}
         {tasks.data && tasks.data.items.length > 0 && (
           <ul className={cn("divide-y divide-line", tasks.isPlaceholderData && "opacity-60")}>
-            {tasks.data.items.map((t) => <TaskRow key={t.id} task={t} tz={tz} onOpen={() => setEditing(t)} />)}
+            {tasks.data.items.map((item) => (
+              <TaskRow key={item.id} task={item} tz={tz} dateLocale={dateLocale} onOpen={() => setEditing(item)} />
+            ))}
           </ul>
         )}
       </section>
 
       {totalPages > 1 && (
-        <nav aria-label="Страницы" className="flex items-center justify-center gap-3 text-sm">
-          <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>Назад</Button>
-          <span className="text-muted">Страница {page} из {totalPages}</span>
-          <Button variant="outline" size="sm" disabled={page >= totalPages} onClick={() => setPage(page + 1)}>Вперёд</Button>
+        <nav aria-label={t("tasks.pagination")} className="flex items-center justify-center gap-3 text-sm">
+          <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>{t("tasks.prev")}</Button>
+          <span className="text-muted">{t("tasks.pageOf", { page, total: totalPages })}</span>
+          <Button variant="outline" size="sm" disabled={page >= totalPages} onClick={() => setPage(page + 1)}>{t("tasks.next")}</Button>
         </nav>
       )}
 
@@ -113,7 +117,8 @@ export function TasksPage() {
   );
 }
 
-function TaskRow({ task, tz, onOpen }: { task: Task; tz: string; onOpen: () => void }) {
+function TaskRow({ task, tz, dateLocale, onOpen }: { task: Task; tz: string; dateLocale: string; onOpen: () => void }) {
+  const { t } = useI18n();
   const toggle = useToggleTask();
   const done = task.status === "COMPLETED";
   const overdue = !done && task.status !== "CANCELLED" && task.dueDate !== null && Date.parse(task.dueDate) < Date.now();
@@ -122,24 +127,24 @@ function TaskRow({ task, tz, onOpen }: { task: Task; tz: string; onOpen: () => v
   return (
     <li className="flex items-center gap-3 py-3 text-sm first:pt-0 last:pb-0">
       <input type="checkbox" className="size-4 shrink-0 accent-[rgb(var(--accent))]" checked={done} disabled={toggle.isPending}
-        aria-label={done ? `Вернуть в работу: ${task.title}` : `Выполнить: ${task.title}`}
+        aria-label={done ? t("tasks.reopenAria", { title: task.title }) : t("tasks.completeAria", { title: task.title })}
         onChange={() => toggle.mutate({ id: task.id, done })} />
-      <button type="button" onClick={onOpen} aria-label={`Открыть задачу: ${task.title}`}
+      <button type="button" onClick={onOpen} aria-label={t("tasks.open", { title: task.title })}
         className={cn("min-w-0 flex-1 truncate text-left hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent",
           done && "text-muted line-through")}>
         {task.title}
       </button>
-      {showStatus && <span className="hidden shrink-0 rounded-full bg-raised px-2 py-0.5 text-xs text-muted sm:inline">{STATUS_LABEL[task.status]}</span>}
+      {showStatus && <span className="hidden shrink-0 rounded-full bg-raised px-2 py-0.5 text-xs text-muted sm:inline">{t(STATUS_KEY[task.status])}</span>}
       {(task.priority === "URGENT" || task.priority === "HIGH") && (
-        <span className={cn("shrink-0 text-xs", task.priority === "URGENT" ? "text-bad" : "text-muted")}>{PRIORITY_LABEL[task.priority]}</span>
+        <span className={cn("shrink-0 text-xs", task.priority === "URGENT" ? "text-bad" : "text-muted")}>{t(PRIORITY_KEY[task.priority])}</span>
       )}
       {task.dueDate && (
         <span className={cn("shrink-0 tabular-nums", overdue ? "text-bad" : "text-muted")}>
-          {overdue && <span className="sr-only">Просрочено: </span>}
-          {formatDueDate(task.dueDate, tz)}
+          {overdue && <span className="sr-only">{t("tasks.overduePrefix")}</span>}
+          {formatDueDate(task.dueDate, tz, dateLocale)}
         </span>
       )}
-      {toggle.isError && <span role="alert" className="shrink-0 text-xs text-bad">Не удалось обновить</span>}
+      {toggle.isError && <span role="alert" className="shrink-0 text-xs text-bad">{t("tasks.updateFailed")}</span>}
     </li>
   );
 }
@@ -179,6 +184,7 @@ function Labeled({ label, error, children }: {
 }
 
 function TaskForm({ task, tz, onDone }: { task: Task | null; tz: string; onDone: () => void }) {
+  const { t } = useI18n();
   const create = useCreateTask();
   const update = useUpdateTask();
   const remove = useDeleteTask();
@@ -225,29 +231,29 @@ function TaskForm({ task, tz, onDone }: { task: Task | null; tz: string; onDone:
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-4 p-5">
-      <h2 id="task-dialog-title" className="text-lg font-semibold">{task ? "Редактировать задачу" : "Новая задача"}</h2>
+      <h2 id="task-dialog-title" className="text-lg font-semibold">{task ? t("tasks.dialogEdit") : t("tasks.dialogNew")}</h2>
 
-      <Labeled label="Название" error={titleError}>
+      <Labeled label={t("tasks.fieldTitle")} error={titleError}>
         <input className={FIELD} value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={500}
           autoFocus aria-invalid={Boolean(titleError)} />
       </Labeled>
-      <Labeled label="Описание">
+      <Labeled label={t("tasks.fieldDescription")}>
         <textarea className={cn(FIELD, "h-24 py-2")} value={description} onChange={(e) => setDescription(e.target.value)} />
       </Labeled>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Labeled label="Приоритет">
+        <Labeled label={t("tasks.fieldPriority")}>
           <select className={FIELD} value={priority} onChange={(e) => setPriority(e.target.value as TaskPriority)}>
-            {PRIORITY_OPTIONS.map((p) => <option key={p} value={p}>{PRIORITY_LABEL[p]}</option>)}
+            {PRIORITY_OPTIONS.map((p) => <option key={p} value={p}>{t(PRIORITY_KEY[p])}</option>)}
           </select>
         </Labeled>
-        <Labeled label="Срок">
+        <Labeled label={t("tasks.fieldDue")}>
           <input type="date" className={FIELD} value={due} onChange={(e) => setDue(e.target.value)} />
         </Labeled>
       </div>
       {task && (
-        <Labeled label="Статус">
+        <Labeled label={t("tasks.fieldStatus")}>
           <select className={FIELD} value={status} onChange={(e) => setStatus(e.target.value as TaskStatus)}>
-            {STATUS_OPTIONS.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
+            {STATUS_OPTIONS.map((s) => <option key={s} value={s}>{t(STATUS_KEY[s])}</option>)}
           </select>
         </Labeled>
       )}
@@ -256,18 +262,18 @@ function TaskForm({ task, tz, onDone }: { task: Task | null; tz: string; onDone:
 
       <div className="flex flex-wrap items-center gap-2">
         {task && !confirmDelete && (
-          <Button variant="ghost" className="mr-auto text-bad hover:text-bad" disabled={pending} onClick={() => setConfirmDelete(true)}>Удалить</Button>
+          <Button variant="ghost" className="mr-auto text-bad hover:text-bad" disabled={pending} onClick={() => setConfirmDelete(true)}>{t("tasks.delete")}</Button>
         )}
         {task && confirmDelete && (
           <span className="mr-auto flex items-center gap-2 text-sm">
-            <span className="text-bad">Удалить навсегда?</span>
-            <Button variant="outline" size="sm" disabled={pending} onClick={() => remove.mutate(task.id, { onSuccess: onDone })}>Да, удалить</Button>
-            <Button variant="ghost" size="sm" disabled={pending} onClick={() => setConfirmDelete(false)}>Нет</Button>
+            <span className="text-bad">{t("tasks.deleteConfirm")}</span>
+            <Button variant="outline" size="sm" disabled={pending} onClick={() => remove.mutate(task.id, { onSuccess: onDone })}>{t("tasks.deleteYes")}</Button>
+            <Button variant="ghost" size="sm" disabled={pending} onClick={() => setConfirmDelete(false)}>{t("tasks.no")}</Button>
           </span>
         )}
         {!task && <span className="mr-auto" />}
-        <Button variant="outline" disabled={pending} onClick={onDone}>Отмена</Button>
-        <Button type="submit" disabled={pending || !title.trim()}>{task ? "Сохранить" : "Создать"}</Button>
+        <Button variant="outline" disabled={pending} onClick={onDone}>{t("tasks.cancel")}</Button>
+        <Button type="submit" disabled={pending || !title.trim()}>{task ? t("tasks.save") : t("tasks.create")}</Button>
       </div>
     </form>
   );

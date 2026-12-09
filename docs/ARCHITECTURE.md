@@ -35,7 +35,7 @@ through "Changing the contract."
 | Backend | NestJS, TypeScript |
 | Database | PostgreSQL |
 | ORM | Prisma |
-| Cache / Queue | Redis, BullMQ (target for the unimplemented worker domains; not deployed today — reminders run on PostgreSQL polling, see `docs/EVENTS.md` §1) |
+| Cache / Queue | None deployed. Redis/BullMQ is the target design for the not-yet-implemented worker domains; today reminders, notifications and analytics run on PostgreSQL polling (see `docs/EVENTS.md`), integrations are feature-flagged off (see `docs/INTEGRATIONS.md`). |
 | API style | REST, documented via OpenAPI/Swagger |
 | Charts | Recharts |
 | Auth | HTTP-only secure session cookies (no client-side session storage) |
@@ -69,7 +69,7 @@ my-day/
 ├── apps/
 │   ├── web/                        # AI #3 — Next.js frontend
 │   └── api/                        # AI #2 — NestJS backend
-│       └── src/modules/integrations/<provider>/   # AI #5
+│       └── src/integrations/<provider>/   # AI #5
 ├── packages/
 │   ├── ui/                         # AI #3 — shared shadcn/ui components
 │   ├── types/                      # AI #1 — shared TypeScript contracts

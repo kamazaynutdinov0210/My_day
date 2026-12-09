@@ -16,17 +16,41 @@ services:
       timeout: 5s
       retries: 10
 
+  # Apply migrations once, before the API and workers start. Destructive
+  # migrations still require an explicit owner decision.
+  migrate:
+    build:
+      context: .
+      dockerfile: docker/api.Dockerfile
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://myday:myday@postgres:5432/myday?schema=public
+    command: ["pnpm", "exec", "prisma", "migrate", "deploy", "--schema", "prisma/schema.prisma"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
   api:
     build:
       context: .
       dockerfile: docker/api.Dockerfile
     restart: unless-stopped
     env_file: .env
+    environment:
+      DATABASE_URL: postgresql://myday:myday@postgres:5432/myday?schema=public
+      # The API is only reachable through the Next.js proxy, so trusting one
+      # hop lets rate limiting see the real client IP from X-Forwarded-For.
+      TRUST_PROXY: "1"
+      FEATURE_INTEGRATIONS: "false"
     depends_on:
       postgres:
         condition: service_healthy
-    ports:
-      - "3001:3001"
+      migrate:
+        condition: service_completed_successfully
+    # Not published to the host: browsers talk to the web service, which proxies /api.
+    expose:
+      - "3001"
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:3001/api/health"]
       interval: 10s
@@ -37,22 +61,58 @@ services:
     build:
       context: .
       dockerfile: docker/web.Dockerfile
+      args:
+        API_URL: http://api:3001
+        NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${NEXT_PUBLIC_GOOGLE_CLIENT_ID:-}
     restart: unless-stopped
     env_file: .env
+    environment:
+      API_URL: http://api:3001
     depends_on:
-      - api
+      api:
+        condition: service_healthy
     ports:
       - "3000:3000"
 
-  workers:
+  worker-reminders:
     build:
       context: .
       dockerfile: docker/workers.Dockerfile
     restart: unless-stopped
     env_file: .env
+    environment:
+      DATABASE_URL: postgresql://myday:myday@postgres:5432/myday?schema=public
+      FEATURE_INTEGRATIONS: "false"
+    command: ["node", "workers/reminders/dist/index.js"]
     depends_on:
-      postgres:
-        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+  worker-analytics:
+    build:
+      context: .
+      dockerfile: docker/workers.Dockerfile
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://myday:myday@postgres:5432/myday?schema=public
+    command: ["node", "workers/analytics/dist/index.js"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  worker-notifications:
+    build:
+      context: .
+      dockerfile: docker/workers.Dockerfile
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://myday:myday@postgres:5432/myday?schema=public
+    command: ["node", "workers/notifications/dist/index.js"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
 
 volumes:
   postgres_data:
