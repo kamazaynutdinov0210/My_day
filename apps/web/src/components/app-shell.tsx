@@ -19,6 +19,7 @@ const NAV: { section: MessageKey; items: NavItem[] }[] = [
     items: [
       { href: "/", label: "nav.myDay", icon: "☀️", ready: true },
       { href: "/tasks", label: "nav.tasks", icon: "✓", ready: true },
+      { href: "/habits", label: "nav.habits", icon: "✿", ready: true },
       { href: "/projects", label: "nav.projects", icon: "◈", ready: true },
       { href: "/plans", label: "nav.plans", icon: "▦", ready: true },
       { href: "/calendar", label: "nav.calendar", icon: "▦", ready: true },

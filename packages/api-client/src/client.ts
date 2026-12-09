@@ -3,15 +3,15 @@ import type {
   AIConfirmActionRequest, AIResponse, AISummarizeRequest, AnalyticsOverview,
   AnalyticsQueryParams, AuthLoginInput, AuthRegisterInput, AuthSessionResult,
   CalendarEvent, CalendarEventFilterParams, ConnectIntegrationInput,
-  CreateCalendarEventInput, CreateNoteInput, CreateProjectInput, CreateReminderInput,
-  CreateTagInput, CreateTaskInput, CreateTimeEntryInput, DailyBriefing,
-  DailyBriefingGenerateRequest, EmailFilterParams, EmailMessage,
-  EntityId, ForgotPasswordInput,
-  GoogleAuthInput, IntegrationAccount, IntegrationCatalogEntry,
+  CreateCalendarEventInput, CreateHabitInput, CreateNoteInput, CreateProjectInput,
+  CreateReminderInput, CreateTagInput, CreateTaskInput, CreateTimeEntryInput,
+  DailyBriefing, DailyBriefingGenerateRequest, EmailFilterParams, EmailMessage,
+  EntityId, ForgotPasswordInput, GoogleAuthInput, Habit, HabitLogStatus, HabitMatrixResponse,
+  HabitStatsResponse, IntegrationAccount, IntegrationCatalogEntry,
   Message, MessageFilterParams, Note,
   NoteFilterParams, Notification, NotificationFilterParams, PaginationParams, Project,
   ProjectFilterParams, Reminder, ReminderStatus, ResetPasswordInput, Tag, Task,
-  TaskComment, TaskFilterParams, TimeEntry, UpdateCalendarEventInput, UpdateNoteInput,
+  TaskComment, TaskFilterParams, TimeEntry, UpdateCalendarEventInput, UpdateHabitInput, UpdateNoteInput,
   UpdateProjectInput, UpdateReminderInput, UpdateTaskInput, UpdateUserSettingsInput,
   User, UserDataExport, UserSession, ChangePasswordInput, DeleteAccountInput, VerifyResetTokenResult,
 } from "@my-day/types";
@@ -27,7 +27,7 @@ export function createApiClient(options: HttpOptions = {}) {
   const { request } = createHttp(options);
 
   const get = async <T>(path: string, query?: object) => (await request<T>("GET", path, { query })).data;
-  const send = async <T>(method: "POST" | "PATCH" | "DELETE", path: string, body?: unknown) =>
+  const send = async <T>(method: "POST" | "PATCH" | "PUT" | "DELETE", path: string, body?: unknown) =>
     (await request<T>(method, path, { body })).data;
   const list = async <T>(path: string, query?: object): Promise<Page<T>> => {
     const { data, meta } = await request<T[]>("GET", path, { query });
@@ -85,6 +85,19 @@ export function createApiClient(options: HttpOptions = {}) {
       create: (i: CreateReminderInput) => send<Reminder>("POST", "/reminders", i),
       update: (id: EntityId, i: UpdateReminderInput) => send<Reminder>("PATCH", `/reminders/${id}`, i),
       remove: (id: EntityId) => send<null>("DELETE", `/reminders/${id}`),
+    },
+    habits: {
+      list: (includeArchived?: boolean) => get<Habit[]>("/habits", includeArchived ? { includeArchived: true } : undefined),
+      create: (i: CreateHabitInput) => send<Habit>("POST", "/habits", i),
+      update: (id: EntityId, i: UpdateHabitInput) => send<Habit>("PATCH", `/habits/${id}`, i),
+      remove: (id: EntityId) => send<null>("DELETE", `/habits/${id}`),
+      reorder: (orderedIds: string[]) => send<Habit[]>("PATCH", "/habits/reorder", { orderedIds }),
+      setLog: (habitId: EntityId, date: string, i: { status: HabitLogStatus; note?: string | null }) =>
+        send<{ id: string }>("PUT", `/habits/${habitId}/logs/${date}`, i),
+      clearLog: (habitId: EntityId, date: string) =>
+        send<{ deleted: boolean }>("DELETE", `/habits/${habitId}/logs/${date}`),
+      matrix: (month: string) => get<HabitMatrixResponse>("/habits/matrix", { month }),
+      stats: (month: string) => get<HabitStatsResponse>("/habits/stats", { month }),
     },
     notifications: {
       list: (q?: Paged<NotificationFilterParams>) => list<Notification>("/notifications", q),

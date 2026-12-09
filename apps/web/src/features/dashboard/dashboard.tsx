@@ -10,6 +10,7 @@ import { formatDuration, formatTime, minutesOfDay, zonedDayRange } from "@/lib/t
 import {
   useActiveTasks, useCompleteTask, useMarkAllRead, useOverdueTasks, useTodayEvents, useUnreadNotifications,
 } from "./queries";
+import { TodaysHabitsCard } from "@/features/habits/components/today-card";
 
 const RIBBON_START = 6 * 60; // 06:00
 const RIBBON_SPAN = 18 * 60; // until 24:00
@@ -98,6 +99,8 @@ export function Dashboard() {
         <TasksSection overdueBefore={range.from} />
         <NotificationsSection />
       </div>
+
+      <TodaysHabitsCard tz={tz} />
     </div>
   );
 }
