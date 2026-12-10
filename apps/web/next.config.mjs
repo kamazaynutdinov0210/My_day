@@ -1,6 +1,13 @@
 /** @type {import('next').NextConfig} */
 import path from "path";
 
+// Next.js dev mode (React Refresh / webpack HMR) evaluates modules with
+// `eval`, so the CSP must allow 'unsafe-eval' outside production — without
+// it, hydration silently fails in `pnpm dev` and no client JS runs.
+const isDev = process.env.NODE_ENV !== "production";
+const scriptSrc = `'self' https://accounts.google.com 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`;
+const contentSecurityPolicy = `default-src 'self'; script-src ${scriptSrc}; style-src 'self' 'unsafe-inline' https://accounts.google.com; frame-src https://accounts.google.com; connect-src 'self' https://accounts.google.com; img-src 'self' data: https://*.googleusercontent.com; frame-ancestors 'none'; base-uri 'none'; form-action 'self'`;
+
 const nextConfig = {
   outputFileTracingRoot: path.resolve(process.cwd()),
   experimental: {
@@ -18,7 +25,7 @@ const nextConfig = {
           { key: 'X-XSS-Protection', value: '1; mode=block' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
-          { key: 'Content-Security-Policy', value: "default-src 'self'; script-src 'self' https://accounts.google.com 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://accounts.google.com; frame-src https://accounts.google.com; connect-src 'self' https://accounts.google.com; img-src 'self' data: https://*.googleusercontent.com; frame-ancestors 'none'; base-uri 'none'; form-action 'self'" },
+          { key: 'Content-Security-Policy', value: contentSecurityPolicy },
         ],
       },
       ...(process.env.NODE_ENV === 'production'
