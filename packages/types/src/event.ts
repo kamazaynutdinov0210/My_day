@@ -1,10 +1,10 @@
-import type { EntityId, IsoDateTime, Timestamped } from "./common.js";
+import type { EntityId, IsoDateTime, Timestamped } from "./common";
 import type {
   EventCategory,
   EventStatus,
   RecurrenceFrequency,
   TaskPriority,
-} from "./enums.js";
+} from "./enums";
 
 export interface CalendarEvent extends Timestamped {
   id: EntityId;

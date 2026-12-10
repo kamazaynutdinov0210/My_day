@@ -1,8 +1,8 @@
-import type { EntityId, IsoDateTime } from "./common.js";
-import type { CreateCalendarEventInput } from "./event.js";
-import type { CreateHabitInput } from "./habit.js";
-import type { CreateReminderInput } from "./reminder.js";
-import type { CreateTaskInput } from "./task.js";
+import type { EntityId, IsoDateTime } from "./common";
+import type { CreateCalendarEventInput } from "./event";
+import type { CreateHabitInput } from "./habit";
+import type { CreateReminderInput } from "./reminder";
+import type { CreateTaskInput } from "./task";
 
 /**
  * Backend-only provider abstraction (apps/api/src/modules/ai).

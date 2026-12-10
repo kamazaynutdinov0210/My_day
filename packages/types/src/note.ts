@@ -1,5 +1,5 @@
-import type { EntityId, Timestamped } from "./common.js";
-import type { NoteType } from "./enums.js";
+import type { EntityId, Timestamped } from "./common";
+import type { NoteType } from "./enums";
 
 export interface Note extends Timestamped {
   id: EntityId;

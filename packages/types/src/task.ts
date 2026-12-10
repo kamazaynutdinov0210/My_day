@@ -1,5 +1,5 @@
-import type { EntityId, IsoDateTime, Timestamped } from "./common.js";
-import type { RecurrenceFrequency, TaskPriority, TaskStatus } from "./enums.js";
+import type { EntityId, IsoDateTime, Timestamped } from "./common";
+import type { RecurrenceFrequency, TaskPriority, TaskStatus } from "./enums";
 
 export interface Task extends Timestamped {
   id: EntityId;

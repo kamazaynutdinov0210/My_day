@@ -1,6 +1,6 @@
-import type { EntityId, IsoDateTime, Timestamped } from "./common.js";
-import type { HabitLogStatus } from "./enums.js";
-import { zonedDayRange, zonedYmd } from "./time.js";
+import type { EntityId, IsoDateTime, Timestamped } from "./common";
+import type { HabitLogStatus } from "./enums";
+import { zonedDayRange, zonedYmd } from "./time";
 
 // ─────────────────────────────────────────────────────────────────────────
 // HABITS
@@ -179,7 +179,9 @@ export function weekdayOfYmd(dateYmd: string): number {
 export function habitScheduledOn(habit: { scheduleDays: number[]; startDate: Date | string }, dateYmd: string): boolean {
   const scheduled = habit.scheduleDays.length === 0 || habit.scheduleDays.includes(weekdayOfYmd(dateYmd));
   if (!scheduled) return false;
-  const start = String(habit.startDate).slice(0, 10);
+  // NB: String(Date) is NOT ISO ("Thu Dec 10 ...") — normalize Dates first.
+  const startRaw = habit.startDate instanceof Date ? habit.startDate.toISOString() : String(habit.startDate);
+  const start = startRaw.slice(0, 10);
   return dateYmd >= start;
 }
 

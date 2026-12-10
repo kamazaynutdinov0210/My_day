@@ -1,5 +1,5 @@
-import type { EntityId, IsoDateTime } from "./common.js";
-import type { AnalyticsPeriod } from "./enums.js";
+import type { EntityId, IsoDateTime } from "./common";
+import type { AnalyticsPeriod } from "./enums";
 
 export interface AnalyticsSnapshot {
   id: EntityId;

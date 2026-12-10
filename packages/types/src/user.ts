@@ -1,4 +1,4 @@
-import type { EntityId, Timestamped } from "./common.js";
+import type { EntityId, Timestamped } from "./common";
 
 export type ThemePreference = "dark" | "light" | "system";
 

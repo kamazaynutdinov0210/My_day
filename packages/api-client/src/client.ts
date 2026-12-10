@@ -15,8 +15,8 @@ import type {
   UpdateProjectInput, UpdateReminderInput, UpdateTaskInput, UpdateUserSettingsInput,
   User, UserDataExport, UserSession, ChangePasswordInput, DeleteAccountInput, VerifyResetTokenResult,
 } from "@my-day/types";
-import { createHttp, type HttpOptions, type Page } from "./http.js";
-import type { HealthStatus, SearchResults, UnreadCount } from "./types.js";
+import { createHttp, type HttpOptions, type Page } from "./http";
+import type { HealthStatus, SearchResults, UnreadCount } from "./types";
 
 type Paged<F> = F & PaginationParams;
 export interface ReminderFilterParams { status?: ReminderStatus[]; taskId?: EntityId; eventId?: EntityId }

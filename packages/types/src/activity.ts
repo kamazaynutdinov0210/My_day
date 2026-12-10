@@ -1,5 +1,5 @@
-import type { EntityId, IsoDateTime } from "./common.js";
-import type { ActivityAction, EntityType } from "./enums.js";
+import type { EntityId, IsoDateTime } from "./common";
+import type { ActivityAction, EntityType } from "./enums";
 
 export interface ActivityLogEntry {
   id: EntityId;

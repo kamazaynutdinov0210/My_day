@@ -1,5 +1,5 @@
-import type { EntityId, IsoDateTime } from "./common.js";
-import type { IntegrationProviderType, IntegrationStatus } from "./enums.js";
+import type { EntityId, IsoDateTime } from "./common";
+import type { IntegrationProviderType, IntegrationStatus } from "./enums";
 
 export interface IntegrationCatalogEntry {
   id: EntityId;
