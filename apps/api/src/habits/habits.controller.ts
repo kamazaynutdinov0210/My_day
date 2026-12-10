@@ -1,10 +1,10 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query, UseGuards } from '@nestjs/common';
-import type { ReorderHabitsDto } from './dto/reorder-habits.dto';
-import type { SetHabitLogDto } from './dto/set-habit-log.dto';
-import type { UpdateHabitDto } from './dto/update-habit.dto';
-import type { CreateHabitDto } from './dto/create-habit.dto';
-import type { ListHabitsQuery } from './dto/list-habits.query';
-import type { MonthQueryDto } from './dto/month-query.dto';
+import { ReorderHabitsDto } from './dto/reorder-habits.dto';
+import { SetHabitLogDto } from './dto/set-habit-log.dto';
+import { UpdateHabitDto } from './dto/update-habit.dto';
+import { CreateHabitDto } from './dto/create-habit.dto';
+import { ListHabitsQuery } from './dto/list-habits.query';
+import { MonthQueryDto } from './dto/month-query.dto';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import type { AuthenticatedRequest } from '../common/decorators/current-user.decorator';
 import { CsrfGuard } from '../common/guards/csrf.guard';

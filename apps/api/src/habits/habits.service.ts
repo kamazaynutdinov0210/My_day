@@ -118,23 +118,25 @@ export class HabitsService {
 
     const tz = (await this.prisma.user.findUnique({ where: { id: userId }, select: { timezone: true } }))?.timezone ?? DEFAULT_TIMEZONE;
     const todayYmd = zonedYmd(new Date().toISOString(), tz);
-    const startYmd = String(habit.startDate).slice(0, 10);
+    // Calendar dates are opaque YYYY-MM-DD keys in the user's timezone:
+    // never shift them through UTC (that moves east-of-Greenwich days back
+    // one day) and never derive them via String(Date) (not ISO).
+    const startIso = habit.startDate instanceof Date ? habit.startDate.toISOString() : String(habit.startDate);
+    const startYmd = zonedYmd(startIso, tz);
 
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new BadRequestException('date must be YYYY-MM-DD');
-    const dayStartUtc = zonedLocalToUtc(`${date}T00:00`, tz);
-    const dayKey = new Date(dayStartUtc).toISOString().slice(0, 10);
+    if (date < startYmd) throw new BadRequestException('Cannot log before habit start date');
+    if (dto.status === 'COMPLETED' && date > todayYmd) throw new BadRequestException('Cannot mark a future day completed');
 
-    if (dayKey < startYmd) throw new BadRequestException('Cannot log before habit start date');
-    if (dto.status === 'COMPLETED' && dayKey > todayYmd) throw new BadRequestException('Cannot mark a future day completed');
-
-    const completedAt = dto.status === 'COMPLETED' ? new Date(dayStartUtc) : null;
+    const storedDate = new Date(`${date}T00:00:00.000Z`);
+    const completedAt = dto.status === 'COMPLETED' ? zonedLocalToUtc(`${date}T00:00`, tz) : null;
 
     const log = await this.prisma.habitLog.upsert({
-      where: { habitId_date: { habitId, date: new Date(`${dayKey}T00:00:00.000Z`) } },
+      where: { habitId_date: { habitId, date: storedDate } },
       create: {
         habitId,
         userId,
-        date: new Date(`${dayKey}T00:00:00.000Z`),
+        date: storedDate,
         status: dto.status,
         note: dto.note ?? null,
         completedAt,
