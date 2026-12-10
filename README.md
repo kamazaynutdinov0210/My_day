@@ -48,29 +48,60 @@ docs/
 pnpm install
 ```
 
-### Environment
+### Run locally — pick one database option
+
+You need Node ≥ 22.12, pnpm 9, and a PostgreSQL database reachable from this
+machine. There are two supported ways to get one:
+
+#### Option A — Local database (Docker, recommended)
+
+Only the database runs in Docker; the API and web app run on your machine
+with hot reload. Requires [Docker](https://www.docker.com/) running.
 
 ```bash
-cp .env.example .env
+pnpm install
+pnpm db:up      # starts PostgreSQL 16 on localhost:5432 (compose `postgres`)
+pnpm db:setup      # creates .env if missing, generates CSRF_SECRET, applies migrations
+pnpm dev        # API + web on your machine
 ```
 
-Only `DATABASE_URL` and `CSRF_SECRET` (32+ chars) are required; everything
-else has a working default, and provider keys are optional — an unset
-integration is simply reported as not connected. No Redis is needed.
+#### Option B — Cloud database (no Docker)
 
-### Database
-
-Start PostgreSQL (the compose file runs only the database unless you ask for
-the full stack), then apply the schema:
+Create a free PostgreSQL database (e.g. [Neon](https://neon.tech),
+[Supabase](https://supabase.com), Railway), then point `DATABASE_URL` at it:
 
 ```bash
-pnpm docker:up postgres     # or use your own PostgreSQL
-pnpm exec prisma migrate deploy   # apply the committed migrations
-pnpm db:seed                # optional demo data
+pnpm install
+# edit .env — set DATABASE_URL to your cloud connection string, e.g.
+# DATABASE_URL=postgresql://user:password@ep-xxx.aws.neon.tech/neondb?sslmode=require
+pnpm db:setup      # applies migrations to the cloud DB (no Docker needed)
+pnpm dev
 ```
 
-Use `pnpm db:migrate` instead of `migrate deploy` when you are authoring a new
-migration.
+`pnpm db:setup` is cross-platform (Windows/macOS/Linux): it creates `.env` from
+`.env.example` on first run, generates a real `CSRF_SECRET` if the placeholder
+is still present, waits for the database to accept connections, and runs
+`prisma migrate deploy`. Only `DATABASE_URL` and `CSRF_SECRET` are required;
+everything else has a working default, and provider keys are optional — an
+unset integration is simply reported as not connected. No Redis is needed.
+
+Useful database commands:
+
+```bash
+pnpm db:up      # Option A: start the local Postgres container
+pnpm db:down    # Option A: stop it (data persists in the compose volume)
+pnpm db:migrate # author a new migration (prisma migrate dev)
+pnpm db:seed    # seed the static integration catalog (local dev only)
+# Opt-in habit demo data for your registered user:
+#   $env:SEED_HABITS_USER_ID="<your-user-id>"; pnpm db:seed   (PowerShell)
+```
+
+### Full stack in Docker (alternative)
+
+```bash
+pnpm docker:up    # postgres + migrate + api + web + workers, all containerized
+pnpm docker:down  # stop and remove (keeps the database volume)
+```
 
 ### Run
 
@@ -78,8 +109,9 @@ migration.
 pnpm dev
 ```
 
-Turborepo builds the shared `@my-day/types` package first, then starts the API
-(watch mode), the web app and the reminders worker together.
+Turborepo builds the shared `@my-day/types` package first, then starts the
+API (watch mode), the web app, and all workers (reminders, notifications,
+analytics, synchronization) together — every package with a `dev` script.
 
 - Web: http://localhost:3000
 - API: http://localhost:3001
