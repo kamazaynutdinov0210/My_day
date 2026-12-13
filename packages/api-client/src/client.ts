@@ -1,22 +1,24 @@
 import type {
   ActivityLogEntry, ActivityLogFilterParams, AIChatRequest, AIChatResponse,
   AIConfirmActionRequest, AIResponse, AISummarizeRequest, AnalyticsOverview,
-  AnalyticsQueryParams, AuthLoginInput, AuthRegisterInput, AuthSessionResult,
-  CalendarEvent, CalendarEventFilterParams, ConnectIntegrationInput,
-  CreateCalendarEventInput, CreateNoteInput, CreateProjectInput, CreateReminderInput,
-  CreateTagInput, CreateTaskInput, CreateTimeEntryInput, DailyBriefing,
-  DailyBriefingGenerateRequest, EmailFilterParams, EmailMessage,
-  EntityId, ForgotPasswordInput,
-  GoogleAuthInput, IntegrationAccount, IntegrationCatalogEntry,
+  AnalyticsQueryParams, AuthLoginInput, AuthLoginResult, AuthRegisterInput, AuthRegisterResult, AuthSessionResult,
+  CalendarEvent, CalendarEventFilterParams, CalendarOccurrenceOverrideInput, ConnectIntegrationInput,
+  CreateCalendarEventInput, CreateHabitInput, CreateNoteInput, CreateProjectInput,
+  CreateReminderInput, CreateTagInput, CreateTaskInput, CreateTimeEntryInput,
+  DailyBriefing, DailyBriefingGenerateRequest, EmailFilterParams, EmailMessage,
+  EntityId, ForgotPasswordInput, GoogleAuthInput, Habit, HabitLogStatus, HabitMatrixResponse,
+  HabitStatsResponse, IntegrationAccount, IntegrationCatalogEntry,
   Message, MessageFilterParams, Note,
   NoteFilterParams, Notification, NotificationFilterParams, PaginationParams, Project,
   ProjectFilterParams, Reminder, ReminderStatus, ResetPasswordInput, Tag, Task,
-  TaskComment, TaskFilterParams, TimeEntry, UpdateCalendarEventInput, UpdateNoteInput,
+  TaskComment, TaskFilterParams, TimeEntry, UpdateCalendarEventInput, UpdateHabitInput, UpdateNoteInput,
   UpdateProjectInput, UpdateReminderInput, UpdateTaskInput, UpdateUserSettingsInput,
-  User, VerifyResetTokenResult,
+  User, UserDataExport, UserSession, ChangePasswordInput, DeleteAccountInput, VerifyResetTokenResult,
+  TotpCodeInput, TotpConfirmResult, TotpDisableInput, TotpLoginInput, TotpSetupResult, TotpStatusResult,
+  SudoInput, SudoResult, PushSubscriptionInput, PushSubscriptionRecord, VapidPublicKeyResult,
 } from "@my-day/types";
-import { createHttp, type HttpOptions, type Page } from "./http.js";
-import type { HealthStatus, SearchResults, UnreadCount } from "./types.js";
+import { createHttp, type HttpOptions, type Page } from "./http";
+import type { HealthStatus, SearchResults, UnreadCount } from "./types";
 
 type Paged<F> = F & PaginationParams;
 export interface ReminderFilterParams { status?: ReminderStatus[]; taskId?: EntityId; eventId?: EntityId }
@@ -27,7 +29,7 @@ export function createApiClient(options: HttpOptions = {}) {
   const { request } = createHttp(options);
 
   const get = async <T>(path: string, query?: object) => (await request<T>("GET", path, { query })).data;
-  const send = async <T>(method: "POST" | "PATCH" | "DELETE", path: string, body?: unknown) =>
+  const send = async <T>(method: "POST" | "PATCH" | "PUT" | "DELETE", path: string, body?: unknown) =>
     (await request<T>(method, path, { body })).data;
   const list = async <T>(path: string, query?: object): Promise<Page<T>> => {
     const { data, meta } = await request<T[]>("GET", path, { query });
@@ -46,9 +48,15 @@ export function createApiClient(options: HttpOptions = {}) {
 
   return {
     auth: {
-      register: (i: AuthRegisterInput) => send<AuthSessionResult>("POST", "/auth/register", i),
-      login: (i: AuthLoginInput) => send<AuthSessionResult>("POST", "/auth/login", i),
-      google: (i: GoogleAuthInput) => send<AuthSessionResult>("POST", "/auth/google", i),
+      register: (i: AuthRegisterInput) => send<AuthRegisterResult>("POST", "/auth/register", i),
+      login: (i: AuthLoginInput) => send<AuthLoginResult>("POST", "/auth/login", i),
+      loginTotp: (i: TotpLoginInput) => send<AuthSessionResult>("POST", "/auth/login/totp", i),
+      google: (i: GoogleAuthInput) => send<AuthLoginResult>("POST", "/auth/google", i),
+      totpStatus: () => get<TotpStatusResult>("/auth/2fa/status"),
+      setupTotp: () => send<TotpSetupResult>("POST", "/auth/2fa/setup"),
+      confirmTotp: (i: TotpCodeInput) => send<TotpConfirmResult>("POST", "/auth/2fa/confirm", i),
+      disableTotp: (i: TotpDisableInput) => send<TotpStatusResult>("POST", "/auth/2fa/disable", i),
+      sudo: (i: SudoInput) => send<SudoResult>("POST", "/auth/sudo", i),
       forgotPassword: (i: ForgotPasswordInput) => send<{ message: string }>("POST", "/auth/forgot-password", i),
       resetPassword: (i: ResetPasswordInput) => send<{ message: string }>("POST", "/auth/reset-password", i),
       verifyResetToken: (token: string) => get<VerifyResetTokenResult>("/auth/verify-reset-token", { token }),
@@ -59,17 +67,18 @@ export function createApiClient(options: HttpOptions = {}) {
     users: {
       me: () => get<User>("/users/me"),
       updateMe: (i: UpdateUserSettingsInput) => send<User>("PATCH", "/users/me", i),
+      exportData: () => get<UserDataExport>("/users/me/export"),
+      deleteMe: (i: DeleteAccountInput) => send<null>("DELETE", "/users/me", i),
+      sessions: () => get<UserSession[]>("/users/me/sessions"),
+      revokeSession: (id: EntityId) => send<null>("DELETE", `/users/me/sessions/${id}`),
+      revokeOtherSessions: () => send<null>("DELETE", "/users/me/sessions"),
+      changePassword: (i: ChangePasswordInput) => send<null>("POST", "/users/me/password", i),
     },
     tasks: {
       ...crud<Task, CreateTaskInput, UpdateTaskInput, TaskFilterParams>("/tasks"),
       complete: (id: EntityId) => send<Task>("POST", `/tasks/${id}/complete`),
-      comments: (id: EntityId) => get<TaskComment[]>(`/tasks/${id}/comments`),
-      addComment: (id: EntityId, body: string) => send<TaskComment>("POST", `/tasks/${id}/comments`, { body }),
     },
-    projects: {
-      ...crud<Project, CreateProjectInput, UpdateProjectInput, ProjectFilterParams>("/projects"),
-      tasks: (id: EntityId, q?: Paged<TaskFilterParams>) => list<Task>(`/projects/${id}/tasks`, q),
-    },
+    projects: crud<Project, CreateProjectInput, UpdateProjectInput, ProjectFilterParams>("/projects"),
     calendar: {
       /** `from`/`to` are required by the contract (bounded range query). Not paginated. */
       events: (q: CalendarEventFilterParams) => get<CalendarEvent[]>("/calendar/events", q),
@@ -77,6 +86,11 @@ export function createApiClient(options: HttpOptions = {}) {
       createEvent: (i: CreateCalendarEventInput) => send<CalendarEvent>("POST", "/calendar/events", i),
       updateEvent: (id: EntityId, i: UpdateCalendarEventInput) => send<CalendarEvent>("PATCH", `/calendar/events/${id}`, i),
       removeEvent: (id: EntityId) => send<null>("DELETE", `/calendar/events/${id}`),
+      /** Per-occurrence exception (V2-08), addressed by ORIGINAL occurrence start. */
+      setOccurrenceOverride: (id: EntityId, occurrenceStartAt: string, i: CalendarOccurrenceOverrideInput) =>
+        send<unknown>("POST", `/calendar/events/${id}/occurrences/${encodeURIComponent(occurrenceStartAt)}/override`, i),
+      removeOccurrenceOverride: (id: EntityId, occurrenceStartAt: string) =>
+        send<null>("DELETE", `/calendar/events/${id}/occurrences/${encodeURIComponent(occurrenceStartAt)}/override`),
     },
     notes: crud<Note, CreateNoteInput, UpdateNoteInput, NoteFilterParams>("/notes"),
     reminders: {
@@ -84,6 +98,19 @@ export function createApiClient(options: HttpOptions = {}) {
       create: (i: CreateReminderInput) => send<Reminder>("POST", "/reminders", i),
       update: (id: EntityId, i: UpdateReminderInput) => send<Reminder>("PATCH", `/reminders/${id}`, i),
       remove: (id: EntityId) => send<null>("DELETE", `/reminders/${id}`),
+    },
+    habits: {
+      list: (includeArchived?: boolean) => get<Habit[]>("/habits", includeArchived ? { includeArchived: true } : undefined),
+      create: (i: CreateHabitInput) => send<Habit>("POST", "/habits", i),
+      update: (id: EntityId, i: UpdateHabitInput) => send<Habit>("PATCH", `/habits/${id}`, i),
+      remove: (id: EntityId) => send<null>("DELETE", `/habits/${id}`),
+      reorder: (orderedIds: string[]) => send<Habit[]>("PATCH", "/habits/reorder", { orderedIds }),
+      setLog: (habitId: EntityId, date: string, i: { status: HabitLogStatus; note?: string | null }) =>
+        send<{ id: string }>("PUT", `/habits/${habitId}/logs/${date}`, i),
+      clearLog: (habitId: EntityId, date: string) =>
+        send<{ deleted: boolean }>("DELETE", `/habits/${habitId}/logs/${date}`),
+      matrix: (month: string) => get<HabitMatrixResponse>("/habits/matrix", { month }),
+      stats: (month: string) => get<HabitStatsResponse>("/habits/stats", { month }),
     },
     notifications: {
       list: (q?: Paged<NotificationFilterParams>) => list<Notification>("/notifications", q),
@@ -96,7 +123,6 @@ export function createApiClient(options: HttpOptions = {}) {
       create: (i: CreateTagInput) => send<Tag>("POST", "/tags", i),
       remove: (id: EntityId) => send<null>("DELETE", `/tags/${id}`),
     },
-    activity: { list: (q?: Paged<ActivityLogFilterParams>) => list<ActivityLogEntry>("/activity", q) },
     search: (q: string) => get<SearchResults>("/search", { q }),
     messages: {
       list: (q?: Paged<MessageFilterParams>) => list<Message>("/messages", q),
@@ -127,6 +153,12 @@ export function createApiClient(options: HttpOptions = {}) {
       chat: (i: AIChatRequest) => send<AIChatResponse>("POST", "/ai/chat", i),
       confirm: (i: AIConfirmActionRequest) => send<Task | CalendarEvent | Reminder>("POST", "/ai/actions/confirm", i),
       summarize: (i: AISummarizeRequest) => send<AIResponse>("POST", "/ai/summarize", i),
+    },
+    push: {
+      vapidPublicKey: () => get<VapidPublicKeyResult>("/push/vapid-public-key"),
+      subscriptions: () => get<PushSubscriptionRecord[]>("/push/subscriptions"),
+      subscribe: (i: PushSubscriptionInput) => send<PushSubscriptionRecord>("POST", "/push/subscriptions", i),
+      unsubscribe: (id: EntityId) => send<null>("DELETE", `/push/subscriptions/${id}`),
     },
     health: () => get<HealthStatus>("/health"),
   };

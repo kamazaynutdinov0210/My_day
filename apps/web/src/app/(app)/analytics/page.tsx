@@ -1,49 +1,267 @@
 "use client";
 
+import type { AnalyticsRangePreset } from "@my-day/types";
+import { Button, Card, CardContent, Progress, Skeleton, StateMessage, cn } from "@my-day/ui";
 import { useQuery } from "@tanstack/react-query";
+import { CircleCheck, Repeat, TriangleAlert, TrendingUp } from "lucide-react";
+import { useMemo, useState } from "react";
+import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { api } from "@/lib/api";
+import { useI18n, type MessageKey } from "@/lib/i18n";
+
+const PRESETS: AnalyticsRangePreset[] = ["today", "yesterday", "this_week", "last_week", "this_month", "last_month"];
+
+const tooltipStyle = {
+  backgroundColor: "rgb(var(--raised))",
+  border: "1px solid rgb(var(--line))",
+  borderRadius: 8,
+  fontSize: 12,
+  color: "rgb(var(--fg))",
+} as const;
 
 export default function AnalyticsPage() {
-  const overview = useQuery({ queryKey: ["analytics-overview"], queryFn: () => api.analytics.overview() });
+  const { t, dateLocale } = useI18n();
+  const [preset, setPreset] = useState<AnalyticsRangePreset>("this_week");
+  const overview = useQuery({
+    queryKey: ["analytics-overview", preset],
+    queryFn: () => api.analytics.overview({ preset }),
+  });
+
+  const trend = useMemo(
+    () =>
+      (overview.data?.trend ?? []).map((d) => ({
+        date: d.date,
+        label: d.date.slice(5),
+        completedTasks: d.completedTasks,
+        focusMinutes: d.focusMinutes,
+      })),
+    [overview.data],
+  );
+
+  const bestDay = useMemo(
+    () => trend.reduce<(typeof trend)[number] | null>((best, d) => (!best || d.completedTasks > best.completedTasks ? d : best), null),
+    [trend],
+  );
+
+  const data = overview.data;
+  const stats = data
+    ? [
+        { label: t("analytics.tasksCompleted"), value: data.tasksCompleted, icon: CircleCheck, tone: "text-good" },
+        {
+          label: t("dashboard.statOverdue"),
+          value: data.tasksOverdue,
+          icon: TriangleAlert,
+          tone: data.tasksOverdue > 0 ? "text-bad" : "text-muted",
+        },
+        { label: t("analytics.completionRate"), value: `${Math.round(data.completionRate * 100)}%`, icon: TrendingUp, tone: "text-accent" },
+        { label: t("analytics.focusTime"), value: t("analytics.minutesValue", { count: data.focusMinutes }), icon: Repeat, tone: "text-accent" },
+      ]
+    : [];
 
   return (
-    <div className="p-4 md:p-8 space-y-6 max-w-4xl">
-      <h1 className="text-2xl font-semibold text-fg">Analytics</h1>
+    <div className="animate-fade-in mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 md:px-8 md:py-8">
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-3xl font-semibold tracking-tight">{t("nav.analytics")}</h1>
+          <p className="mt-1 text-sm text-muted">
+            {data
+              ? t("analytics.range", {
+                  range: `${new Intl.DateTimeFormat(dateLocale).format(new Date(data.range.from))} – ${new Intl.DateTimeFormat(dateLocale).format(new Date(data.range.to))}`,
+                })
+              : t("analytics.subtitleEmpty")}
+          </p>
+        </div>
+        <div role="group" aria-label={t("analytics.timeRangeLabel")} className="flex flex-wrap gap-1 rounded-lg border border-line bg-surface p-1 shadow-card">
+          {PRESETS.map((value) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={preset === value}
+              onClick={() => setPreset(value)}
+              className={cn(
+                "cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors",
+                preset === value ? "bg-accent text-accent-fg" : "text-muted hover:bg-raised hover:text-fg",
+              )}
+            >
+              {t(`analytics.preset.${value}` as MessageKey)}
+            </button>
+          ))}
+        </div>
+      </header>
 
-      {overview.isPending && <p className="text-muted text-sm">Loading…</p>}
-      {overview.isError && <p className="text-bad text-sm">{String(overview.error)}</p>}
-
-      {overview.data && (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            { label: "Tasks completed", value: overview.data.tasksCompleted },
-            { label: "Overdue", value: overview.data.tasksOverdue },
-            { label: "Completion rate", value: `${Math.round(overview.data.completionRate * 100)}%` },
-            { label: "Focus minutes", value: overview.data.focusMinutes },
-          ].map((s) => (
-            <div key={s.label} className="rounded-xl border border-line/50 bg-surface p-4">
-              <p className="text-xs text-muted">{s.label}</p>
-              <p className="text-2xl font-semibold text-fg mt-1">{s.value}</p>
-            </div>
+      {overview.isPending && (
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-busy="true">
+          {[0, 1, 2, 3].map((i) => (
+            <Skeleton key={i} className="h-24" />
           ))}
         </div>
       )}
 
-      {overview.data && overview.data.projectProgress.length > 0 && (
-        <div className="rounded-xl border border-line/50 bg-surface p-4 space-y-3">
-          <h2 className="text-sm font-semibold">Project progress</h2>
-          {overview.data.projectProgress.map((p) => (
-            <div key={p.projectId}>
-              <div className="flex justify-between text-xs text-muted mb-1">
-                <span>{p.name}</span>
-                <span>{p.progressPercent}%</span>
+      {overview.isError && (
+        <StateMessage
+          tone="error"
+          title={t("analytics.loadFailed")}
+          hint={overview.error.message}
+          action={
+            <Button variant="outline" size="sm" onClick={() => overview.refetch()}>
+              {t("common.retry")}
+            </Button>
+          }
+        />
+      )}
+
+      {data && (
+        <>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {stats.map((s) => (
+              <Card key={s.label}>
+                <CardContent className="pt-5">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-medium tracking-wide text-muted uppercase">{s.label}</p>
+                    <s.icon className={cn("h-4 w-4 shrink-0", s.tone)} aria-hidden />
+                  </div>
+                  <p className="mt-1.5 text-2xl font-semibold tabular-nums">{s.value}</p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+
+          <Card>
+            <CardContent className="pt-5">
+              <div className="mb-1 flex flex-wrap items-baseline justify-between gap-2">
+                <h2 className="text-base font-medium">{t("analytics.dailyTrend")}</h2>
+                {bestDay && bestDay.completedTasks > 0 && trend.length >= 2 && (
+                  <p className="text-xs text-muted">
+                    {t("analytics.bestDay", { date: bestDay.date, count: bestDay.completedTasks })}
+                  </p>
+                )}
               </div>
-              <div className="h-2 rounded-full bg-line">
-                <div className="h-2 rounded-full bg-accent" style={{ width: `${p.progressPercent}%` }} />
-              </div>
-            </div>
-          ))}
-        </div>
+              {trend.length < 2 ? (
+                <p className="py-8 text-center text-sm text-muted">{t("analytics.notEnoughData")}</p>
+              ) : (
+                <>
+                  <div
+                    className="h-64 w-full"
+                    role="img"
+                    aria-label={t("analytics.chartLabel", {
+                      date: bestDay?.date ?? "",
+                      count: bestDay?.completedTasks ?? 0,
+                    })}
+                  >
+                    <ResponsiveContainer width="100%" height="100%">
+                      <LineChart data={trend} margin={{ top: 8, right: 4, bottom: 0, left: -16 }}>
+                        <CartesianGrid strokeDasharray="3 3" className="stroke-line/50" />
+                        <XAxis dataKey="label" tick={{ fontSize: 11 }} className="fill-muted" />
+                        <YAxis yAxisId="tasks" tick={{ fontSize: 11 }} className="fill-muted" allowDecimals={false} />
+                        <YAxis yAxisId="focus" orientation="right" tick={{ fontSize: 11 }} className="fill-muted" />
+                        <Tooltip
+                          contentStyle={tooltipStyle}
+                          labelFormatter={(_label, payload) => payload?.[0]?.payload?.date ?? String(_label)}
+                        />
+                        <Line
+                          yAxisId="tasks"
+                          type="monotone"
+                          dataKey="completedTasks"
+                          name={t("analytics.seriesTasks")}
+                          stroke="rgb(var(--accent))"
+                          strokeWidth={2}
+                          dot={false}
+                        />
+                        <Line
+                          yAxisId="focus"
+                          type="monotone"
+                          dataKey="focusMinutes"
+                          name={t("analytics.seriesFocus")}
+                          stroke="rgb(var(--good))"
+                          strokeWidth={2}
+                          strokeDasharray="6 3"
+                          dot={false}
+                        />
+                      </LineChart>
+                    </ResponsiveContainer>
+                  </div>
+                  <div className="mt-2 flex flex-wrap items-center gap-4 text-xs text-muted">
+                    <span className="flex items-center gap-1.5">
+                      <span className="h-0.5 w-5 rounded bg-accent" aria-hidden /> {t("analytics.legendTasks")}
+                    </span>
+                    <span className="flex items-center gap-1.5">
+                      <span className="h-0.5 w-5 bg-[repeating-linear-gradient(90deg,rgb(var(--good))_0_6px,transparent_6px_9px)]" aria-hidden /> {t("analytics.legendFocus")}
+                    </span>
+                  </div>
+                  <details className="mt-3">
+                    <summary className="cursor-pointer text-xs font-medium text-accent">{t("analytics.showTable")}</summary>
+                    <div className="mt-2 overflow-x-auto">
+                      <table className="min-w-full text-left text-xs">
+                        <thead>
+                          <tr className="border-b border-line text-muted">
+                            <th scope="col" className="px-2 py-1.5 font-medium">{t("analytics.thDate")}</th>
+                            <th scope="col" className="px-2 py-1.5 font-medium">{t("analytics.seriesTasks")}</th>
+                            <th scope="col" className="px-2 py-1.5 font-medium">{t("analytics.seriesFocus")}</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {trend.map((d) => (
+                            <tr key={d.date} className="border-b border-line/50">
+                              <td className="px-2 py-1.5 tabular-nums">{d.date}</td>
+                              <td className="px-2 py-1.5 tabular-nums">{d.completedTasks}</td>
+                              <td className="px-2 py-1.5 tabular-nums">{d.focusMinutes}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </details>
+                </>
+              )}
+            </CardContent>
+          </Card>
+
+          <div className="grid gap-3 lg:grid-cols-2">
+            <Card>
+              <CardContent className="pt-5">
+                <h2 className="mb-3 text-base font-medium">{t("analytics.timeBreakdown")}</h2>
+                <dl className="space-y-2 text-sm">
+                  {[
+                    [t("analytics.scheduled"), t("analytics.minutesValue", { count: data.scheduledMinutes })],
+                    [t("analytics.focus"), t("analytics.minutesValue", { count: data.focusMinutes })],
+                    [t("analytics.meetings"), t("analytics.minutesValue", { count: data.meetingMinutes })],
+                    [t("analytics.habitsToday"), t("analytics.habitsOfActive", { done: data.habitsCompletedToday, total: data.habitsActive })],
+                    [
+                      t("analytics.habitRate"),
+                      data.habitCompletionRate === null ? "—" : `${Math.round(data.habitCompletionRate * 100)}%`,
+                    ],
+                  ].map(([label, value]) => (
+                    <div key={label} className="flex items-center justify-between gap-3 border-b border-line/50 pb-2 last:border-0 last:pb-0">
+                      <dt className="text-muted">{label}</dt>
+                      <dd className="font-medium tabular-nums">{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardContent className="pt-5">
+                <h2 className="mb-3 text-base font-medium">{t("analytics.projectProgress")}</h2>
+                {data.projectProgress.length === 0 ? (
+                  <p className="text-sm text-muted">{t("analytics.noProjects")}</p>
+                ) : (
+                  <div className="space-y-3">
+                    {data.projectProgress.map((p) => (
+                      <div key={p.projectId}>
+                        <div className="mb-1 flex items-center justify-between gap-2 text-xs">
+                          <span className="truncate text-muted">{p.name}</span>
+                          <span className="shrink-0 font-medium tabular-nums">{p.progressPercent}%</span>
+                        </div>
+                        <Progress value={p.progressPercent} label={t("projects.progressOf", { name: p.name })} />
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+        </>
       )}
     </div>
   );

@@ -21,18 +21,21 @@ jobs:
       TURBO_TELEMETRY_DISABLED: "1"
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       # pnpm version comes from "packageManager" in the root package.json.
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: pnpm
 
       # The root postinstall script also runs `prisma generate`.
       - run: pnpm install --frozen-lockfile
+
+      - name: Audit runtime dependencies
+        run: pnpm audit --prod --audit-level=high
 
       - run: pnpm lint
       - run: pnpm typecheck
@@ -60,9 +63,9 @@ jobs:
     env:
       DATABASE_URL: postgresql://myday:myday@localhost:5432/myday?schema=public
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: pnpm
@@ -74,3 +77,111 @@ jobs:
       # Fails (exit code 2) if schema.prisma was edited without adding a migration.
       - name: Schema has no changes missing from migrations
         run: pnpm exec prisma migrate diff --from-url "$DATABASE_URL" --to-schema-datamodel prisma/schema.prisma --exit-code
+
+      # A green build does not prove the server can start (e.g. a workspace package
+      # resolved to raw TypeScript), so boot the compiled API against the migrated
+      # database and require the health check to pass.
+      - name: Build the API and its workspace dependencies
+        run: pnpm exec turbo run build --filter=@my-day/api...
+
+      - name: API boots and reports a healthy database
+        env:
+          API_PORT: 3001
+          APP_URL: http://localhost:3000
+          CSRF_SECRET: ci-only-csrf-secret-with-at-least-32-chars
+        run: |
+          set -euo pipefail
+          node apps/api/dist/main.js > api.log 2>&1 &
+          api_pid=$!
+          trap 'kill "$api_pid" 2>/dev/null || true' EXIT
+
+          ready=""
+          for attempt in $(seq 1 30); do
+            if curl -sf http://localhost:3001/api/health -o health.json; then
+              ready="yes"
+              break
+            fi
+            sleep 1
+          done
+
+          echo "--- api log ---"
+          cat api.log
+          if [ -z "$ready" ]; then
+            echo "API did not answer /api/health within 30s" >&2
+            exit 1
+          fi
+
+          echo "--- health ---"
+          cat health.json
+          grep -q '"status":"ok"' health.json
+          grep -q '"db":"ok"' health.json
+
+  docker:
+    name: Docker images smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      POSTGRES_PASSWORD: ci-only-postgres-password
+      POSTGRES_PORT: "15432"
+      WEB_PORT: "3100"
+      CSRF_SECRET: ci-only-csrf-secret-with-at-least-32-chars
+      METRICS_TOKEN: ci-only-metrics-token
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      # docker-compose references .env via env_file; synthesize a CI one.
+      - name: Write CI .env
+        run: |
+          cat > .env <<EOF
+          NODE_ENV=production
+          DATABASE_URL=postgresql://myday:${POSTGRES_PASSWORD}@postgres:5432/myday?schema=public
+          CSRF_SECRET=${CSRF_SECRET}
+          METRICS_TOKEN=${METRICS_TOKEN}
+          APP_URL=http://localhost:3100
+          EOF
+
+      # Builds every image (api runner+migrator targets, web, workers),
+      # applies migrations to a fresh PostgreSQL, and boots the whole
+      # stack under the hardened compose settings (read_only, cap_drop).
+      - name: Build and start the full stack
+        run: docker compose up -d --build
+
+      - name: API and web answer through the proxy
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 60); do
+            if curl -sf http://localhost:3100/api/health -o health.json; then
+              break
+            fi
+            sleep 3
+          done
+          cat health.json
+          grep -q '"status":"ok"' health.json
+          grep -q '"db":"ok"' health.json
+          curl -sf http://localhost:3100/login -o login.html
+          grep -qi 'my day\|welcome' login.html || test -s login.html
+
+      - name: Security headers and metrics auth
+        run: |
+          set -euo pipefail
+          headers=$(curl -sI http://localhost:3100/login)
+          echo "$headers" | grep -qi 'content-security-policy:'
+          echo "$headers" | grep -qi "frame-ancestors 'none'"
+          # No Google client ID in CI: Google origins must not be granted.
+          if echo "$headers" | grep -q 'accounts.google.com'; then
+            echo "CSP grants Google origins without GOOGLE_CLIENT_ID" >&2
+            exit 1
+          fi
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3100/api/health/metrics)" = "401"
+          curl -sf -H "X-Metrics-Token: $METRICS_TOKEN" http://localhost:3100/api/health/metrics | grep -q 'http_requests_total'
+
+      - name: Image sizes and logs on failure
+        if: always()
+        run: |
+          docker images --format '{{.Repository}}:{{.Tag}} {{.Size}}' | grep -E '^(my-day|my_day)-' || true
+          docker compose ps || true
+          docker compose logs --tail 100 api web worker-reminders || true
+
+      - name: Tear down
+        if: always()
+        run: docker compose down -v

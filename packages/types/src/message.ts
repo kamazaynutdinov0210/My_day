@@ -1,9 +1,9 @@
-import type { EntityId, IsoDateTime } from "./common.js";
+import type { EntityId, IsoDateTime } from "./common";
 import type {
   EmailFolder,
   IntegrationProviderType,
   MessageSource,
-} from "./enums.js";
+} from "./enums";
 
 export interface Message {
   id: EntityId;

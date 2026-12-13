@@ -2,9 +2,9 @@
 
 ## 1. Prerequisites
 
-Node.js ≥ 20, pnpm, Docker + Docker Compose. Copy `.env.example` to `.env`
+Node.js ≥ 22.12, pnpm, Docker + Docker Compose. Copy `.env.example` to `.env`
 and fill in local values before running anything (`docker compose up`
-brings up Postgres/Redis with matching defaults for local dev).
+brings up Postgres with matching defaults for local dev).
 
 ## 2. Common commands
 
@@ -112,7 +112,7 @@ KNOWN ISSUES:
 1. **Architecture** — this phase. Architect AI produces `docs/`,
    `prisma/schema.prisma`, `packages/types/`, workspace config.
 2. **Foundation** — monorepo apps scaffolded (Next.js app, NestJS app),
-   Postgres/Redis/BullMQ wired, Docker images built for real, auth
+   Postgres wired, Docker images built for real, auth
    foundation, `packages/api-client`, `packages/ui` base.
 3. **Parallel features** — Backend, Frontend, Workers, Integrations,
    Analytics, AI Assistant AIs work concurrently against the stable
@@ -137,6 +137,27 @@ engines, so the schema was only checked statically at the time. That gap is clos
 the schema has been validated and migrated against a real PostgreSQL, and CI now
 applies every migration to an empty database on each push (see below).
 
+## 10. UI languages (i18n)
+
+The web app ships Russian (default), English and Uzbek. Everything lives in
+`apps/web/src/lib/i18n/`:
+
+- `messages.ts` — the catalogues. Russian is the source of truth: its keys define
+  `MessageKey`, and every other locale must provide exactly the same keys
+  (TypeScript enforces this, and `i18n.test.tsx` re-checks it).
+- `index.tsx` — `I18nProvider` / `useI18n()` (`t(key, params)`, `locale`,
+  `setLocale`, `dateLocale`).
+- `apps/web/src/components/language-switcher.tsx` — the selector in the sidebar and
+  on the auth pages.
+
+The choice is stored in the `myday_locale` cookie so the root layout can render the
+correct `<html lang>` and localized metadata on the server; switching also updates
+`document.documentElement.lang` immediately.
+
+To add a language: add an entry to `LOCALES`, add a catalogue with the same keys as
+`ru`, and use `dateLocaleOf(locale)` for any `Intl` formatting. Components outside
+the provider fall back to Russian, so unit tests keep working without a wrapper.
+
 ## Quality checks (local and CI)
 
 The same commands run locally and in GitHub Actions (`.github/workflows/ci.yml`):
@@ -145,7 +166,7 @@ The same commands run locally and in GitHub Actions (`.github/workflows/ci.yml`)
 pnpm install          # also runs `prisma generate` via the root postinstall script
 pnpm lint             # ESLint: apps/api and apps/web
 pnpm typecheck        # tsc in every package
-pnpm test             # Vitest (apps/api)
+pnpm test             # Vitest (apps/api and apps/web)
 pnpm build            # nest build + next build
 ```
 
@@ -153,4 +174,5 @@ A second CI job starts an empty Postgres, applies every migration, and fails if
 `prisma/schema.prisma` contains changes that no migration covers. When you edit the
 schema, run `pnpm db:migrate` and commit the generated migration folder.
 
-`next build` downloads the Onest font from Google Fonts, so it needs internet access.
+The web app bundles Inter locally through `next/font/local`, so `next build` does not
+need network access for fonts.

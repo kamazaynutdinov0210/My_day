@@ -35,7 +35,7 @@ through "Changing the contract."
 | Backend | NestJS, TypeScript |
 | Database | PostgreSQL |
 | ORM | Prisma |
-| Cache / Queue | Redis, BullMQ |
+| Cache / Queue | None deployed. Redis/BullMQ is the target design for the not-yet-implemented worker domains; today reminders, notifications and analytics run on PostgreSQL polling (see `docs/EVENTS.md`), integrations are feature-flagged off (see `docs/INTEGRATIONS.md`). |
 | API style | REST, documented via OpenAPI/Swagger |
 | Charts | Recharts |
 | Auth | HTTP-only secure session cookies (no client-side session storage) |
@@ -69,7 +69,7 @@ my-day/
 ├── apps/
 │   ├── web/                        # AI #3 — Next.js frontend
 │   └── api/                        # AI #2 — NestJS backend
-│       └── src/modules/integrations/<provider>/   # AI #5
+│       └── src/integrations/<provider>/   # AI #5
 ├── packages/
 │   ├── ui/                         # AI #3 — shared shadcn/ui components
 │   ├── types/                      # AI #1 — shared TypeScript contracts
@@ -166,9 +166,15 @@ database schema.
 
 ## 10. Extensibility
 
-The architecture is intentionally additive: Finance, Habits, Time
-Tracking, Pomodoro, Contacts/CRM, Files, Documents, Bookmarks, a personal
-knowledge base, automation, and further AI agents should be addable later
-without rewriting the core system — new Prisma models, new
-`packages/types` modules, new NestJS modules, new BullMQ queues, and new
-Next.js routes, following the same contract-first process.
+The architecture is intentionally additive: Finance, Time Tracking,
+Pomodoro, Contacts/CRM, Files, Documents, Bookmarks, a personal knowledge
+base, automation, and further AI agents should be addable later without
+rewriting the core system — new Prisma models, new `packages/types`
+modules, new NestJS modules, new BullMQ queues, and new Next.js routes,
+following the same contract-first process. Habits is the reference
+implementation of this pattern: `Habit`/`HabitLog` models (§"Habits" in
+`docs/DATABASE.md`), a NestJS `habits` module, pure helpers and wire types
+in `@my-day/types`, a typed `habits` namespace in `@my-day/api-client`, and
+a `/habits` Next.js route under `apps/web/src/features/habits` — no core
+changes beyond additive analytics fields and an `EntityType.HABIT` enum
+value.

@@ -1,0 +1,60 @@
+"use client";
+
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import {
+  DEFAULT_LOCALE, LOCALES, LOCALE_COOKIE, MESSAGES, dateLocaleOf, htmlLangOf,
+  type Locale, type MessageKey,
+} from "./messages";
+
+export { LOCALES, LOCALE_COOKIE, isLocale, type Locale, type MessageKey } from "./messages";
+export type { Messages } from "./messages";
+
+export type Translate = (key: MessageKey, params?: Record<string, string | number>) => string;
+
+export type I18nValue = {
+  locale: Locale;
+  setLocale: (locale: Locale) => void;
+  t: Translate;
+  /** BCP-47 tag for Intl.DateTimeFormat. */
+  dateLocale: string;
+  locales: typeof LOCALES;
+};
+
+function translate(locale: Locale, key: MessageKey, params?: Record<string, string | number>): string {
+  const template = MESSAGES[locale]?.[key] ?? MESSAGES[DEFAULT_LOCALE][key] ?? key;
+  if (!params) return template;
+  return template.replace(/\{(\w+)\}/g, (_, name: string) => String(params[name] ?? `{${name}}`));
+}
+
+function createValue(locale: Locale): I18nValue {
+  return { locale, setLocale: () => {}, t: (key, params) => translate(locale, key, params), dateLocale: dateLocaleOf(locale), locales: LOCALES };
+}
+
+// Used when a component renders outside the provider (tests, isolated stories):
+// the default locale keeps the previous Russian copy working.
+const I18nContext = createContext<I18nValue>(createValue(DEFAULT_LOCALE));
+
+export function I18nProvider({ initialLocale, children }: { initialLocale?: Locale; children: ReactNode }) {
+  const [locale, setLocaleState] = useState<Locale>(initialLocale ?? DEFAULT_LOCALE);
+
+  useEffect(() => {
+    document.documentElement.lang = htmlLangOf(locale);
+  }, [locale]);
+
+  const setLocale = useCallback((next: Locale) => {
+    setLocaleState(next);
+    // Persisted in a cookie so the server can render <html lang> on the next request.
+    document.cookie = `${LOCALE_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
+  }, []);
+
+  const value = useMemo<I18nValue>(
+    () => ({ locale, setLocale, t: (key, params) => translate(locale, key, params), dateLocale: dateLocaleOf(locale), locales: LOCALES }),
+    [locale, setLocale],
+  );
+
+  return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
+}
+
+export function useI18n(): I18nValue {
+  return useContext(I18nContext);
+}

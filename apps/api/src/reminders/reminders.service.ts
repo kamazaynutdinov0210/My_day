@@ -1,9 +1,10 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { OwnershipService } from '../common/ownership.service';
 
 @Injectable()
 export class RemindersService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, private readonly ownership: OwnershipService) {}
 
   async list(userId: string, status?: string[], taskId?: string, eventId?: string, page = 1, pageSize = 20) {
     const where: Record<string, unknown> = { userId };
@@ -23,7 +24,14 @@ export class RemindersService {
     return { items, page, pageSize, total };
   }
 
-  async create(userId: string, dto: { title: string; remindAt: string; channel?: string; taskId?: string; eventId?: string }) {
+  async create(
+    userId: string,
+    dto: { title: string; remindAt: string; channel?: string; taskId?: string; eventId?: string },
+  ) {
+    // Validate ownership of related entities
+    if (dto.taskId) await this.ownership.assertOwnedTask(userId, dto.taskId);
+    if (dto.eventId) await this.ownership.assertOwnedEvent(userId, dto.eventId);
+
     return this.prisma.reminder.create({
       data: {
         userId,

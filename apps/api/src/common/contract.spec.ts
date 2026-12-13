@@ -3,7 +3,7 @@ import { plainToInstance } from 'class-transformer';
 import { IsString, Length, validateSync } from 'class-validator';
 import { describe, expect, it } from 'vitest';
 import { paginated, parsePaging } from './api-response';
-import { buildErrorBody } from './filters/http-exception.filter';
+import { buildErrorBody, clientStatusForUnknownException } from './filters/http-exception.filter';
 import { flattenValidationErrors, validationExceptionFactory } from './validation';
 
 class SampleDto {
@@ -42,6 +42,15 @@ describe('error envelope', () => {
     expect(buildErrorBody(403, new HttpException('no', 403).getResponse()).error.code).toBe('FORBIDDEN');
     expect(buildErrorBody(404, new HttpException('gone', 404).getResponse()).error.code).toBe('NOT_FOUND');
     expect(buildErrorBody(429, undefined).error.code).toBe('RATE_LIMITED');
+  });
+
+  it('maps oversized-body parser errors to 413 instead of 500', () => {
+    const tooLarge = Object.assign(new Error('request entity too large'), { status: 413, type: 'entity.too.large' });
+    expect(clientStatusForUnknownException(tooLarge)).toBe(413);
+    expect(clientStatusForUnknownException({ statusCode: 400 })).toBe(400);
+    expect(clientStatusForUnknownException(new Error('boom'))).toBeNull();
+    expect(clientStatusForUnknownException({ status: 500 })).toBeNull();
+    expect(buildErrorBody(413, { message: 'Request payload too large' }).error.code).toBe('PAYLOAD_TOO_LARGE');
   });
 
   it('never leaks internal error text on 500', () => {

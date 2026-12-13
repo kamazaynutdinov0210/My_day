@@ -1,49 +1,82 @@
 services:
   postgres:
-    image: postgres:16-alpine
+    # Pinned by digest (V2-14).
+    image: postgres:16-alpine@sha256:f4610795587492cd4fb887c2dc3de301b813278bb6f616992061141b5f15ac36
     restart: unless-stopped
     environment:
       POSTGRES_USER: myday
-      POSTGRES_PASSWORD: myday
+      # No default: the password comes from .env (POSTGRES_PASSWORD).
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required (see .env.example)}
       POSTGRES_DB: myday
     ports:
-      - "5432:5432"
+      - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    security_opt:
+      - no-new-privileges:true
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U myday -d myday"]
       interval: 5s
       timeout: 5s
       retries: 10
 
-  redis:
-    image: redis:7-alpine
-    restart: unless-stopped
-    ports:
-      - "6379:6379"
-    volumes:
-      - redis_data:/data
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
+  # Apply migrations once, before the API and workers start. Destructive
+  # migrations still require an explicit owner decision.
+  migrate:
+    build:
+      context: .
+      dockerfile: docker/api.Dockerfile
+      target: migrator
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://myday:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/myday?schema=public&options=-c%20timezone%3DUTC
+      HOME: /tmp
+    # Prisma needs a writable HOME/.cache and /tmp even on a read-only rootfs.
+    read_only: true
+    tmpfs:
+      - /tmp:size=100m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
 
   api:
     build:
       context: .
       dockerfile: docker/api.Dockerfile
+      target: runner
     restart: unless-stopped
     env_file: .env
+    environment:
+      DATABASE_URL: postgresql://myday:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/myday?schema=public&options=-c%20timezone%3DUTC
+      # The API is only reachable through the Next.js proxy, so trusting one
+      # hop lets rate limiting see the real client IP from X-Forwarded-For.
+      TRUST_PROXY: "1"
+      FEATURE_INTEGRATIONS: "false"
+      HOME: /tmp
+    read_only: true
+    tmpfs:
+      - /tmp:size=100m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
     depends_on:
       postgres:
         condition: service_healthy
-      redis:
-        condition: service_healthy
-    ports:
-      - "4000:4000"
+      migrate:
+        condition: service_completed_successfully
+    # Not published to the host: browsers talk to the web service, which proxies /api.
+    expose:
+      - "3001"
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost:4000/api/health"]
+      # 127.0.0.1, not localhost: the API binds 0.0.0.0 (IPv4) and busybox
+      # wget does not fall back from ::1.
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3001/api/health"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -52,25 +85,123 @@ services:
     build:
       context: .
       dockerfile: docker/web.Dockerfile
+      args:
+        API_URL: http://api:3001
+        NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${NEXT_PUBLIC_GOOGLE_CLIENT_ID:-}
     restart: unless-stopped
-    env_file: .env
+    # Deliberately no env_file: the web container must not receive API
+    # secrets (CSRF_SECRET, SMTP/OpenAI keys…). It only needs the internal
+    # API origin and the public Google client ID for the CSP (V2-10).
+    environment:
+      API_URL: http://api:3001
+      NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${NEXT_PUBLIC_GOOGLE_CLIENT_ID:-}
+      HOME: /tmp
+    read_only: true
+    tmpfs:
+      - /tmp:size=100m,mode=1777
+      # Next.js writes image-optimization/route cache here at runtime.
+      - /app/.next/cache:size=100m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
     depends_on:
-      - api
+      api:
+        condition: service_healthy
     ports:
-      - "3000:3000"
+      - "${WEB_PORT:-3000}:3000"
 
-  workers:
+  worker-reminders:
     build:
       context: .
       dockerfile: docker/workers.Dockerfile
     restart: unless-stopped
     env_file: .env
+    environment:
+      DATABASE_URL: postgresql://myday:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/myday?schema=public&options=-c%20timezone%3DUTC
+      FEATURE_INTEGRATIONS: "false"
+      HOME: /tmp
+    command: ["node", "workers/reminders/dist/index.js"]
+    read_only: true
+    tmpfs:
+      - /tmp:size=100m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
     depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+  worker-analytics:
+    build:
+      context: .
+      dockerfile: docker/workers.Dockerfile
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://myday:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/myday?schema=public&options=-c%20timezone%3DUTC
+      HOME: /tmp
+    command: ["node", "workers/analytics/dist/index.js"]
+    read_only: true
+    tmpfs:
+      - /tmp:size=100m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  worker-notifications:
+    build:
+      context: .
+      dockerfile: docker/workers.Dockerfile
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://myday:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/myday?schema=public&options=-c%20timezone%3DUTC
+      HOME: /tmp
+    command: ["node", "workers/notifications/dist/index.js"]
+    read_only: true
+    tmpfs:
+      - /tmp:size=100m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  # Optional HTTPS termination: `docker compose --profile https up -d`
+  # with DOMAIN set in .env. Not started by default.
+  caddy:
+    image: caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    profiles: ["https"]
+    restart: unless-stopped
+    environment:
+      # Set a real public hostname in .env before enabling this profile;
+      # the localhost default keeps bare `docker compose config` working.
+      DOMAIN: ${DOMAIN:-localhost}
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      web:
+        condition: service_started
 
 volumes:
   postgres_data:
-  redis_data:
+  caddy_data:
+  caddy_config:

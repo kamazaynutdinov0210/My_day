@@ -1,0 +1,34 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "pinDigests": true,
+  "dependencyDashboard": true,
+  "packageRules": [
+    {
+      "description": "Pin GitHub Actions and Docker images by digest",
+      "matchManagers": ["github-actions", "dockerfile", "docker-compose"],
+      "pinDigests": true
+    },
+    {
+      "description": "Group minor and patch updates into one PR",
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "all non-major dependencies"
+    },
+    {
+      "description": "Auto-merge patch-only updates once CI is green",
+      "matchUpdateTypes": ["patch"],
+      "automerge": true,
+      "automergeType": "pr"
+    },
+    {
+      "description": "Schedule a weekly lock-file maintenance PR",
+      "matchManagers": ["pnpm"],
+      "matchPackageNames": ["pnpm-lock.yaml"],
+      "schedule": ["before 5am on monday"]
+    }
+  ],
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["before 5am on monday"]
+  }
+}

@@ -7,6 +7,7 @@ import { CalendarService } from './calendar.service';
 import { CreateEventDto } from './dto/create-event.dto';
 import { ListEventsQuery } from './dto/list-events.query';
 import { UpdateEventDto } from './dto/update-event.dto';
+import { OverrideOccurrenceDto } from './dto/override-occurrence.dto';
 
 @Controller('calendar/events')
 @UseGuards(SessionAuthGuard)
@@ -39,5 +40,27 @@ export class CalendarController {
   @UseGuards(CsrfGuard)
   async remove(@CurrentUser() user: AuthenticatedRequest['user'], @Param('id') id: string) {
     return { success: true, data: await this.calendar.remove(user.id, id) };
+  }
+
+  /** Per-occurrence exception (V2-08): addressed by the occurrence's ORIGINAL start. */
+  @Post(':id/occurrences/:occurrenceStartAt/override')
+  @UseGuards(CsrfGuard)
+  async setOccurrenceOverride(
+    @CurrentUser() user: AuthenticatedRequest['user'],
+    @Param('id') id: string,
+    @Param('occurrenceStartAt') occurrenceStartAt: string,
+    @Body() dto: OverrideOccurrenceDto,
+  ) {
+    return { success: true, data: await this.calendar.setOccurrenceOverride(user.id, id, occurrenceStartAt, dto) };
+  }
+
+  @Delete(':id/occurrences/:occurrenceStartAt/override')
+  @UseGuards(CsrfGuard)
+  async removeOccurrenceOverride(
+    @CurrentUser() user: AuthenticatedRequest['user'],
+    @Param('id') id: string,
+    @Param('occurrenceStartAt') occurrenceStartAt: string,
+  ) {
+    return { success: true, data: await this.calendar.removeOccurrenceOverride(user.id, id, occurrenceStartAt) };
   }
 }

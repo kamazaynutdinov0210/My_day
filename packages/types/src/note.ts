@@ -1,5 +1,5 @@
-import type { EntityId, Timestamped } from "./common.js";
-import type { NoteType } from "./enums.js";
+import type { EntityId, Timestamped } from "./common";
+import type { NoteType } from "./enums";
 
 export interface Note extends Timestamped {
   id: EntityId;
@@ -10,6 +10,7 @@ export interface Note extends Timestamped {
   projectId: EntityId | null;
   taskId: EntityId | null;
   eventId: EntityId | null;
+  tagIds: EntityId[];
 }
 
 export interface CreateNoteInput {
@@ -19,6 +20,7 @@ export interface CreateNoteInput {
   projectId?: EntityId;
   taskId?: EntityId;
   eventId?: EntityId;
+  tagIds?: EntityId[];
 }
 
 export interface UpdateNoteInput {
@@ -28,6 +30,7 @@ export interface UpdateNoteInput {
   projectId?: EntityId | null;
   taskId?: EntityId | null;
   eventId?: EntityId | null;
+  tagIds?: EntityId[];
 }
 
 export interface NoteFilterParams {
@@ -35,5 +38,6 @@ export interface NoteFilterParams {
   projectId?: EntityId;
   taskId?: EntityId;
   eventId?: EntityId;
+  tagIds?: EntityId[];
   search?: string;
 }

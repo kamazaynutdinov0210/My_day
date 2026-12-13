@@ -1,5 +1,5 @@
-import type { EntityId, IsoDateTime, Timestamped } from "./common.js";
-import type { ProjectMemberRole, ProjectStatus, TaskPriority } from "./enums.js";
+import type { EntityId, IsoDateTime, Timestamped } from "./common";
+import type { ProjectMemberRole, ProjectStatus, TaskPriority } from "./enums";
 
 export interface Project extends Timestamped {
   id: EntityId;

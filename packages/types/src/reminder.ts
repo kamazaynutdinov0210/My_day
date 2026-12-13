@@ -1,11 +1,11 @@
-import type { EntityId, IsoDateTime, Timestamped } from "./common.js";
+import type { EntityId, IsoDateTime, Timestamped } from "./common";
 import type {
   EntityType,
   NotificationPriority,
   NotificationType,
   ReminderChannel,
   ReminderStatus,
-} from "./enums.js";
+} from "./enums";
 
 export interface Reminder extends Timestamped {
   id: EntityId;

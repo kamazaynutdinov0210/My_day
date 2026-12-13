@@ -6,16 +6,32 @@ implemented by AI #4 (Workers). Payload types live in
 and consumers (`workers/*`) — no queue may use an ad hoc, undocumented
 payload shape.
 
-## 1. Why Redis + BullMQ
+## 1. Durable jobs, no in-memory timers
 
 All scheduled and background work — reminders, notifications, recurring
 task/event generation, the morning briefing, external sync, webhook
-processing, and analytics aggregation — runs as BullMQ jobs backed by
-Redis, per §15 of the brief. This is required specifically so jobs survive
-an `apps/api` or `workers/*` restart; `setTimeout`/`setInterval` is never
-an acceptable substitute anywhere in this codebase (§14, §45).
+processing, and analytics aggregation — must survive an `apps/api` or
+`workers/*` restart, per §15 of the brief. `setTimeout`/`setInterval` is
+never an acceptable substitute anywhere in this codebase (§14, §45).
+
+Implemented baseline (reminders): the due-work queue *is* the `reminders`
+table. `workers/reminders` polls every 30s, claims up to 100 due rows in a
+single statement with `FOR UPDATE SKIP LOCKED`, marks them `PROCESSING`,
+delivers the in-app notification (and email when the channel is `EMAIL`),
+then sets `SENT`/`sentAt` — or returns the row to `SCHEDULED` on failure so
+the next poll retries it. This needs PostgreSQL only, so `docker-compose.yml`
+runs no Redis service. The per-queue BullMQ split below is the target shape
+for the domains that are still unimplemented; introducing it means adding
+Redis back to the compose stack in the same change.
 
 ## 2. Queues
+
+**Implementation status:** `reminders.due` is the only domain with working
+background delivery today, and it is not a queue — `workers/reminders` polls
+the `reminders` table (§1). Every other row in the table below is the target
+design for a domain that has not been built yet: nothing in the current
+codebase produces or consumes those jobs. Treat the table as the contract to
+implement against, not as a description of running infrastructure.
 
 | Queue name | Worker | Payload type | Producer |
 |---|---|---|---|
@@ -31,6 +47,9 @@ an acceptable substitute anywhere in this codebase (§14, §45).
 
 ## 3. Job conventions
 
+Applies to the BullMQ target design in §2, and to the shipped
+`workers/reminders` poller where a bullet has an obvious counterpart.
+
 - **Idempotency**: any job whose effect can be double-triggered (sync,
   webhook processing, recurring generation) must be safe to run twice —
   enforced via the `@@unique` constraints in `prisma/schema.prisma`
@@ -42,10 +61,11 @@ an acceptable substitute anywhere in this codebase (§14, §45).
 - **Logging**: every processor logs job id, queue name, and outcome
   (success/failure/retry) so failures are traceable without opening Redis
   directly.
-- **Cancellation**: `Reminder.jobId` and equivalent stored job references
-  let `apps/api` remove/reschedule a BullMQ job when the underlying
-  `Reminder`/recurring `Task`/`CalendarEvent` is edited or deleted, so
-  stale jobs never fire.
+- **Cancellation**: with the shipped poller there is nothing to cancel — a
+  reminder is due only while its row is `SCHEDULED` with `remindAt <= now()`, so
+  editing `remindAt` reschedules it, any other status makes the worker skip it,
+  and deleting the row removes the work (`ON DELETE CASCADE`). The BullMQ
+  target keeps the equivalent guarantee through stored job ids.
 
 ## 4. Domain event → side effect map
 
@@ -57,6 +77,9 @@ an acceptable substitute anywhere in this codebase (§14, §45).
 | `Reminder` fires | `Reminder.status = SENT`, `sentAt` | `notifications.dispatch` |
 | `CalendarEvent` created/moved | `CalendarEvent` row, `ActivityLog(EVENT_CREATED \| EVENT_MOVED)` | reschedule any linked `reminders.due` jobs |
 | `IntegrationAccount` connected | `IntegrationAccount.status = CONNECTED`, `ActivityLog(INTEGRATION_CONNECTED)` | `integrations.sync` (immediate) |
+| `Habit` created/updated | `Habit` row, `ActivityLog(HABIT_CREATED \| HABIT_UPDATED)`; if `reminderTime` set, an in-app `Notification(REMINDER, entityType=HABIT)` | — (notification is written immediately; no worker job) |
+| `Habit` deleted | `Habit` + its `HabitLog` rows removed, `ActivityLog(HABIT_DELETED)` | — |
+| `HabitLog` upserted/cleared | `HabitLog` row (unique `(habitId, date)`); no activity entry | — (matrix/stats are computed live on read) |
 | Provider webhook received | — (validated first) | `integrations.webhook` |
 | Every morning per user | — | `briefing.morning` → writes `DailyBriefing` row → `notifications.dispatch` |
 | Nightly | — | `analytics.aggregate` per active user for the prior day |

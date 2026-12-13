@@ -1,5 +1,5 @@
-import type { EntityId, IsoDateTime } from "./common.js";
-import type { TimeEntrySource } from "./enums.js";
+import type { EntityId, IsoDateTime } from "./common";
+import type { TimeEntrySource } from "./enums";
 
 export interface DailyBriefingStats {
   meetingsCount: number;

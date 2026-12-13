@@ -1,10 +1,11 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
-import { paginated, parsePaging } from '../common/api-response';
+import { paginated } from '../common/api-response';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import type { AuthenticatedRequest } from '../common/decorators/current-user.decorator';
 import { CsrfGuard } from '../common/guards/csrf.guard';
 import { SessionAuthGuard } from '../common/guards/session-auth.guard';
 import { CreateNoteDto } from './dto/create-note.dto';
+import { ListNotesQuery } from './dto/list-notes.query';
 import { UpdateNoteDto } from './dto/update-note.dto';
 import { NotesService } from './notes.service';
 
@@ -14,14 +15,8 @@ export class NotesController {
   constructor(private readonly notes: NotesService) {}
 
   @Get()
-  async list(
-    @CurrentUser() user: AuthenticatedRequest['user'],
-    @Query('search') search?: string,
-    @Query('page') page?: string,
-    @Query('pageSize') pageSize?: string,
-  ) {
-    const paging = parsePaging(page, pageSize);
-    const result = await this.notes.list(user.id, search, paging.page, paging.pageSize);
+  async list(@CurrentUser() user: AuthenticatedRequest['user'], @Query() query: ListNotesQuery) {
+    const result = await this.notes.list(user.id, query.search, query.tagIds, query.page, query.pageSize);
     return paginated(result.items, result.page, result.pageSize, result.total);
   }
 

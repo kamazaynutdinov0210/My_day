@@ -56,9 +56,10 @@ User: "Напомни мне завтра утром проверить почт
 ```
 
 `AIProposedAction` is a discriminated union over `create_task`,
-`create_calendar_event`, `create_reminder` (extensible — new variants are
-an additive contract change, not a breaking one, as long as existing
-variants are untouched).
+`create_calendar_event`, `create_reminder`, `create_habit` (extensible —
+new variants are an additive contract change, not a breaking one, as long
+as existing variants are untouched). `create_habit` carries a
+`CreateHabitInput` and follows the same confirm-then-revalidate flow.
 
 ## 5. Confirmation requirement
 

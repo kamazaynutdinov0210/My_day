@@ -1,4 +1,4 @@
-import type { EntityId, IsoDateTime } from "./common.js";
+import type { EntityId, IsoDateTime } from "./common";
 
 export interface Tag {
   id: EntityId;

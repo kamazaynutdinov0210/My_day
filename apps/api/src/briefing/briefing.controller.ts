@@ -2,10 +2,11 @@ import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import type { AuthenticatedRequest } from '../common/decorators/current-user.decorator';
 import { SessionAuthGuard } from '../common/guards/session-auth.guard';
+import { CsrfGuard } from '../common/guards/csrf.guard';
 import { BriefingService } from './briefing.service';
 
 @Controller('briefing')
-@UseGuards(SessionAuthGuard)
+@UseGuards(SessionAuthGuard, CsrfGuard)
 export class BriefingController {
   constructor(private readonly briefing: BriefingService) {}
 

@@ -72,6 +72,7 @@ enum RecurrenceFrequency {
 
 enum ReminderStatus {
   SCHEDULED
+  PROCESSING
   SENT
   DISMISSED
   FAILED
@@ -184,6 +185,9 @@ enum ActivityAction {
   INTEGRATION_CONNECTED
   INTEGRATION_DISCONNECTED
   AI_ACTION_EXECUTED
+  HABIT_CREATED
+  HABIT_UPDATED
+  HABIT_DELETED
 }
 
 enum EntityType {
@@ -197,6 +201,61 @@ enum EntityType {
   MESSAGE
   EMAIL_MESSAGE
   ENCRYPTION_OPERATION
+  HABIT
+}
+
+// Habit tracking (see docs/DATABASE.md §Habits).
+// Only COMPLETED and SKIPPED are persisted; MISSED/DUE_TODAY/UPCOMING/NOT_SCHEDULED are derived.
+enum HabitLogStatus {
+  COMPLETED
+  SKIPPED
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// HABITS
+// ─────────────────────────────────────────────────────────────────────────
+
+// A user-defined recurring routine. The schedule is a set of weekdays
+// (0 = Sunday .. 6 = Saturday) stored as an Int[]; `reminderTime` is an
+// optional "HH:mm" 24h string. Logs live in HabitLog with a per-day
+// (habitId, date) unique constraint; MISSED/DUE_TODAY/UPCOMING/NOT_SCHEDULED
+// are derived, never stored (see docs/DATABASE.md §Habits).
+model Habit {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  name          String
+  icon          String   // icon key, e.g. "moon", "dumbbell"
+  color         String   // color key / hex, e.g. "#8b5cf6"
+  scheduleDays Int[]    // 0 (Sun) .. 6 (Sat); empty array = every day
+  reminderTime String?  // "HH:mm" 24h
+  position     Int
+  startDate    DateTime @default(now())
+  archivedAt   DateTime?
+
+  logs          HabitLog[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([userId, archivedAt, position])
+  @@map("habits")
+}
+
+model HabitLog {
+  id           String         @id @default(cuid())
+  habitId     String
+  habit       Habit          @relation(fields: [habitId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date        DateTime       @db.Date // user's local calendar day, date only
+  status      HabitLogStatus @default(COMPLETED)
+  note        String?
+  completedAt DateTime?
+
+  @@unique([habitId, date])
+  @@index([userId, date])
+  @@map("habit_logs")
 }
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -213,6 +272,12 @@ model User {
   locale         String   @default("en")
   themePreference String  @default("dark") // "dark" | "light" | "system"
   emailVerified  Boolean @default(false)
+  // TOTP two-factor (V2-05). Secret is AES-256-GCM encrypted at rest with
+  // TWO_FACTOR_ENCRYPTION_KEY; `totpEnabledAt` null + secret set = pending setup.
+  // `totpLastCounter` is the last accepted TOTP counter (replay protection).
+  totpSecretEnc  String?
+  totpEnabledAt  DateTime?
+  totpLastCounter Int     @default(0)
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
@@ -221,9 +286,12 @@ model User {
   emailVerificationTokens EmailVerificationToken[]
   oauthAccounts            OAuthAccount[]
   tasks                Task[]
+  habits               Habit[]
+  habitLogs            HabitLog[]
   projects             Project[]
   projectMemberships   ProjectMember[]
   events               CalendarEvent[]
+  calendarEventOverrides CalendarEventOverride[]
   notes                Note[]
   reminders            Reminder[]
   notifications        Notification[]
@@ -236,6 +304,10 @@ model User {
   timeEntries          TimeEntry[]
   analyticsSnapshots   AnalyticsSnapshot[]
   taskComments         TaskComment[]
+  outboundEmails       OutboundEmail[]
+  totpBackupCodes      TotpBackupCode[]
+  totpLoginChallenges  TotpLoginChallenge[]
+  pushSubscriptions    PushSubscription[]
 
   @@map("users")
 }
@@ -250,6 +322,10 @@ model Session {
   expiresAt    DateTime
   createdAt    DateTime @default(now())
   revokedAt    DateTime?
+  // Step-up ("sudo") verification for sensitive operations (V2-09): set by
+  // POST /auth/sudo after a fresh password / TOTP / Google credential check.
+  // Sensitive endpoints require this to be within the last 10 minutes.
+  sudoVerifiedAt DateTime?
 
   @@index([userId])
   @@map("sessions")
@@ -427,10 +503,39 @@ model CalendarEvent {
   updatedAt       DateTime            @updatedAt
 
   reminders       Reminder[]
+  overrides       CalendarEventOverride[]
 
   @@index([userId, startAt])
   @@index([projectId])
   @@map("calendar_events")
+}
+
+/// Per-occurrence exception for a recurring series (V2-08): a single
+/// occurrence can be cancelled ("skip") or moved/renamed without touching
+/// the rest of the series. `occurrenceStartAt` is the ORIGINAL (pre-override)
+/// start instant of that occurrence in the series timezone.
+model CalendarEventOverride {
+  id                String        @id @default(cuid())
+  seriesId          String
+  series            CalendarEvent @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  userId            String
+  user              User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  occurrenceStartAt DateTime
+  cancelled         Boolean       @default(false)
+  title             String?
+  description       String?
+  startAt           DateTime?
+  endAt             DateTime?
+  location          String?
+
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@unique([seriesId, occurrenceStartAt])
+  @@index([seriesId])
+  @@index([userId])
+  @@map("calendar_event_overrides")
 }
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -454,6 +559,7 @@ model Note {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  tags NoteTag[]
 
   // Reserved for future semantic search (see docs/AI_CONTRACT.md §Knowledge Search):
   // embedding vector storage will be added via a separate NoteEmbedding model
@@ -477,20 +583,20 @@ model Reminder {
   remindAt     DateTime
   channel      ReminderChannel @default(BROWSER)
   status       ReminderStatus  @default(SCHEDULED)
+  retryCount   Int             @default(0)
+  lastError    String?
 
   taskId       String?
   task         Task?           @relation(fields: [taskId], references: [id], onDelete: Cascade)
   eventId      String?
   event        CalendarEvent?  @relation(fields: [eventId], references: [id], onDelete: Cascade)
 
-  // BullMQ job id backing this reminder, so the worker can locate/cancel it.
-  jobId        String?
-
   createdAt    DateTime        @default(now())
   updatedAt    DateTime        @updatedAt
   sentAt       DateTime?
 
   @@index([userId, status, remindAt])
+  @@index([status, remindAt])
   @@map("reminders")
 }
 
@@ -531,6 +637,7 @@ model Tag {
 
   taskTags    TaskTag[]
   projectTags ProjectTag[]
+  noteTags    NoteTag[]
 
   @@unique([userId, name])
   @@map("tags")
@@ -554,6 +661,16 @@ model ProjectTag {
 
   @@id([projectId, tagId])
   @@map("project_tags")
+}
+
+model NoteTag {
+  noteId String
+  note   Note   @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  tagId  String
+  tag    Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([noteId, tagId])
+  @@map("note_tags")
 }
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -733,9 +850,126 @@ model AnalyticsSnapshot {
   actualMinutes  Int
   meetingMinutes Int
   focusMinutes   Int
+  habitsCompleted Int                @default(0)
 
   computedAt     DateTime        @default(now())
 
   @@unique([userId, period, periodStart])
   @@map("analytics_snapshots")
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// RATE LIMITING (V2-03)
+// ─────────────────────────────────────────────────────────────────────────
+
+// One row per throttler key. The key is stored only as its SHA-256 hash, so
+// tracker values (client IPs, login emails) never land in the database in
+// plaintext. `expiresAt` is the end of the fixed window that started at
+// `windowStart`; `blockedUntil` is set once `count` exceeds the limit.
+model RateLimit {
+  keyHash      String    @id
+  windowStart  DateTime
+  expiresAt    DateTime
+  count        Int
+  blockedUntil DateTime?
+  updatedAt    DateTime  @updatedAt
+
+  @@index([expiresAt])
+  @@map("rate_limits")
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// EMAIL OUTBOX (V2-16)
+// ─────────────────────────────────────────────────────────────────────────
+
+enum OutboundEmailStatus {
+  PENDING
+  PROCESSING
+  SENT
+  FAILED
+}
+
+// Transactional email queue. Auth flows insert a row in the same transaction
+// as the token they reference; a dispatcher in the API process sends due rows
+// (claim via conditional update, so multiple API instances are safe). The raw
+// token only ever exists inside the not-yet-sent body — the token tables keep
+// hashes only. Reminder emails are NOT routed here: the reminders worker has
+// its own durable queue (the Reminder row itself).
+model OutboundEmail {
+  id           String              @id @default(cuid())
+  userId       String?
+  user         User?               @relation(fields: [userId], references: [id], onDelete: SetNull)
+  toEmail      String
+  subject      String
+  bodyText     String
+  bodyHtml     String?
+  status       OutboundEmailStatus @default(PENDING)
+  attempts     Int                 @default(0)
+  lastError    String?
+  nextAttemptAt DateTime           @default(now())
+  sentAt       DateTime?
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+
+  @@index([status, nextAttemptAt])
+  @@index([userId])
+  @@map("outbound_emails")
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// TWO-FACTOR AUTH (V2-05)
+// ─────────────────────────────────────────────────────────────────────────
+
+/// Short-lived second step after a correct password / Google credential.
+/// Only the SHA-256 hash of the client-held token is stored; attempts are
+/// capped and the challenge is single-use.
+model TotpLoginChallenge {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  attempts  Int       @default(0)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+  @@map("totp_login_challenges")
+}
+
+/// One-time recovery codes, stored only as SHA-256 hashes of the normalized
+/// code. Plaintext codes are shown to the user exactly once, at enrollment.
+model TotpBackupCode {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  codeHash  String    @unique
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+  @@map("totp_backup_codes")
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// WEB PUSH SUBSCRIPTIONS (V2-06)
+// ─────────────────────────────────────────────────────────────────────────
+
+/// One browser push subscription per (user, endpoint). The endpoint URL and
+/// the p256dh/auth keys are stored server-side only; they are never returned
+/// to other users. Dead endpoints (404/410 from the push service) are pruned
+/// by the reminders worker after a send attempt.
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@map("push_subscriptions")
 }

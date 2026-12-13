@@ -1,5 +1,5 @@
-import type { EntityId, IsoDateTime } from "./common.js";
-import type { ReminderChannel } from "./enums.js";
+import type { EntityId, IsoDateTime } from "./common";
+import type { ReminderChannel } from "./enums";
 
 /**
  * Payload shapes for BullMQ jobs / domain events described in

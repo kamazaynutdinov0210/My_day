@@ -6,7 +6,7 @@ export class ResetPasswordDto {
   token!: string;
 
   @IsString()
-  @Length(8, 128)
+  @Length(10, 128)
   password!: string;
 }
 

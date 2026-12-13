@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "packageManager": "pnpm@9.15.9",
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=22.12.0"
   },
   "scripts": {
     "build": "turbo run build",
@@ -17,6 +17,10 @@
     "db:migrate": "prisma migrate dev --schema prisma/schema.prisma",
     "db:generate": "prisma generate --schema prisma/schema.prisma",
     "db:seed": "tsx prisma/seed.ts",
+    "db:setup": "node scripts/setup-local.mjs",
+    "load-test": "node scripts/load-test.mjs",
+    "db:up": "docker compose up -d postgres",
+    "db:down": "docker compose stop postgres",
     "docker:up": "docker compose -f docker-compose.yml up -d",
     "docker:down": "docker compose -f docker-compose.yml down"
   },
@@ -28,6 +32,14 @@
     "typescript": "^5.5.0"
   },
   "dependencies": {
-    "@prisma/client": "5.22.0"
+    "@prisma/client": "5.22.0",
+    "multer": "2.5.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "multer": "2.5.0",
+      "postcss": "8.5.23",
+      "cross-spawn": ">=7.1.0"
+    }
   }
 }

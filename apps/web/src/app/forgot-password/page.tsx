@@ -1,11 +1,14 @@
 "use client";
 
-import { Button } from "@my-day/ui";
+import { Button, Input } from "@my-day/ui";
+import { ArrowLeft, CircleCheck, Mail, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { api } from "@/lib/api";
+import { useI18n } from "@/lib/i18n";
 
 export default function ForgotPasswordPage() {
+  const { t } = useI18n();
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "done" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState("");
@@ -25,83 +28,77 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-bg px-6">
-      <div className="w-full max-w-sm space-y-8 animate-fade-in">
-        {/* Header */}
+    <div className="flex min-h-screen items-center justify-center bg-bg px-6 py-10">
+      <div className="animate-fade-in w-full max-w-sm space-y-8">
         <div>
-          <Link href="/login" className="mb-6 inline-flex items-center gap-1.5 text-sm text-muted hover:text-fg transition-colors">
-            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M19 12H5M12 5l-7 7 7 7" />
-            </svg>
-            Back to sign in
+          <Link href="/login" className="mb-6 inline-flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-fg">
+            <ArrowLeft className="h-4 w-4" aria-hidden />
+            {t("auth.totpBack")}
           </Link>
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent/15 text-accent text-xl mb-4">
-            ✉
+          <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-accent/15 text-accent">
+            <Mail className="h-5 w-5" aria-hidden />
           </div>
-          <h1 className="text-2xl font-semibold text-fg">Reset your password</h1>
-          <p className="mt-1.5 text-sm text-muted">
-            Enter your email address and we&apos;ll send you a secure reset link.
-          </p>
+          <h1 className="text-2xl font-semibold tracking-tight text-fg">{t("auth.forgotTitle")}</h1>
+          <p className="mt-1.5 text-sm text-muted">{t("auth.forgotSubtitle")}</p>
         </div>
 
         {status === "done" ? (
-          <div className="space-y-4 animate-fade-in">
-            <div className="rounded-xl border border-good/30 bg-good/10 p-5 text-center">
-              <div className="mb-3 text-3xl">✓</div>
-              <p className="font-medium text-fg">Check your email</p>
-              <p className="mt-1 text-sm text-muted">
-                If an account exists for{" "}
-                <span className="font-medium text-fg">{email}</span>, we&apos;ve sent
-                a password reset link. It expires in 1 hour.
-              </p>
+          <div className="animate-fade-in space-y-4">
+            <div className="rounded-xl border border-good/30 bg-good/10 p-5 text-center" role="status">
+              <CircleCheck className="mx-auto mb-3 h-8 w-8 text-good" aria-hidden />
+              <p className="font-medium text-fg">{t("auth.forgotCheckEmail")}</p>
+              <p className="mt-1 text-sm text-muted break-words">{t("auth.forgotDone", { email })}</p>
             </div>
-            <div className="rounded-lg bg-raised/50 p-4 text-xs text-muted space-y-1">
-              <p className="font-medium text-fg text-sm">Didn&apos;t receive the email?</p>
+            <div className="space-y-1 rounded-lg bg-raised/50 p-4 text-xs text-muted">
+              <p className="text-sm font-medium text-fg">{t("auth.forgotDidntReceive")}</p>
               <ul className="list-inside list-disc space-y-0.5">
-                <li>Check your spam or junk folder</li>
-                <li>Make sure the email address is correct</li>
-                <li>Wait a few minutes before trying again</li>
+                <li>{t("auth.forgotTip1")}</li>
+                <li>{t("auth.forgotTip2")}</li>
+                <li>{t("auth.forgotTip3")}</li>
               </ul>
             </div>
             <button
               type="button"
-              onClick={() => { setStatus("idle"); setEmail(""); }}
-              className="w-full text-center text-sm text-accent hover:underline"
+              onClick={() => {
+                setStatus("idle");
+                setEmail("");
+              }}
+              className="w-full cursor-pointer text-center text-sm text-accent hover:underline"
             >
-              Try a different email
+              {t("auth.forgotTryDifferent")}
             </button>
           </div>
         ) : (
           <form onSubmit={submit} className="space-y-4" noValidate>
             <label className="flex flex-col gap-1.5 text-sm">
-              <span className="font-medium text-muted">Email address</span>
-              <input
+              <span className="font-medium text-muted">{t("auth.email")}</span>
+              <Input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 autoComplete="email"
                 required
                 placeholder="you@example.com"
-                className="h-10 w-full rounded-lg border border-line bg-raised/50 px-3 text-sm text-fg placeholder:text-muted/50 transition-colors hover:border-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                className="h-11"
               />
             </label>
 
             {errorMsg && (
-              <p className="rounded-lg bg-bad/10 px-3 py-2 text-sm text-bad">{errorMsg}</p>
+              <p role="alert" className="rounded-lg bg-bad/10 px-3 py-2 text-sm text-bad">
+                {errorMsg}
+              </p>
             )}
 
-            <Button
-              type="submit"
-              className="h-11 w-full"
-              disabled={status === "loading" || !email}
-            >
-              {status === "loading" ? "Sending…" : "Send reset link"}
+            <Button type="submit" className="h-11 w-full" disabled={status === "loading" || !email}>
+              {status === "loading" ? t("auth.forgotSending") : t("auth.forgotSend")}
             </Button>
 
-            <div className="rounded-lg bg-raised/40 p-3 text-xs text-muted">
-              <p className="font-medium text-fg mb-1">Security note</p>
-              For your security, we never send your existing password via email.
-              Reset links are single-use and expire after 1 hour.
+            <div className="flex gap-2.5 rounded-lg bg-raised/40 p-3 text-xs text-muted">
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden />
+              <p>
+                <span className="mb-1 block font-medium text-fg">{t("auth.forgotSecurityTitle")}</span>
+                {t("auth.forgotSecurityBody")}
+              </p>
             </div>
           </form>
         )}
@@ -109,4 +106,3 @@ export default function ForgotPasswordPage() {
     </div>
   );
 }
-

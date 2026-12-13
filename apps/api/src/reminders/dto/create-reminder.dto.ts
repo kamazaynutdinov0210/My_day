@@ -1,4 +1,6 @@
-import { IsDateString, IsOptional, IsString, MaxLength } from 'class-validator';
+import { IsCuid } from '../../common/validators/is-cuid';
+import { IsDateString, IsEnum, IsOptional, IsString, MaxLength } from 'class-validator';
+import { ReminderChannel } from '@prisma/client';
 
 export class CreateReminderDto {
   @IsString()
@@ -9,14 +11,14 @@ export class CreateReminderDto {
   remindAt!: string;
 
   @IsOptional()
-  @IsString()
-  channel?: string;
+  @IsEnum(ReminderChannel)
+  channel?: ReminderChannel;
 
   @IsOptional()
-  @IsString()
+  @IsCuid()
   taskId?: string;
 
   @IsOptional()
-  @IsString()
+  @IsCuid()
   eventId?: string;
 }

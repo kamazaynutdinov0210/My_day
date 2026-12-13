@@ -76,6 +76,20 @@ Hashed with **argon2id** (library: `argon2`). Plaintext passwords are never
 logged, stored, or returned. Minimum length 10 characters, validated at the
 API boundary.
 
+### 4.2 Google sign-in (ID token)
+
+`POST /api/auth/google` accepts exactly `{ "credential": "<Google ID token JWT>" }`
+(`GoogleAuthInput`). The token is verified with Google (signature, `aud` =
+`GOOGLE_CLIENT_ID`, `iss`, `exp`, `email_verified`). Anything else — missing
+credential, unsigned token, wrong audience, expired token, `email_verified=false`
+— is rejected with `401` and no session is issued.
+
+When `GOOGLE_CLIENT_ID` is not configured the endpoint answers `503` with
+`error.code = "SERVICE_UNAVAILABLE"`; the web client hides the button in that
+case. A verified Google identity is linked to the user record via
+`OAuthAccount.providerUserId = payload.sub` only; it never derives a user from
+an email that is not verified by Google.
+
 ### 4.2 Session cookie
 
 | Property | Value |
@@ -103,9 +117,29 @@ exempt. There is no separate token endpoint.
 ## 5. Users
 
 ```
-GET    /api/users/me                                            → User
-PATCH  /api/users/me              { UpdateUserSettingsInput }   → User
+GET    /api/users/me                                            → { success: true, data: User }
+PATCH  /api/users/me              { UpdateUserSettingsInput }   → { success: true, data: User }
+GET    /api/users/me/export                                        → { success: true, data: UserDataExport }
+DELETE /api/users/me             { DeleteAccountInput }        → { success: true, data: null }
+GET    /api/users/me/sessions                                        → UserSession[]
+DELETE /api/users/me/sessions                       (revoke all but current) → { success: true, data: null }
+DELETE /api/users/me/sessions/:id                  (revoke one)         → { success: true, data: null }
+POST   /api/users/me/password            { ChangePasswordInput } → { success: true, data: null }
 ```
+
+- `UpdateUserSettingsInput` accepts optional `name`, `timezone` (IANA, validated
+  with `@IsIanaTimeZone`), `locale` and `themePreference`.
+- `GET /api/users/me/export` returns the full personal dataset (tasks, projects,
+  events, notes, reminders, notifications, tags, activity, integrations,
+  messages/emails, briefings, time entries, sessions, OAuth links) with credential
+  material (hashes, tokens, OAuth secrets) excluded; sessions are returned with
+  token hashes stripped.
+- `DELETE /api/users/me` requires `{ "password": "..." }` for password accounts or
+  `{ "confirm": "DELETE" }` for Google-only accounts; the request is throttled
+  (5/min).
+- Sessions: list with per-session `current` flag; `DELETE
+  /sessions/:id` revokes one session; `DELETE /sessions` revokes every session
+  except the one referenced by the current cookie.
 
 ## 6. Tasks
 
@@ -182,6 +216,11 @@ GET    /api/tags                                                 → Tag[]
 POST   /api/tags                  { CreateTagInput }             → Tag
 DELETE /api/tags/:id                                              → { success: true, data: null }
 ```
+Tags are shared by tasks and notes: `CreateTaskInput`/`UpdateTaskInput` and
+`CreateNoteInput`/`UpdateNoteInput` accept `tagIds`, `TaskFilterParams` and
+`NoteFilterParams` accept `tagIds` for filtering, and `Task`/`Note` responses
+include the assigned `tagIds`. Multi-value `tagIds` filters match rows carrying
+_any_ of the given tags (OR), not all of them.
 
 ## 13. Activity log
 
@@ -240,13 +279,19 @@ Every figure returned is computed from real `Task`/`CalendarEvent`/
 
 ## 19. Integrations
 
+External integrations are disabled by default (`FEATURE_INTEGRATIONS=false`).
+
 ```
 GET    /api/integrations                                               → IntegrationCatalogEntry[]
 GET    /api/integrations/accounts                                      → IntegrationAccount[]
 POST   /api/integrations/:provider/connect   { ConnectIntegrationInput } → IntegrationAccount
 POST   /api/integrations/:provider/disconnect                          → { success: true, data: null }
-POST   /api/integrations/:provider/webhook   (raw provider payload)    → 200 OK (see docs/INTEGRATIONS.md)
 ```
+
+`POST /api/integrations/:provider/connect` returns `501 Not Implemented` unless
+the `FEATURE_INTEGRATIONS` flag is enabled; the webhook route is not mounted in
+that mode. Real OAuth/webhook flows are tracked as a separate feature (see
+`docs/INTEGRATIONS.md` and README «Known limitations»).
 
 ## 20. AI
 
@@ -262,7 +307,7 @@ brief).
 ## 21. Health
 
 ```
-GET    /api/health                → { status: "ok", db: "ok" | "error", redis: "ok" | "error" }
+GET    /api/health                → { status: "ok" | "error", db: "ok" | "error" }
 ```
 Used by Docker health checks (`docker-compose.yml`).
 
@@ -274,21 +319,48 @@ Exceeding the limit returns `429` with `error.code = "RATE_LIMITED"`.
 
 ## 23. OpenAPI/Swagger
 
-## 24. Cryptography & Encryption History
-
-```
-GET    /api/crypto/algorithms                                         → EncryptionAlgorithmInfo[]
-POST   /api/crypto/encrypt        { EncryptInput }                    → EncryptResult
-POST   /api/crypto/decrypt        { DecryptInput }                    → DecryptResult
-POST   /api/crypto/hash           { HashInput }                       → HashResult
-POST   /api/crypto/generate-keypair { KeyPairInput }                  → KeyPairResult
-GET    /api/crypto/history        ?EncryptionHistoryFilterParams + pg → EncryptionHistoryItem[]
-GET    /api/crypto/history/:id                                        → EncryptionHistoryItem
-DELETE /api/crypto/history/:id                                        → { success: true, data: null }
-DELETE /api/crypto/history                                            → { success: true, count: number }
-```
-Security rule: `EncryptResult`, `DecryptResult`, and `HashResult` return processed data to the active caller only. Plaintext, passwords, encryption keys, and private keys are NEVER persisted to `EncryptionHistory` or server logs. Only operational metadata (algorithm, duration, payload size, timestamp, status) is stored.
-
 `apps/api` exposes live Swagger UI at `/api/docs` and a machine-readable
 spec at `/api/docs-json`, generated from NestJS decorators, kept in sync
 with this document by Backend AI as endpoints are implemented.
+
+## 24. Habits
+
+All endpoints require a session (`SessionAuthGuard`); mutations also require
+CSRF (`CsrfGuard`). Every habit is user-scoped: accessing another user's
+habit returns `404`. Request bodies are validated with class-validator
+(`whitelist`, `forbidNonWhitelisted`).
+
+| Method & path | Purpose |
+|---|---|
+| `GET /habits?includeArchived=true` | List the user's habits ordered by `position`, `createdAt`. Archived excluded unless requested. |
+| `POST /habits` | Create a habit. Body: `name` (1–80 chars, required), `icon`, `color`, `scheduleDays` (`Int[]` 0–6, empty = every day), `reminderTime` (`HH:mm` or null), `position`, `startDate` (ISO date-time, defaults to now). Max 50 active habits per user (`400` beyond). |
+| `PATCH /habits/:id` | Partial update; `archivedAt` set/unset archives/restores. |
+| `DELETE /habits/:id` | Hard-delete the habit and its logs. |
+| `PATCH /habits/reorder` | Body `{ orderedIds: string[] }` — must be exactly the user's habit ids; positions are rewritten. |
+| `PUT /habits/:id/logs/:date` | Upsert a log for `date` (`YYYY-MM-DD`). Body: `status` (`COMPLETED` \| `SKIPPED`), optional `note`. Rejects dates before `startDate` and `COMPLETED` for future dates (`400`). Idempotent. |
+| `DELETE /habits/:id/logs/:date` | Clear the log for that date; returns `{ deleted: boolean }`. |
+| `GET /habits/matrix?month=YYYY-MM` | Monthly matrix: `habits`, per-day aggregates (`scheduled`, `completed`, `completionRate`), derived cells, and `perHabit` stats. |
+| `GET /habits/stats?month=YYYY-MM` | Monthly stats: `overallCompletionRate`, `weekly` buckets (Mon–Sun), `daily` series, `topHabits` / `needsAttention` (top 5 each), `streaks` per habit. |
+
+**Cell derivation (server-side, never stored).** Only `COMPLETED` and
+`SKIPPED` are persisted (`HabitLog`). Each matrix cell is derived from the
+habit's `scheduleDays` + `startDate` and "today" in the user's timezone:
+`COMPLETED` (logged completed), `MISSED` (past, scheduled, not done),
+`DUE_TODAY` (today, scheduled, not done), `UPCOMING` (future, scheduled),
+`NOT_SCHEDULED` (weekday not in schedule, before `startDate`, or that day
+not scheduled).
+
+**Streaks & completion.** Streak = consecutive scheduled days completed;
+non-scheduled days are transparent and `SKIPPED` does not break a streak.
+Completion rate = `completed / scheduled` (all scheduled days in the month,
+including future days), `null` when nothing is scheduled.
+
+**Entries created.** `ActivityLog(HABIT_CREATED | HABIT_UPDATED | HABIT_DELETED)`
+on mutations (`EntityType.HABIT`). When `reminderTime` is set, a
+`REMINDER`-type in-app `Notification` (`entityType=HABIT`) is created via
+the existing notification pipeline. Habits and their logs are included in
+`GET /users/me/export` and cascade-deleted with the user. The AI confirm
+flow accepts `{ type: "create_habit", input: CreateHabitInput }` and
+re-validates through `CreateHabitDto`. Analytics overview gains additive
+`habitsActive`, `habitsCompletedToday`, `habitCompletionRate` fields and the
+daily snapshot gains `habitsCompleted`.
