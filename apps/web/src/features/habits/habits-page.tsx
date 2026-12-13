@@ -2,6 +2,7 @@
 
 import type { Habit, HabitCellStatus } from "@my-day/types";
 import { Button, Skeleton, StateMessage, cn } from "@my-day/ui";
+import { Check, ChevronLeft, ChevronRight, Pencil, Plus, Repeat } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import { useHabitsUi } from "@/stores/habits";
@@ -82,16 +83,16 @@ export function HabitsPage() {
   const isError = habits.isError || matrix.isError || stats.isError;
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6">
+    <div className="animate-fade-in mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 md:px-8 md:py-8">
       {/* Header */}
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" aria-label={t("habits.prevMonth")} onClick={() => setMonth(shiftMonth(month, -1))}>
-            ‹
+          <Button variant="outline" size="icon" className="h-8 w-8" aria-label={t("habits.prevMonth")} onClick={() => setMonth(shiftMonth(month, -1))}>
+            <ChevronLeft className="h-4 w-4" aria-hidden />
           </Button>
-          <h1 className="min-w-40 text-center text-xl font-semibold capitalize">{monthLabel(month, dateLocale)}</h1>
-          <Button variant="outline" size="sm" aria-label={t("habits.nextMonth")} onClick={() => setMonth(shiftMonth(month, 1))}>
-            ›
+          <h1 className="min-w-40 text-center text-xl font-semibold tracking-tight capitalize">{monthLabel(month, dateLocale)}</h1>
+          <Button variant="outline" size="icon" className="h-8 w-8" aria-label={t("habits.nextMonth")} onClick={() => setMonth(shiftMonth(month, 1))}>
+            <ChevronRight className="h-4 w-4" aria-hidden />
           </Button>
           <Button variant="ghost" size="sm" onClick={() => setMonth(shiftMonth(month, 0))} className="hidden sm:inline-flex">
             {t("habits.today")}
@@ -102,6 +103,7 @@ export function HabitsPage() {
             {t("habits.manage")}
           </Button>
           <Button size="sm" onClick={() => setEditing("new")}>
+            <Plus className="h-3.5 w-3.5" aria-hidden />
             {t("habits.add")}
           </Button>
         </div>
@@ -137,6 +139,7 @@ export function HabitsPage() {
 
       {!isLoading && !isError && habitRows.length === 0 && (
         <StateMessage
+          icon={<Repeat className="h-5 w-5" aria-hidden />}
           title={t("habits.emptyTitle")}
           hint={t("habits.emptyHint")}
           action={<Button onClick={() => setEditing("new")}>{t("habits.add")}</Button>}
@@ -148,7 +151,7 @@ export function HabitsPage() {
       {!isLoading && !isError && habitRows.length > 0 && (
         <>
           {/* Matrix */}
-          <section className="overflow-hidden rounded-lg border border-line bg-surface" aria-label={t("habits.calendarLabel", { month: monthLabel(month, dateLocale) })}>
+          <section className="overflow-hidden rounded-xl border border-line bg-surface shadow-card" aria-label={t("habits.calendarLabel", { month: monthLabel(month, dateLocale) })}>
             <div className="overflow-x-auto">
               <table className="min-w-full border-collapse text-xs" role="grid">
                 <thead>
@@ -190,11 +193,11 @@ export function HabitsPage() {
                             <span className="truncate font-medium text-fg">{habit.name}</span>
                             <button
                               type="button"
-                              className="ml-auto shrink-0 text-xs text-muted hover:text-fg"
+                              className="ml-auto shrink-0 cursor-pointer rounded-md p-1 text-muted transition-colors hover:bg-raised hover:text-fg"
                               aria-label={`${t("habits.edit")}: ${habit.name}`}
                               onClick={() => setEditing(habit)}
                             >
-                              ✎
+                              <Pencil className="h-3.5 w-3.5" aria-hidden />
                             </button>
                           </span>
                         </th>
@@ -212,7 +215,7 @@ export function HabitsPage() {
                                 aria-pressed={completed}
                                 className={cn(
                                   "inline-flex h-6 w-6 items-center justify-center rounded-md border text-[11px] transition-colors",
-                                  status === "COMPLETED" && "border-transparent bg-accent text-white",
+                                  status === "COMPLETED" && "border-transparent bg-accent text-accent-fg",
                                   status === "MISSED" && "border-bad/40 bg-bad/10 text-bad",
                                   status === "DUE_TODAY" && "border-accent border-2 bg-accent/10 text-accent",
                                   status === "UPCOMING" && "border-line/40 bg-raised/40 text-muted/40",
@@ -221,7 +224,7 @@ export function HabitsPage() {
                                   !clickable && "cursor-default",
                                 )}
                               >
-                                {status === "COMPLETED" ? "✓" : status === "NOT_SCHEDULED" ? "·" : ""}
+                                {status === "COMPLETED" ? <Check className="h-3.5 w-3.5" aria-hidden /> : status === "NOT_SCHEDULED" ? "·" : ""}
                               </button>
                             </td>
                           );
@@ -251,7 +254,7 @@ export function HabitsPage() {
           {/* Legend */}
           <div className="flex flex-wrap items-center gap-4 text-xs text-muted" aria-label={t("habits.title")}>
             <span className="flex items-center gap-1.5">
-              <span className="inline-flex h-4 w-4 items-center justify-center rounded border border-transparent bg-accent text-[10px] text-white">✓</span>
+              <span className="inline-flex h-4 w-4 items-center justify-center rounded border border-transparent bg-accent text-accent-fg"><Check className="h-3 w-3" aria-hidden /></span>
               {t("habits.legendCompleted")}
             </span>
             <span className="flex items-center gap-1.5">

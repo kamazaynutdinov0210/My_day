@@ -2,7 +2,8 @@
 
 import { ApiError } from "@my-day/api-client";
 import type { Task, TaskPriority, TaskStatus } from "@my-day/types";
-import { Button, Skeleton, StateMessage, cn } from "@my-day/ui";
+import { Badge, Button, Skeleton, StateMessage, cn, fieldClass } from "@my-day/ui";
+import { Plus } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { cloneElement, useEffect, useId, useRef, useState, type FormEvent, type ReactElement } from "react";
 import { api } from "@/lib/api";
@@ -16,9 +17,7 @@ import { useCreateTask, useDeleteTask, useTasks, useToggleTask, useUpdateTask } 
 
 const TABS: TaskTab[] = ["active", "done", "all"];
 
-const FIELD =
-  "h-10 w-full rounded-md border border-line bg-bg px-3 text-sm text-fg placeholder:text-muted " +
-  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent aria-[invalid=true]:border-bad";
+const FIELD = fieldClass;
 
 const EMPTY_TEXT: Record<TaskTab, { title: MessageKey; hint: MessageKey }> = {
   active: { title: "tasks.emptyActiveTitle", hint: "tasks.emptyActiveHint" },
@@ -50,18 +49,21 @@ export function TasksPage() {
   const resetFilters = () => { setPriority(""); setSearchInput(""); setPage(1); };
 
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-5">
+    <div className="animate-fade-in mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-6 md:px-8 md:py-8">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-semibold">{t("tasks.title")}</h1>
+          <h1 className="text-3xl font-semibold tracking-tight">{t("tasks.title")}</h1>
           <p className="text-sm text-muted" aria-live="polite">
             {tasks.data ? t("tasks.found", { count: tasks.data.pagination.totalItems }) : "\u00a0"}
           </p>
         </div>
-        <Button onClick={() => setEditing("new")}>{t("tasks.new")}</Button>
+        <Button onClick={() => setEditing("new")}>
+          <Plus className="h-4 w-4" aria-hidden />
+          {t("tasks.new")}
+        </Button>
       </header>
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-surface p-3 shadow-card">
         <div role="group" aria-label={t("tasks.tabGroup")} className="flex rounded-md border border-line p-0.5">
           {TABS.map((tabKey) => (
             <button key={tabKey} type="button" aria-pressed={tab === tabKey} onClick={() => { setTab(tabKey); setPage(1); }}
@@ -81,7 +83,7 @@ export function TasksPage() {
           onChange={(e) => { setSearchInput(e.target.value); setPage(1); }} />
       </div>
 
-      <section aria-label={t("tasks.listLabel")} aria-busy={tasks.isFetching} className="rounded-lg border border-line bg-surface p-5">
+      <section aria-label={t("tasks.listLabel")} aria-busy={tasks.isFetching} className="rounded-xl border border-line bg-surface p-5 shadow-card">
         {tasks.isPending && (
           <div className="space-y-3"><Skeleton className="h-6" /><Skeleton className="h-6" /><Skeleton className="h-6 w-2/3" /></div>
         )}
@@ -134,9 +136,11 @@ function TaskRow({ task, tz, dateLocale, onOpen }: { task: Task; tz: string; dat
           done && "text-muted line-through")}>
         {task.title}
       </button>
-      {showStatus && <span className="hidden shrink-0 rounded-full bg-raised px-2 py-0.5 text-xs text-muted sm:inline">{t(STATUS_KEY[task.status])}</span>}
+      {showStatus && <Badge tone="outline" className="hidden shrink-0 sm:inline-flex">{t(STATUS_KEY[task.status])}</Badge>}
       {(task.priority === "URGENT" || task.priority === "HIGH") && (
-        <span className={cn("shrink-0 text-xs", task.priority === "URGENT" ? "text-bad" : "text-muted")}>{t(PRIORITY_KEY[task.priority])}</span>
+        <Badge tone={task.priority === "URGENT" ? "bad" : "warn"} className="shrink-0">
+          {t(PRIORITY_KEY[task.priority])}
+        </Badge>
       )}
       {task.dueDate && (
         <span className={cn("shrink-0 tabular-nums", overdue ? "text-bad" : "text-muted")}>
@@ -163,7 +167,7 @@ function TaskDialog({ target, tz, onClose }: { target: Task | "new" | null; tz: 
   return (
     <dialog ref={ref} aria-labelledby="task-dialog-title" onClose={onClose}
       onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
-      className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-lg border border-line bg-surface p-0 text-fg backdrop:bg-black/60">
+      className="animate-pop-in m-auto w-[min(32rem,calc(100vw-2rem))] rounded-xl border border-line bg-surface p-0 text-fg shadow-dialog backdrop:bg-black/60">
       {target && <TaskForm key={target === "new" ? "new" : target.id} task={target === "new" ? null : target} tz={tz} onDone={onClose} />}
     </dialog>
   );

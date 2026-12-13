@@ -1,9 +1,15 @@
 "use client";
 
 import { ApiError } from "@my-day/api-client";
+import { ToastProvider } from "@my-day/ui";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
-import { I18nProvider, type Locale } from "@/lib/i18n";
+import { I18nProvider, useI18n, type Locale } from "@/lib/i18n";
+
+function LocalizedToastProvider({ children }: { children: ReactNode }) {
+  const { t } = useI18n();
+  return <ToastProvider dismissLabel={t("shell.dismiss")}>{children}</ToastProvider>;
+}
 
 export function Providers({ children, initialLocale }: { children: ReactNode; initialLocale: Locale }) {
   const [client] = useState(
@@ -21,7 +27,9 @@ export function Providers({ children, initialLocale }: { children: ReactNode; in
   );
   return (
     <QueryClientProvider client={client}>
-      <I18nProvider initialLocale={initialLocale}>{children}</I18nProvider>
+      <I18nProvider initialLocale={initialLocale}>
+        <LocalizedToastProvider>{children}</LocalizedToastProvider>
+      </I18nProvider>
     </QueryClientProvider>
   );
 }

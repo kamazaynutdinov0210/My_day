@@ -4,63 +4,89 @@
 
 /* ═══════════════════════════════════════════════════════════════════
    MY DAY — DESIGN TOKENS
-   Dark-first. Light theme overrides via [data-theme="light"].
+   Source of truth: design-system/my-day/MASTER.md (UI UX Pro Max,
+   Minimalism & Swiss Style, variance 3 / motion 3 / density 6),
+   adapted to the existing brand identity (deep navy neutrals +
+   amber-gold accent) with contrast verified per theme.
    Channels are "R G B" so Tailwind can apply opacity modifiers.
    ═══════════════════════════════════════════════════════════════════ */
 
 :root,
 [data-theme="dark"] {
-  /* Backgrounds */
-  --bg:      10 14 23;
-  --surface: 15 21 34;
-  --raised:  22 31 48;
-  --line:    36 51 74;
+  /* Backgrounds — subtle 3-step surface ladder */
+  --bg:      9 13 22;
+  --surface: 13 19 30;
+  --raised:  20 28 43;
+  --line:    34 47 68;
 
-  /* Text */
-  --fg:    220 230 245;
-  --muted: 110 128 158;
+  /* Text — muted brightened for WCAG AA on raised surfaces */
+  --fg:    226 234 247;
+  --muted: 131 151 182;
 
   /* Accent (amber-gold) */
-  --accent:    212 168 90;
-  --accent-fg: 20 14 5;
+  --accent:    214 171 96;
+  --accent-fg: 24 16 4;
 
   /* Semantic */
-  --good: 86 196 141;
-  --bad:  232 100 95;
-  --warn: 240 180 70;
+  --good: 92 200 145;
+  --bad:  237 107 101;
+  --warn: 242 184 78;
+
+  --shadow-card:   0 1px 2px rgb(0 0 0 / 0.35);
+  --shadow-pop:    0 12px 32px rgb(0 0 0 / 0.45);
+  --shadow-dialog: 0 24px 64px rgb(0 0 0 / 0.55);
 
   color-scheme: dark;
 }
 
 [data-theme="light"] {
-  --bg:      242 246 252;
+  --bg:      244 247 251;
   --surface: 255 255 255;
-  --raised:  232 238 248;
-  --line:    208 220 236;
+  --raised:  232 239 248;
+  --line:    209 219 234;
 
-  --fg:    14 24 44;
-  --muted: 82 100 134;
+  --fg:    13 23 42;
+  --muted: 76 93 122;
 
-  --accent:    148 100 24;
+  --accent:    146 96 20;
   --accent-fg: 255 255 255;
 
-  --good: 28 128 88;
-  --bad:  198 50 46;
-  --warn: 180 120 20;
+  --good: 22 122 82;
+  --bad:  190 45 41;
+  --warn: 168 108 14;
+
+  --shadow-card:   0 1px 2px rgb(15 23 42 / 0.06), 0 1px 3px rgb(15 23 42 / 0.05);
+  --shadow-pop:    0 12px 32px rgb(15 23 42 / 0.13);
+  --shadow-dialog: 0 24px 64px rgb(15 23 42 / 0.18);
 
   color-scheme: light;
 }
 
 /* ───────────────────────── Base ───────────────────────── */
+html {
+  /* Keyboard focus must never hide under the sticky topbar (WCAG 2.2 focus-not-obscured). */
+  scroll-padding-top: 5.5rem;
+}
+
 body {
   @apply bg-bg font-sans text-fg antialiased;
   font-feature-settings: "tnum";
 }
 
-/* Smooth focus rings */
+::selection {
+  background: rgb(var(--accent) / 0.35);
+}
+
+/* Smooth focus rings — every interactive control, including inside dialogs */
 *:focus-visible {
   outline: 2px solid rgb(var(--accent));
   outline-offset: 2px;
+}
+
+/* Native <dialog> backdrop (shared by task dialog, palette, dropdowns rendered in dialogs) */
+dialog::backdrop {
+  background: rgb(3 6 12 / 0.62);
+  backdrop-filter: blur(2px);
 }
 
 /* ───────────────────── Scrollbar ───────────────────────── */
@@ -80,7 +106,10 @@ body {
   box-shadow: 0 0 24px rgb(var(--accent) / 0.15);
 }
 
-/* ───────────────────── Animations ───────────────────────── */
+/* ───────────────────── Animations ─────────────────────────
+   Subtle tier only (UI UX Pro Max motion dial 3): short fades/small
+   offsets, exits faster than entrances, all disabled under
+   prefers-reduced-motion below. No scroll-jacking, no parallax. */
 @keyframes fade-in {
   from { opacity: 0; transform: translateY(6px); }
   to   { opacity: 1; transform: translateY(0); }
@@ -92,6 +121,24 @@ body {
   to   { opacity: 1; transform: translateX(0); }
 }
 .animate-slide-in { animation: slide-in-left 0.2s ease both; }
+
+@keyframes pop-in {
+  from { opacity: 0; transform: scale(0.98) translateY(4px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+.animate-pop-in { animation: pop-in 0.18s ease both; }
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-toast-in { animation: toast-in 0.2s ease both; }
+
+@keyframes drawer-in {
+  from { transform: translateX(-100%); }
+  to   { transform: translateX(0); }
+}
+.animate-drawer-in { animation: drawer-in 0.22s ease both; }
 
 /* Tooltip arrow */
 .tooltip-arrow::before {
@@ -105,8 +152,9 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }

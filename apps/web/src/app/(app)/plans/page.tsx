@@ -1,99 +1,199 @@
 "use client";
 
-import { Button, Skeleton, StateMessage, cn } from "@my-day/ui";
+import { Badge, Button, Progress, Skeleton, StateMessage, cn } from "@my-day/ui";
+import type { Translate } from "@/lib/i18n";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { Check, Clock, Flag, Hourglass, LayoutGrid, Square } from "lucide-react";
+import { useState, type ComponentType } from "react";
 import { api } from "@/lib/api";
+import { useI18n, type MessageKey } from "@/lib/i18n";
 
 const ACTIVE = ["TODO", "IN_PROGRESS", "WAITING"] as const;
 
+type Filter = "all" | "active" | "done";
+
+const FILTER_KEY: Record<Filter, MessageKey> = {
+  active: "tasks.tab.active",
+  done: "tasks.tab.done",
+  all: "tasks.tab.all",
+};
+
+function tileKind(
+  t: Translate,
+  task: { status: string; priority: string },
+): {
+  Icon: ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
+  label: string;
+  className: string;
+} {
+  if (task.status === "COMPLETED")
+    return { Icon: Check, label: t("plans.kindCompleted"), className: "border-good/40 bg-good/20 text-good" };
+  if (task.status === "IN_PROGRESS")
+    return { Icon: Clock, label: t("plans.kindInProgress"), className: "border-accent/40 bg-accent/20 text-accent" };
+  if (task.status === "WAITING")
+    return { Icon: Hourglass, label: t("plans.kindWaiting"), className: "border-line bg-raised text-muted" };
+  if (task.priority === "URGENT" || task.priority === "HIGH")
+    return {
+      Icon: Flag,
+      label: t("plans.kindPriority", { level: t(`task.priority.${task.priority}` as MessageKey) }),
+      className: "border-bad/40 bg-bad/10 text-bad",
+    };
+  return { Icon: Square, label: t("plans.kindToDo"), className: "border-line/60 bg-raised text-muted" };
+}
+
 export default function PlansPage() {
-  const [filter, setFilter] = useState<"all" | "active" | "done">("active");
+  const { t } = useI18n();
+  const [filter, setFilter] = useState<Filter>("active");
   const tasks = useQuery({
     queryKey: ["tasks", "plans", filter],
     queryFn: () =>
       api.tasks.list({
-        status: filter === "done" ? ["COMPLETED", "CANCELLED"] : [...ACTIVE],
+        status: filter === "done" ? ["COMPLETED", "CANCELLED"] : filter === "all" ? undefined : [...ACTIVE],
         pageSize: 24,
       }),
     staleTime: 15_000,
   });
 
   const items = tasks.data?.items ?? [];
-  const doneCount = items.filter((t) => t.status === "COMPLETED").length;
-  const total = items.length || 1;
-  const progress = Math.round((doneCount / total) * 100);
+  const doneCount = items.filter((task) => task.status === "COMPLETED").length;
+  const progress = items.length ? Math.round((doneCount / items.length) * 100) : 0;
+
+  const legend: { Icon: ComponentType<{ className?: string; "aria-hidden"?: boolean }>; label: string; className: string }[] = [
+    { Icon: Check, label: t("plans.kindCompleted"), className: "border-good/40 bg-good/20 text-good" },
+    { Icon: Clock, label: t("plans.kindInProgress"), className: "border-accent/40 bg-accent/20 text-accent" },
+    { Icon: Flag, label: t("plans.kindHighUrgent"), className: "border-bad/40 bg-bad/10 text-bad" },
+    { Icon: Hourglass, label: t("plans.kindWaiting"), className: "border-line bg-raised text-muted" },
+    { Icon: Square, label: t("plans.kindToDoOther"), className: "border-line/60 bg-raised text-muted" },
+  ];
 
   return (
-    <div className="p-4 md:p-8 space-y-6 max-w-6xl">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <div className="animate-fade-in mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 md:px-8 md:py-8">
+      <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-fg">Plan Tracer</h1>
-          <p className="text-sm text-muted">Current plans as a square grid. Each tile is one task.</p>
+          <h1 className="text-3xl font-semibold tracking-tight">{t("nav.plans")}</h1>
+          <p className="mt-1 text-sm text-muted">{t("plans.subtitle")}</p>
         </div>
-        <div className="flex gap-2">
-          {(["active", "done", "all"] as const).map((f) => (
-            <Button
-              key={f}
-              variant={filter === f ? "primary" : "outline"}
-              size="sm"
-              onClick={() => setFilter(f)}
+        <div role="group" aria-label={t("plans.filterAria")} className="flex gap-1 rounded-lg border border-line bg-surface p-1 shadow-card">
+          {(Object.keys(FILTER_KEY) as Filter[]).map((value) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={filter === value}
+              onClick={() => setFilter(value)}
+              className={cn(
+                "cursor-pointer rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
+                filter === value ? "bg-accent text-accent-fg" : "text-muted hover:bg-raised hover:text-fg",
+              )}
             >
-              {f === "active" ? "Active" : f === "done" ? "Done" : "All"}
-            </Button>
+              {t(FILTER_KEY[value])}
+            </button>
           ))}
         </div>
-      </div>
+      </header>
 
       {/* Square visualization */}
       <div className="mx-auto aspect-square w-full max-w-md">
-        <div className="grid h-full w-full grid-cols-6 gap-1.5 rounded-xl border border-line/50 bg-surface p-3">
+        <div
+          className="grid h-full w-full grid-cols-6 gap-1.5 rounded-xl border border-line bg-surface p-3 shadow-card"
+          role="img"
+          aria-label={
+            tasks.isPending
+              ? t("plans.gridLoading")
+              : t("plans.gridLabel", {
+                  count: items.length,
+                  done: doneCount,
+                  progress,
+                  list: items.slice(0, 36).map((task) => `${task.title} (${tileKind(t, task).label})`).join(", "),
+                })
+          }
+        >
           {tasks.isPending &&
-            Array.from({ length: 36 }).map((_, i) => (
-              <Skeleton key={i} className="aspect-square rounded-md" />
-            ))}
+            Array.from({ length: 36 }).map((_, i) => <Skeleton key={i} className="aspect-square rounded-md" />)}
           {!tasks.isPending &&
-            items.slice(0, 36).map((t) => (
-              <div
-                key={t.id}
-                title={t.title}
-                className={cn(
-                  "aspect-square rounded-md border transition-colors",
-                  t.status === "COMPLETED"
-                    ? "border-good/40 bg-good/20"
-                    : t.status === "IN_PROGRESS"
-                      ? "border-accent/40 bg-accent/20"
-                      : t.priority === "URGENT" || t.priority === "HIGH"
-                        ? "border-bad/40 bg-bad/10"
-                        : "border-line/40 bg-raised",
-                )}
-              />
-            ))}
+            items.slice(0, 36).map((task) => {
+              const kind = tileKind(t, task);
+              return (
+                <div
+                  key={task.id}
+                  title={t("plans.titleHover", { title: task.title, kind: kind.label })}
+                  className={cn("flex aspect-square items-center justify-center rounded-md border transition-colors", kind.className)}
+                >
+                  <kind.Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden />
+                </div>
+              );
+            })}
           {!tasks.isPending &&
             Array.from({ length: Math.max(0, 36 - items.length) }).map((_, i) => (
-              <div key={`empty-${i}`} className="aspect-square rounded-md border border-dashed border-line/30" />
+              <div key={`empty-${i}`} className="aspect-square rounded-md border border-dashed border-line/30" aria-hidden />
             ))}
         </div>
       </div>
 
-      <div className="flex items-center justify-between text-sm">
-        <span className="text-muted">
-          {items.length} plans · {doneCount} done
-        </span>
-        <span className="font-medium tabular-nums">{progress}% complete</span>
+      {/* Legend — meaning is never carried by color alone */}
+      <ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-muted" aria-label={t("plans.legendAria")}>
+        {legend.map(({ Icon, label, className }) => (
+          <li key={label} className="flex items-center gap-1.5">
+            <span className={cn("flex h-5 w-5 items-center justify-center rounded border", className)} aria-hidden>
+              <Icon className="h-3 w-3" aria-hidden />
+            </span>
+            {label}
+          </li>
+        ))}
+      </ul>
+
+      <div className="mx-auto w-full max-w-md">
+        <div className="mb-1.5 flex items-center justify-between text-sm">
+          <span className="text-muted">{t("plans.countsLine", { count: items.length, done: doneCount })}</span>
+          <span className="font-medium tabular-nums">{t("plans.percentComplete", { progress })}</span>
+        </div>
+        <Progress value={progress} label={t("plans.completionLabel")} />
       </div>
 
       {tasks.isError && (
         <StateMessage
           tone="error"
-          title="Failed to load plans"
+          title={t("plans.loadFailed")}
           hint={tasks.error.message}
-          action={<Button variant="outline" size="sm" onClick={() => tasks.refetch()}>Retry</Button>}
+          action={
+            <Button variant="outline" size="sm" onClick={() => tasks.refetch()}>
+              {t("common.retry")}
+            </Button>
+          }
         />
       )}
 
-      {items.length === 0 && !tasks.isPending && (
-        <StateMessage title="No plans here" hint="Create tasks and they will appear as squares." />
+      {!tasks.isPending && !tasks.isError && items.length === 0 && (
+        <StateMessage
+          icon={<LayoutGrid className="h-5 w-5" aria-hidden />}
+          align="center"
+          title={t("plans.emptyTitle")}
+          hint={t("plans.emptyHint")}
+        />
+      )}
+
+      {/* Readable list equivalent of the tile grid */}
+      {!tasks.isPending && items.length > 0 && (
+        <section aria-label={t("plans.listLabel")} className="mx-auto w-full max-w-2xl">
+          <h2 className="mb-2 text-sm font-medium text-muted">{t("plans.listLabel")}</h2>
+          <ul className="divide-y divide-line/60 rounded-xl border border-line bg-surface shadow-card">
+            {items.map((task) => (
+              <li key={task.id} className="flex items-center gap-2.5 px-4 py-2.5 text-sm">
+                <span className="min-w-0 flex-1 truncate font-medium">{task.title}</span>
+                {(task.priority === "URGENT" || task.priority === "HIGH") && (
+                  <Badge tone={task.priority === "URGENT" ? "bad" : "warn"} className="shrink-0">
+                    {t(`task.priority.${task.priority}` as MessageKey)}
+                  </Badge>
+                )}
+                <Badge
+                  tone={task.status === "COMPLETED" ? "good" : task.status === "IN_PROGRESS" ? "accent" : "outline"}
+                  className="shrink-0"
+                >
+                  {t(`task.status.${task.status}` as MessageKey)}
+                </Badge>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
     </div>
   );

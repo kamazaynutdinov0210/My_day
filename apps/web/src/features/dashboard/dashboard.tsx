@@ -3,6 +3,8 @@
 import type { CalendarEvent, Notification, Task } from "@my-day/types";
 import { Button, Skeleton, StateMessage, cn } from "@my-day/ui";
 import { useQuery } from "@tanstack/react-query";
+import { Bell, CalendarDays, ListChecks, Plus, Sparkles, TriangleAlert } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { api } from "@/lib/api";
 import { useI18n, type MessageKey } from "@/lib/i18n";
@@ -17,7 +19,7 @@ const RIBBON_SPAN = 18 * 60; // until 24:00
 
 function Section({ title, aside, children }: { title: string; aside?: ReactNode; children: ReactNode }) {
   return (
-    <section className="rounded-lg border border-line bg-surface p-5">
+    <section className="rounded-xl border border-line bg-surface p-5 shadow-card">
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2 className="text-base font-medium">{title}</h2>
         {aside}
@@ -40,6 +42,7 @@ function greetingKey(hour: number): MessageKey {
 
 export function Dashboard() {
   const { t, dateLocale, locale } = useI18n();
+  const router = useRouter();
   const me = useQuery({ queryKey: ["me"], queryFn: api.auth.me });
   const tz = me.data?.timezone ?? "Asia/Tashkent";
   const [now, setNow] = useState(() => new Date());
@@ -60,20 +63,76 @@ export function Dashboard() {
     return sum + Math.max(0, (end - start) / 60000);
   }, 0);
 
+  const activeStat = useActiveTasks();
+  const overdueStat = useOverdueTasks(range.from);
+  const unreadStat = useUnreadNotifications();
+
+  const stats = [
+    {
+      label: t("dashboard.statEvents"),
+      value: events.data ? String(events.data.length) : "—",
+      icon: CalendarDays,
+      tone: "text-accent",
+    },
+    {
+      label: t("dashboard.statActiveTasks"),
+      value: activeStat.data ? String(activeStat.data.pagination.totalItems) : "—",
+      icon: ListChecks,
+      tone: "text-accent",
+    },
+    {
+      label: t("dashboard.statOverdue"),
+      value: overdueStat.data ? String(overdueStat.data.pagination.totalItems) : "—",
+      icon: TriangleAlert,
+      tone: overdueStat.data && overdueStat.data.pagination.totalItems > 0 ? "text-bad" : "text-muted",
+    },
+    {
+      label: t("dashboard.statUnread"),
+      value: unreadStat.data ? String(unreadStat.data.pagination.totalItems) : "—",
+      icon: Bell,
+      tone: "text-accent",
+    },
+  ];
+
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6">
+    <div className="animate-fade-in mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 md:px-8 md:py-8">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm capitalize text-muted">
             {new Intl.DateTimeFormat(dateLocale, { timeZone: tz, weekday: "long", day: "numeric", month: "long" }).format(now)}
           </p>
-          <h1 className="text-3xl font-semibold">{greeting}{me.data ? `, ${me.data.name}` : ""}</h1>
+          <h1 className="text-3xl font-semibold tracking-tight">{greeting}{me.data ? `, ${me.data.name}` : ""}</h1>
         </div>
-        <div className="text-right">
-          <p className="text-4xl font-semibold tabular-nums">{formatTime(now.toISOString(), tz, dateLocale)}</p>
-          <p className="text-sm text-muted">{events.data ? t("dashboard.calendarToday", { duration: formatDuration(Math.round(scheduled), locale) }) : "\u00a0"}</p>
+        <div className="flex flex-col items-end gap-2.5">
+          <div className="text-right">
+            <p className="text-3xl font-semibold tabular-nums sm:text-4xl">{formatTime(now.toISOString(), tz, dateLocale)}</p>
+            <p className="text-sm text-muted">{events.data ? t("dashboard.calendarToday", { duration: formatDuration(Math.round(scheduled), locale) }) : "\u00a0"}</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" size="sm" onClick={() => router.push("/tasks")}>
+              <Plus className="h-3.5 w-3.5" aria-hidden /> {t("nav.tasks")}
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => router.push("/calendar")}>
+              <CalendarDays className="h-3.5 w-3.5" aria-hidden /> {t("nav.calendar")}
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => router.push("/ai")}>
+              <Sparkles className="h-3.5 w-3.5" aria-hidden /> {t("nav.ai")}
+            </Button>
+          </div>
         </div>
       </header>
+
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {stats.map((s) => (
+          <div key={s.label} className="rounded-xl border border-line bg-surface p-4 shadow-card">
+            <div className="flex items-center justify-between gap-2">
+              <p className="line-clamp-2 text-[11px] leading-tight font-medium tracking-wide text-muted uppercase sm:text-xs">{s.label}</p>
+              <s.icon className={cn("h-4 w-4 shrink-0", s.tone)} aria-hidden />
+            </div>
+            <p className="mt-1.5 text-2xl font-semibold tabular-nums">{s.value}</p>
+          </div>
+        ))}
+      </div>
 
       <Section title={t("dashboard.scheduleTitle")}>
         <DayRibbon events={events.data ?? []} tz={tz} now={now} />
@@ -142,7 +201,7 @@ function TaskRow({ task }: { task: Task }) {
         disabled={complete.isPending} checked={complete.isPending} onChange={() => complete.mutate(task.id)} />
       <span className="truncate">{task.title}</span>
       {(task.priority === "URGENT" || task.priority === "HIGH") && (
-        <span className={cn("ml-auto shrink-0 text-xs", task.priority === "URGENT" ? "text-bad" : "text-muted")}>
+        <span className={cn("ml-auto shrink-0 text-xs font-medium", task.priority === "URGENT" ? "text-bad" : "text-muted")}>
           {task.priority === "URGENT" ? t("dashboard.urgent") : t("dashboard.important")}
         </span>
       )}
@@ -194,9 +253,12 @@ function NotificationsSection() {
         ? <StateMessage title={t("dashboard.noNotifications")} />
         : <ul className="space-y-3 text-sm">
             {unread.data.items.map((n: Notification) => (
-              <li key={n.id}>
-                <p className="font-medium">{n.title}</p>
-                <p className="text-muted">{n.message}</p>
+              <li key={n.id} className="flex gap-2.5">
+                <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-accent" aria-hidden />
+                <span className="min-w-0">
+                  <span className="block font-medium">{n.title}</span>
+                  <span className="block text-muted">{n.message}</span>
+                </span>
               </li>
             ))}
             {unread.data.pagination.totalItems > unread.data.items.length && (

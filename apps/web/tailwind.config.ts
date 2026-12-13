@@ -11,6 +11,12 @@ const config: Config = {
         fg: c("fg"), muted: c("muted"), accent: c("accent"), "accent-fg": c("accent-fg"),
         good: c("good"), bad: c("bad"), warn: c("warn"),      },
       fontFamily: { sans: ["var(--font-sans)", "system-ui", "sans-serif"] },
+      // Elevation scale tied to theme tokens in globals.css (MASTER.md shadow levels).
+      boxShadow: {
+        card: "var(--shadow-card)",
+        pop: "var(--shadow-pop)",
+        dialog: "var(--shadow-dialog)",
+      },
     },
   },
   plugins: [],

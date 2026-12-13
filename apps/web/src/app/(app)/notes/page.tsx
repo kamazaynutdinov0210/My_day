@@ -1,17 +1,26 @@
 "use client";
 
-import { Button } from "@my-day/ui";
+import { Badge, Button, Card, CardContent, Input, Skeleton, StateMessage, Textarea, cn, useToast } from "@my-day/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { Check, NotebookPen, Plus, Tag, Trash2, X } from "lucide-react";
+import { useMemo, useState, type FormEvent } from "react";
 import { api } from "@/lib/api";
+import { useI18n } from "@/lib/i18n";
+
+const CHIP =
+  "inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors";
 
 export default function NotesPage() {
   const qc = useQueryClient();
+  const { toast } = useToast();
+  const { t, dateLocale } = useI18n();
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [tagIds, setTagIds] = useState<string[]>([]);
   const [filterTagIds, setFilterTagIds] = useState<string[]>([]);
   const [newTag, setNewTag] = useState("");
+  const [confirmingId, setConfirmingId] = useState<string | null>(null);
+
   const notes = useQuery({
     queryKey: ["notes", filterTagIds],
     queryFn: () =>
@@ -32,8 +41,10 @@ export default function NotesPage() {
       setTitle("");
       setContent("");
       setTagIds([]);
+      toast(t("notes.saved"));
       void qc.invalidateQueries({ queryKey: ["notes"] });
     },
+    onError: (e) => toast(t("notes.saveFailed"), { tone: "error", description: e.message }),
   });
 
   const createTagMut = useMutation({
@@ -41,13 +52,20 @@ export default function NotesPage() {
     onSuccess: (tag) => {
       setNewTag("");
       setTagIds((prev) => [...prev, tag.id]);
+      toast(t("notes.tagAdded"));
       void qc.invalidateQueries({ queryKey: ["tags"] });
     },
+    onError: (e) => toast(t("notes.tagAddFailed"), { tone: "error", description: e.message }),
   });
 
   const deleteMut = useMutation({
     mutationFn: (id: string) => api.notes.remove(id),
-    onSuccess: () => void qc.invalidateQueries({ queryKey: ["notes"] }),
+    onSuccess: () => {
+      setConfirmingId(null);
+      toast(t("notes.deleted"));
+      void qc.invalidateQueries({ queryKey: ["notes"] });
+    },
+    onError: (e) => toast(t("notes.deleteFailed"), { tone: "error", description: e.message }),
   });
 
   const toggleTag = (id: string) =>
@@ -56,78 +74,107 @@ export default function NotesPage() {
   const toggleFilterTag = (id: string) =>
     setFilterTagIds((prev) => (prev.includes(id) ? prev.filter((tagId) => tagId !== id) : [...prev, id]));
 
+  const onSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    if (title.trim()) createMut.mutate();
+  };
+
+  const items = notes.data?.items ?? [];
+  const allTags = tags.data ?? [];
+
   return (
-    <div className="p-4 md:p-8 space-y-6 max-w-4xl">
-      <h1 className="text-2xl font-semibold text-fg">Notes</h1>
+    <div className="animate-fade-in mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-6 md:px-8 md:py-8">
+      <header>
+        <h1 className="text-3xl font-semibold tracking-tight">{t("nav.notes")}</h1>
+        <p className="mt-1 text-sm text-muted">{t("notes.subtitle")}</p>
+      </header>
 
-      <div className="rounded-xl border border-line/50 bg-surface p-4 space-y-3">
-        <input
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          placeholder="Title…"
-          className="h-9 w-full rounded-lg border border-line bg-raised/40 px-3 text-sm text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-        />
-        <textarea
-          value={content}
-          onChange={(e) => setContent(e.target.value)}
-          rows={4}
-          placeholder="Content…"
-          className="w-full rounded-lg border border-line bg-raised/40 px-3 py-2 text-sm text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-        />
-        <div className="flex flex-wrap items-center gap-1.5">
-          {(tags.data ?? []).map((tag) => {
-            const active = tagIds.includes(tag.id);
-            return (
-              <button
-                key={tag.id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => toggleTag(tag.id)}
-                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                  active
-                    ? "border-accent bg-accent/10 text-accent"
-                    : "border-line text-muted hover:border-accent hover:text-accent"
-                }`}
-              >
-                {tag.color && (
-                  <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: tag.color }} aria-hidden />
-                )}
-                {tag.name}
-              </button>
-            );
-          })}
-          <input
-            value={newTag}
-            onChange={(e) => setNewTag(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && newTag.trim() && !createTagMut.isPending) {
-                e.preventDefault();
-                createTagMut.mutate(newTag.trim());
-              }
-            }}
-            placeholder="New tag…"
-            maxLength={40}
-            className="h-7 w-28 rounded-full border border-line bg-raised/40 px-2.5 text-xs text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-          />
-          <button
-            type="button"
-            onClick={() => createTagMut.mutate(newTag.trim())}
-            disabled={!newTag.trim() || createTagMut.isPending}
-            className="text-xs text-muted hover:text-accent disabled:opacity-50"
-          >
-            {createTagMut.isPending ? "Adding…" : "+ Add tag"}
-          </button>
-        </div>
-        {createTagMut.error && <p className="text-xs text-bad">{createTagMut.error.message}</p>}
-        <Button onClick={() => createMut.mutate()} disabled={!title.trim() || createMut.isPending} className="h-9">
-          {createMut.isPending ? "Saving…" : "Save note"}
-        </Button>
-      </div>
+      <Card>
+        <CardContent className="pt-5">
+          <form onSubmit={onSubmit} className="flex flex-col gap-3">
+            <label className="flex flex-col gap-1.5 text-sm">
+              <span className="font-medium text-muted">{t("notes.titleLabel")}</span>
+              <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t("notes.titlePlaceholder")} maxLength={200} />
+            </label>
+            <label className="flex flex-col gap-1.5 text-sm">
+              <span className="font-medium text-muted">
+                {t("notes.contentLabel")} <span className="font-normal">{t("common.optional")}</span>
+              </span>
+              <Textarea value={content} onChange={(e) => setContent(e.target.value)} rows={4} placeholder={t("notes.contentPlaceholder")} />
+            </label>
 
-      {(tags.data ?? []).length > 0 && (
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-xs text-muted">Filter · any tag</span>
-          {(tags.data ?? []).map((tag) => {
+            <fieldset>
+              <legend className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-muted">
+                <Tag className="h-3.5 w-3.5" aria-hidden /> {t("notes.tagsLabel")}
+              </legend>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {allTags.map((tag) => {
+                  const active = tagIds.includes(tag.id);
+                  return (
+                    <button
+                      key={tag.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => toggleTag(tag.id)}
+                      className={cn(
+                        CHIP,
+                        active
+                          ? "border-accent bg-accent/15 text-accent"
+                          : "border-line text-muted hover:border-accent hover:text-accent",
+                      )}
+                    >
+                      {tag.color && (
+                        <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: tag.color }} aria-hidden />
+                      )}
+                      {tag.name}
+                      {active && <Check className="h-3 w-3" aria-hidden />}
+                    </button>
+                  );
+                })}
+                <span className="inline-flex items-center gap-1">
+                  <Input
+                    value={newTag}
+                    onChange={(e) => setNewTag(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" && newTag.trim() && !createTagMut.isPending) {
+                        e.preventDefault();
+                        createTagMut.mutate(newTag.trim());
+                      }
+                    }}
+                    placeholder={t("notes.newTagPlaceholder")}
+                    aria-label={t("notes.newTagAria")}
+                    maxLength={40}
+                    className="h-7 w-28 rounded-full px-2.5 text-xs"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => createTagMut.mutate(newTag.trim())}
+                    disabled={!newTag.trim() || createTagMut.isPending}
+                    className="cursor-pointer text-xs font-medium text-muted transition-colors hover:text-accent disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {createTagMut.isPending ? t("notes.addingTag") : t("notes.addTag")}
+                  </button>
+                </span>
+              </div>
+              {allTags.length === 0 && (
+                <p className="mt-1.5 text-xs text-muted">{t("notes.noTagsHint")}</p>
+              )}
+            </fieldset>
+
+            <div>
+              <Button type="submit" disabled={!title.trim() || createMut.isPending}>
+                <Plus className="h-4 w-4" aria-hidden />
+                {createMut.isPending ? t("notes.saving") : t("notes.saveNote")}
+              </Button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+
+      {allTags.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={t("notes.filterAria")}>
+          <span className="text-xs font-medium text-muted">{t("notes.filterText")}</span>
+          {allTags.map((tag) => {
             const active = filterTagIds.includes(tag.id);
             return (
               <button
@@ -135,13 +182,18 @@ export default function NotesPage() {
                 type="button"
                 aria-pressed={active}
                 onClick={() => toggleFilterTag(tag.id)}
-                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                className={cn(
+                  CHIP,
                   active
                     ? "border-accent bg-accent text-accent-fg"
-                    : "border-line text-muted hover:border-accent hover:text-accent"
-                }`}
+                    : "border-line text-muted hover:border-accent hover:text-accent",
+                )}
               >
+                {tag.color && (
+                  <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: tag.color }} aria-hidden />
+                )}
                 {tag.name}
+                {active && <X className="h-3 w-3" aria-hidden />}
               </button>
             );
           })}
@@ -149,52 +201,97 @@ export default function NotesPage() {
             <button
               type="button"
               onClick={() => setFilterTagIds([])}
-              className="text-xs text-muted underline-offset-2 hover:text-accent hover:underline"
+              className="cursor-pointer text-xs text-muted underline-offset-2 transition-colors hover:text-accent hover:underline"
             >
-              Clear
+              {t("notes.clear")}
             </button>
           )}
         </div>
       )}
 
-      {notes.isPending && <p className="text-muted text-sm">Loading…</p>}
+      {notes.isPending && (
+        <div className="space-y-2" aria-busy="true">
+          <Skeleton className="h-24" />
+          <Skeleton className="h-24" />
+          <Skeleton className="h-24 w-2/3" />
+        </div>
+      )}
 
-      {!notes.isPending && (notes.data?.items ?? []).length === 0 && (
-        <p className="text-muted text-sm">
-          {filterTagIds.length > 0 ? "No notes with the selected tags." : "No notes yet."}
-        </p>
+      {notes.isError && (
+        <StateMessage
+          tone="error"
+          title={t("notes.loadFailed")}
+          hint={notes.error.message}
+          action={
+            <Button variant="outline" size="sm" onClick={() => notes.refetch()}>
+              {t("common.retry")}
+            </Button>
+          }
+        />
+      )}
+
+      {!notes.isPending && !notes.isError && items.length === 0 && (
+        <StateMessage
+          icon={<NotebookPen className="h-5 w-5" aria-hidden />}
+          align="center"
+          title={filterTagIds.length > 0 ? t("notes.emptyFilteredTitle") : t("notes.emptyTitle")}
+          hint={filterTagIds.length > 0 ? t("notes.emptyFilteredHint") : t("notes.emptyHint")}
+        />
       )}
 
       <div className="space-y-3">
-        {(notes.data?.items ?? []).map((n) => (
-          <div key={n.id} className="rounded-xl border border-line/50 bg-surface p-4">
-            <div className="flex items-start justify-between gap-2">
-              <h2 className="font-medium text-fg">{n.title}</h2>
-              <button type="button" onClick={() => deleteMut.mutate(n.id)} className="text-xs text-muted hover:text-bad">
-                Delete
-              </button>
-            </div>
-            {n.content && <p className="mt-2 text-sm text-muted whitespace-pre-wrap">{n.content}</p>}
-            {n.tagIds.length > 0 && (
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {n.tagIds.map((id) => {
-                  const tag = tagById.get(id);
-                  if (!tag) return null;
-                  return (
-                    <span
-                      key={id}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-line/60 px-2 py-0.5 text-[11px] text-muted"
-                    >
-                      {tag.color && (
-                        <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: tag.color }} aria-hidden />
-                      )}
-                      {tag.name}
-                    </span>
-                  );
-                })}
+        {items.map((n) => (
+          <Card key={n.id}>
+            <CardContent className="pt-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <h2 className="font-medium break-words">{n.title}</h2>
+                  <time dateTime={n.updatedAt} className="text-xs text-muted">
+                    {t("notes.updatedPrefix")}{" "}
+                    {new Intl.DateTimeFormat(dateLocale, { dateStyle: "medium", timeStyle: "short" }).format(new Date(n.updatedAt))}
+                  </time>
+                </div>
+                {confirmingId === n.id ? (
+                  <span className="flex shrink-0 items-center gap-1.5 text-xs">
+                    <span className="text-bad">{t("notes.deleteAsk")}</span>
+                    <Button variant="destructive" size="sm" disabled={deleteMut.isPending} onClick={() => deleteMut.mutate(n.id)}>
+                      {t("common.delete")}
+                    </Button>
+                    <Button variant="ghost" size="sm" onClick={() => setConfirmingId(null)}>
+                      {t("common.cancel")}
+                    </Button>
+                  </span>
+                ) : (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8 shrink-0 text-muted hover:text-bad"
+                    aria-label={t("notes.deleteAria", { title: n.title })}
+                    onClick={() => setConfirmingId(n.id)}
+                  >
+                    <Trash2 className="h-4 w-4" aria-hidden />
+                  </Button>
+                )}
               </div>
-            )}
-          </div>
+              {n.content && <p className="mt-2 text-sm whitespace-pre-wrap text-muted">{n.content}</p>}
+              {n.tagIds.length > 0 && (
+                <div className="mt-2.5 flex flex-wrap gap-1.5">
+                  {n.tagIds.map((id) => {
+                    const tag = tagById.get(id);
+                    if (!tag) return null;
+                    return (
+                      <Badge key={id} tone="outline">
+                        {tag.color && (
+                          <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: tag.color }} aria-hidden />
+                        )}
+                        {tag.name}
+                      </Badge>
+                    );
+                  })}
+                </div>
+              )}
+            </CardContent>
+          </Card>
         ))}
       </div>
     </div>

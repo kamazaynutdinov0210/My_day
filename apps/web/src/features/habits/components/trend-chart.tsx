@@ -19,7 +19,7 @@ export function HabitTrendChart({ daily }: { daily: HabitStatsResponse["daily"] 
   );
 
   return (
-    <section className="rounded-lg border border-line bg-surface p-4" aria-label={t("habits.trendTitle")}>
+    <section className="rounded-xl border border-line bg-surface p-4 shadow-card" aria-label={t("habits.trendTitle")}>
       <h2 className="mb-3 text-base font-medium">{t("habits.trendTitle")}</h2>
       <div className="h-56 w-full">
         <ResponsiveContainer width="100%" height="100%">
@@ -32,7 +32,7 @@ export function HabitTrendChart({ daily }: { daily: HabitStatsResponse["daily"] 
               labelFormatter={(_label, payload) => payload?.[0]?.payload?.fullDate ?? String(_label)}
               contentStyle={{ backgroundColor: "var(--surface)", border: "1px solid var(--line)", borderRadius: 8, fontSize: 12 }}
             />
-            <Line type="monotone" dataKey="rate" stroke="var(--accent)" strokeWidth={2} dot={false} connectNulls={false} />
+            <Line type="monotone" dataKey="rate" stroke="rgb(var(--accent))" strokeWidth={2} dot={false} connectNulls={false} />
           </LineChart>
         </ResponsiveContainer>
       </div>
