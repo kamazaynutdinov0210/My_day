@@ -136,14 +136,16 @@ export class UsersService {
    * Password accounts must re-enter the password; Google-only accounts confirm
    * with the literal string DELETE.
    */
-  async deleteAccount(userId: string, dto: DeleteAccountDto) {
+  async deleteAccount(userId: string, dto: DeleteAccountDto, sudoFresh = false) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
       select: { passwordHash: true, oauthAccounts: { select: { id: true } } },
     });
     if (!user) throw new NotFoundException('User not found');
 
-    if (dto.password) {
+    if (sudoFresh) {
+      // Step-up already proven via POST /auth/sudo within the last 10 minutes.
+    } else if (dto.password) {
       const ok = await argon2.verify(user.passwordHash, dto.password).catch(() => false);
       if (!ok) throw new UnauthorizedException('Password is incorrect');
     } else if (!(user.oauthAccounts.length > 0 && dto.confirm === 'DELETE')) {
@@ -205,7 +207,7 @@ export class UsersService {
     const passwordHash = await argon2.hash(dto.newPassword);
     const currentHash = currentToken ? hashToken(currentToken) : null;
 
-    await this.prisma.$transaction([
+    const ops: unknown[] = [
       this.prisma.user.update({ where: { id: userId }, data: { passwordHash } }),
       this.prisma.session.updateMany({
         where: {
@@ -215,7 +217,17 @@ export class UsersService {
         },
         data: { revokedAt: new Date() },
       }),
-    ]);
+    ];
+    if (currentHash) {
+      // Proving the current password is a step-up: mark this session sudo-fresh.
+      ops.push(
+        this.prisma.session.updateMany({
+          where: { tokenHash: currentHash, userId, revokedAt: null },
+          data: { sudoVerifiedAt: new Date() },
+        }),
+      );
+    }
+    await this.prisma.$transaction(ops as never);
 
     return { success: true, data: null };
   }

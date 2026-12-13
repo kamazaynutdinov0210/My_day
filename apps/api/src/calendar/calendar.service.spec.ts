@@ -1,4 +1,4 @@
-import { BadRequestException } from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { describe, expect, it, vi } from 'vitest';
 import { CalendarService } from './calendar.service';
 
@@ -29,5 +29,147 @@ describe('CalendarService', () => {
       projectId: 'someone-elses-project',
     })).rejects.toThrow(BadRequestException);
     expect(prisma.calendarEvent.create).not.toHaveBeenCalled();
+  });
+
+  // V2-08: recurrence expansion + per-occurrence overrides
+  describe('occurrence overrides', () => {
+    const seriesRow = {
+      id: 'evt-1',
+      userId: 'user-1',
+      title: 'Standup',
+      description: null,
+      startAt: new Date('2026-01-05T09:00:00.000Z'),
+      endAt: new Date('2026-01-05T09:30:00.000Z'),
+      timezone: 'UTC',
+      location: null,
+      category: 'OTHER',
+      priority: 'MEDIUM',
+      status: 'CONFIRMED',
+      recurrenceFreq: 'WEEKLY',
+      recurrenceRule: 'FREQ=WEEKLY;COUNT=4',
+      projectId: null,
+      createdAt: new Date('2026-01-01T00:00:00.000Z'),
+      updatedAt: new Date('2026-01-01T00:00:00.000Z'),
+    };
+
+    function makeService(prismaOverrides: Record<string, unknown> = {}) {
+      const prisma = {
+        calendarEvent: {
+          findMany: vi.fn(),
+          findFirst: vi.fn().mockResolvedValue(seriesRow),
+        },
+        calendarEventOverride: { upsert: vi.fn(), deleteMany: vi.fn() },
+        ...prismaOverrides,
+      };
+      const service = new CalendarService(
+        prisma as never,
+        { create: vi.fn().mockResolvedValue({}) } as never,
+        { assertProjectMembership: vi.fn() } as never,
+      );
+      return { prisma, service };
+    }
+
+    it('list expands the series, omits cancelled occurrences and relocates moved ones', async () => {
+      const { prisma, service } = makeService();
+      (prisma.calendarEvent.findMany as ReturnType<typeof vi.fn>).mockResolvedValue([
+        {
+          ...seriesRow,
+          overrides: [
+            { occurrenceStartAt: new Date('2026-01-12T09:00:00.000Z'), cancelled: true },
+            {
+              occurrenceStartAt: new Date('2026-01-19T09:00:00.000Z'),
+              cancelled: false,
+              title: 'Moved standup',
+              startAt: new Date('2026-01-20T15:00:00.000Z'),
+              endAt: new Date('2026-01-20T15:30:00.000Z'),
+            },
+          ],
+        },
+      ]);
+
+      const rows = (await service.list('user-1', {
+        from: '2026-01-01T00:00:00.000Z',
+        to: '2026-02-01T00:00:00.000Z',
+      })) as unknown as Array<Record<string, unknown>>;
+
+      expect(rows.map((r) => r.startAt)).toEqual([
+        new Date('2026-01-05T09:00:00.000Z'),
+        new Date('2026-01-20T15:00:00.000Z'),
+        new Date('2026-01-26T09:00:00.000Z'),
+      ]);
+      expect(rows[1].occurrenceStartAt).toEqual(new Date('2026-01-19T09:00:00.000Z'));
+      expect(rows[1].isOverride).toBe(true);
+      expect(rows[1].title).toBe('Moved standup');
+      expect(rows[0].isOverride).toBe(false);
+    });
+
+    it('rejects an override addressed at a non-occurrence instant', async () => {
+      const { prisma, service } = makeService();
+      await expect(
+        service.setOccurrenceOverride('user-1', 'evt-1', '2026-01-06T09:00:00.000Z', { cancelled: true }),
+      ).rejects.toThrow('Not an occurrence of this series');
+      expect(prisma.calendarEventOverride.upsert).not.toHaveBeenCalled();
+    });
+
+    it('rejects overrides on non-recurring events', async () => {
+      const prisma = {
+        calendarEvent: {
+          findFirst: vi.fn().mockResolvedValue({ ...seriesRow, recurrenceFreq: 'NONE', recurrenceRule: null }),
+        },
+        calendarEventOverride: { upsert: vi.fn() },
+      };
+      const service = new CalendarService(prisma as never, { create: vi.fn() } as never, {} as never);
+      await expect(
+        service.setOccurrenceOverride('user-1', 'evt-1', '2026-01-05T09:00:00.000Z', { cancelled: true }),
+      ).rejects.toThrow(BadRequestException);
+      expect(prisma.calendarEventOverride.upsert).not.toHaveBeenCalled();
+    });
+
+    it('never touches another user\'s series (owner-scoped lookup)', async () => {
+      const prisma = {
+        calendarEvent: { findFirst: vi.fn().mockResolvedValue(null) },
+        calendarEventOverride: { upsert: vi.fn(), deleteMany: vi.fn() },
+      };
+      const service = new CalendarService(prisma as never, { create: vi.fn() } as never, {} as never);
+      await expect(
+        service.setOccurrenceOverride('attacker', 'evt-1', '2026-01-05T09:00:00.000Z', { cancelled: true }),
+      ).rejects.toThrow(NotFoundException);
+      expect(prisma.calendarEvent.findFirst).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { id: 'evt-1', userId: 'attacker' } }),
+      );
+      expect(prisma.calendarEventOverride.upsert).not.toHaveBeenCalled();
+    });
+
+    it('upserts a skip-occurrence override scoped to the owner', async () => {
+      const { prisma, service } = makeService();
+      (prisma.calendarEventOverride.upsert as ReturnType<typeof vi.fn>).mockResolvedValue({ id: 'ov-1' });
+      await service.setOccurrenceOverride('user-1', 'evt-1', '2026-01-12T09:00:00.000Z', { cancelled: true });
+      expect(prisma.calendarEventOverride.upsert).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: {
+            seriesId_occurrenceStartAt: {
+              seriesId: 'evt-1',
+              occurrenceStartAt: new Date('2026-01-12T09:00:00.000Z'),
+            },
+          },
+          create: expect.objectContaining({ userId: 'user-1', cancelled: true }),
+        }),
+      );
+    });
+
+    it('removing an override restores the series occurrence', async () => {
+      const { prisma, service } = makeService();
+      (prisma.calendarEventOverride.deleteMany as ReturnType<typeof vi.fn>).mockResolvedValue({ count: 1 });
+      const res = await service.removeOccurrenceOverride('user-1', 'evt-1', '2026-01-12T09:00:00.000Z');
+      expect(res).toEqual({ deleted: true });
+    });
+
+    it('removing a non-existent override is a 404', async () => {
+      const { prisma, service } = makeService();
+      (prisma.calendarEventOverride.deleteMany as ReturnType<typeof vi.fn>).mockResolvedValue({ count: 0 });
+      await expect(
+        service.removeOccurrenceOverride('user-1', 'evt-1', '2026-01-12T09:00:00.000Z'),
+      ).rejects.toThrow(NotFoundException);
+    });
   });
 });

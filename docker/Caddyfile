@@ -1,0 +1,12 @@
+# Optional HTTPS terminator (compose profile `https`, V2-01).
+# Set DOMAIN to a public hostname whose DNS points at this host; Caddy
+# obtains and renews Let's Encrypt certificates automatically. Requests are
+# proxied to the web service, which rewrites /api to the API container, so
+# the API itself stays unpublished. TRUST_PROXY=1 on the API then lets
+# rate limiting see the real client IP chain (web -> caddy -> client is not
+# forwarded by Next rewrites; X-Forwarded-For from Caddy is preserved by the
+# Next proxy for /api calls).
+{$DOMAIN} {
+	reverse_proxy web:3000
+	encode gzip
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { ReminderChannel, ReminderStatus } from '@prisma/client';
-import { processDueReminders, type ReminderMailer } from '../src/index';
+import { processDueReminders, sendPushToUser, type ReminderMailer } from '../src/index';
 
 type Reminder = {
   id: string;
@@ -161,6 +161,45 @@ describe('processDueReminders', () => {
         }),
       }),
     );
+  });
+
+  it('fans out Web Push for BROWSER reminders via the injected sender', async () => {
+    const prisma = createPrisma([reminder()]);
+    const mailer = createMailer();
+    const pushSender = vi.fn().mockResolvedValue(2);
+
+    const delivered = await processDueReminders(prisma as never, mailer, now, 100, pushSender);
+
+    expect(delivered).toBe(1);
+    expect(pushSender).toHaveBeenCalledWith(
+      prisma,
+      'u-1',
+      expect.objectContaining({ title: 'Stand up', url: '/today' }),
+    );
+  });
+
+  it('does not push for EMAIL reminders', async () => {
+    const prisma = createPrisma([reminder({ channel: ReminderChannel.EMAIL })]);
+    const pushSender = vi.fn().mockResolvedValue(0);
+
+    await processDueReminders(prisma as never, createMailer(), now, 100, pushSender);
+
+    expect(pushSender).not.toHaveBeenCalled();
+  });
+
+  it('sendPushToUser is a no-op without VAPID keys', async () => {
+    const savedPublic = process.env.VAPID_PUBLIC_KEY;
+    const savedPrivate = process.env.VAPID_PRIVATE_KEY;
+    delete process.env.VAPID_PUBLIC_KEY;
+    delete process.env.VAPID_PRIVATE_KEY;
+    try {
+      const prisma = { pushSubscription: { findMany: vi.fn() } };
+      await expect(sendPushToUser(prisma as never, 'u-1', { title: 't', body: 'b', url: '/' })).resolves.toBe(0);
+      expect(prisma.pushSubscription.findMany).not.toHaveBeenCalled();
+    } finally {
+      if (savedPublic !== undefined) process.env.VAPID_PUBLIC_KEY = savedPublic;
+      if (savedPrivate !== undefined) process.env.VAPID_PRIVATE_KEY = savedPrivate;
+    }
   });
 
   it('rejects unsupported channels instead of pretending to deliver', async () => {

@@ -7,10 +7,16 @@ import { LoginDto } from './dto/login.dto';
 import { GoogleAuthDto } from './dto/google-auth.dto';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
+import { TotpLoginDto } from './dto/totp-login.dto';
+import { TotpCodeDto } from './dto/totp-code.dto';
+import { TotpDisableDto } from './dto/totp-disable.dto';
+import { SudoDto } from './dto/sudo.dto';
 import { SessionAuthGuard } from '../common/guards/session-auth.guard';
 import { CsrfGuard } from '../common/guards/csrf.guard';
+import { SudoGuard } from '../common/guards/sudo.guard';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import type { AuthenticatedRequest } from '../common/decorators/current-user.decorator';
+import { readSessionCookie } from '../common/cookies';
 
 @Controller('auth')
 export class AuthController {
@@ -26,6 +32,13 @@ export class AuthController {
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   login(@Body() dto: LoginDto, @Res({ passthrough: true }) response: Response) {
     return this.authService.login(dto, response);
+  }
+
+  /** Second step for 2FA-enabled accounts (V2-05); no session exists yet. */
+  @Post('login/totp')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  loginTotp(@Body() dto: TotpLoginDto, @Res({ passthrough: true }) response: Response) {
+    return this.authService.loginTotp(dto, response);
   }
 
   @Post('google')
@@ -65,10 +78,46 @@ export class AuthController {
     return this.authService.resendEmailVerification(user.id);
   }
 
+  @Get('2fa/status')
+  @UseGuards(SessionAuthGuard)
+  totpStatus(@CurrentUser() user: AuthenticatedRequest['user']) {
+    return this.authService.totpStatus(user.id);
+  }
+
+  /** Step-up verification (V2-09): stamps the session sudo-fresh for 10 min. */
+  @Post('sudo')
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @UseGuards(SessionAuthGuard, CsrfGuard)
+  sudo(
+    @CurrentUser() user: AuthenticatedRequest['user'],
+    @Body() dto: SudoDto,
+    @Req() request: Request,
+  ) {
+    return this.authService.verifySudo(user.id, readSessionCookie(request) ?? '', dto);
+  }
+
+  @Post('2fa/setup')
+  @UseGuards(SessionAuthGuard, CsrfGuard, SudoGuard)
+  setupTotp(@CurrentUser() user: AuthenticatedRequest['user']) {
+    return this.authService.setupTotp(user.id);
+  }
+
+  @Post('2fa/confirm')
+  @UseGuards(SessionAuthGuard, CsrfGuard)
+  confirmTotp(@CurrentUser() user: AuthenticatedRequest['user'], @Body() dto: TotpCodeDto) {
+    return this.authService.confirmTotp(user.id, dto);
+  }
+
+  @Post('2fa/disable')
+  @UseGuards(SessionAuthGuard, CsrfGuard, SudoGuard)
+  disableTotp(@CurrentUser() user: AuthenticatedRequest['user'], @Body() dto: TotpDisableDto) {
+    return this.authService.disableTotp(user.id, dto, Boolean(user.sudoFresh));
+  }
+
   @Post('logout')
   @UseGuards(CsrfGuard)
   logout(@Req() request: Request, @Res({ passthrough: true }) response: Response) {
-    return this.authService.logout(request.cookies?.my_day_session, response);
+    return this.authService.logout(readSessionCookie(request), response);
   }
 
   @Get('me')

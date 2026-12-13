@@ -1,5 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
+import { createHash } from 'node:crypto';
+import * as argon2 from 'argon2';
 import { AuthService } from './auth.service';
+import { encryptTotpSecret, generateTotpSecret, totpCode } from './totp';
 import { ConflictException, ServiceUnavailableException, UnauthorizedException } from '@nestjs/common';
 
 describe('AuthService', () => {
@@ -29,6 +32,10 @@ describe('AuthService', () => {
       passwordResetToken: {
         create: vi.fn().mockResolvedValue({ id: 'tok-1' }),
       },
+      outboundEmail: {
+        create: vi.fn().mockResolvedValue({ id: 'mail-1' }),
+      },
+      $transaction: vi.fn().mockImplementation((ops: unknown[]) => Promise.all(ops as Promise<unknown>[])),
     };
     const service = new AuthService(prisma as never);
 
@@ -41,6 +48,12 @@ describe('AuthService', () => {
         expiresAt: expect.any(Date),
       }),
     });
+    // V2-16: token and its email commit in one transaction, link in fragment.
+    expect(prisma.$transaction).toHaveBeenCalledTimes(1);
+    const mailArg = prisma.outboundEmail.create.mock.calls[0][0] as { data: { subject: string; bodyText: string } };
+    expect(mailArg.data.subject).toContain('Reset');
+    expect(mailArg.data.bodyText).toMatch(/#token=[0-9a-f]{64}/);
+    expect(mailArg.data.bodyText).not.toMatch(/\?token=/);
   });
 
   it('rejects password reset when token is expired or invalid', async () => {
@@ -103,6 +116,67 @@ describe('AuthService', () => {
         data: expect.objectContaining({ revokedAt: expect.any(Date) }),
       }),
     );
+  });
+
+  // §4 item 2: registration must not reveal whether an email is taken
+  describe('register (no account enumeration)', () => {
+    const response = { cookie: vi.fn(), clearCookie: vi.fn() };
+
+    const NEUTRAL = {
+      success: true,
+      data: { message: 'If this email can be registered, a verification link is on its way.' },
+    };
+
+    it('returns the neutral 201 for an already-registered email, issuing no session and sending nothing', async () => {
+      const prisma = {
+        user: {
+          findUnique: vi.fn().mockResolvedValue({ id: 'u-existing', email: 'taken@example.com' }),
+          create: vi.fn(),
+        },
+        session: { create: vi.fn() },
+        emailVerificationToken: { create: vi.fn() },
+        outboundEmail: { create: vi.fn() },
+        $transaction: vi.fn(),
+      };
+      const service = new AuthService(prisma as never);
+      const res = await service.register(
+        { name: 'New Person', email: 'Taken@Example.com ', password: 'Str0ng!Passw0rd' } as never,
+        response as never,
+      );
+      expect(res).toEqual(NEUTRAL);
+      expect(prisma.user.create).not.toHaveBeenCalled();
+      expect(prisma.session.create).not.toHaveBeenCalled();
+      expect(prisma.outboundEmail.create).not.toHaveBeenCalled();
+      expect(response.cookie).not.toHaveBeenCalled();
+    });
+
+    it('creates the account, queues verification, and returns the identical neutral 201 for a fresh email', async () => {
+      const newUser = { id: 'u-new', email: 'fresh@example.com', name: 'Fresh' };
+      const prisma = {
+        user: {
+          findUnique: vi.fn().mockResolvedValue(null),
+          create: vi.fn().mockResolvedValue(newUser),
+        },
+        session: { create: vi.fn().mockResolvedValue({ id: 's-1' }) },
+        emailVerificationToken: { create: vi.fn().mockResolvedValue({ id: 't-1' }) },
+        outboundEmail: { create: vi.fn().mockResolvedValue({ id: 'm-1' }) },
+        $transaction: vi.fn().mockImplementation((ops: unknown[]) => Promise.all(ops as Promise<unknown>[])),
+      };
+      const service = new AuthService(prisma as never);
+      const res = await service.register(
+        { name: 'Fresh', email: 'fresh@example.com', password: 'Str0ng!Passw0rd', timezone: 'Asia/Tashkent' } as never,
+        response as never,
+      );
+      // Byte-identical to the duplicate-email branch: no enumeration oracle.
+      expect(res).toEqual(NEUTRAL);
+      expect(prisma.user.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({ email: 'fresh@example.com', passwordHash: expect.stringContaining('$argon2') }),
+        }),
+      );
+      expect(prisma.session.create).not.toHaveBeenCalled();
+      expect(response.cookie).not.toHaveBeenCalled();
+    });
   });
 
   // SEC-01: Google OAuth security tests
@@ -177,7 +251,7 @@ describe('AuthService', () => {
       const res = await service.googleAuth({ credential: 'valid-token' }, mockResponse as never);
 
       expect(res.success).toBe(true);
-      expect(res.data.user.email).toBe('googleuser@gmail.com');
+      expect((res.data as { user: { email: string } }).user.email).toBe('googleuser@gmail.com');
       expect(mockResponse.cookie).toHaveBeenCalledWith(
         'my_day_session',
         expect.any(String),
@@ -190,7 +264,7 @@ describe('AuthService', () => {
       );
     });
 
-    it('links Google to existing user only when email is verified', async () => {
+    it('does not auto-link Google to an existing password account (V2 invariant)', async () => {
       const existingUser = { id: 'u-existing', email: 'googleuser@gmail.com', emailVerified: true };
       const prisma = createMockPrisma({
         oAuthAccount: { findUnique: vi.fn().mockResolvedValue(null), create: vi.fn().mockResolvedValue({}) },
@@ -203,12 +277,10 @@ describe('AuthService', () => {
         }),
       };
 
-      const res = await service.googleAuth({ credential: 'valid-token' }, mockResponse as never);
-
-      expect(res.success).toBe(true);
-      expect(prisma.oAuthAccount.create).toHaveBeenCalledWith(
-        expect.objectContaining({ data: expect.objectContaining({ userId: 'u-existing' }) }),
-      );
+      await expect(service.googleAuth({ credential: 'valid-token' }, mockResponse as never))
+        .rejects.toThrow(ConflictException);
+      expect(prisma.oAuthAccount.create).not.toHaveBeenCalled();
+      expect(prisma.session.create).not.toHaveBeenCalled();
     });
 
     it('rejects linking Google to existing user with unverified email', async () => {
@@ -245,7 +317,7 @@ describe('AuthService', () => {
       const res = await service.googleAuth({ credential: 'valid-token' }, mockResponse as never);
 
       expect(res.success).toBe(true);
-      expect(res.data.user.id).toBe('u-oauth');
+      expect((res.data as { user: { id: string } }).user.id).toBe('u-oauth');
       expect(prisma.user.create).not.toHaveBeenCalled();
     });
 
@@ -261,6 +333,242 @@ describe('AuthService', () => {
       ).rejects.toThrow(UnauthorizedException);
       expect(prisma.session.create).not.toHaveBeenCalled();
       expect(prisma.oAuthAccount.create).not.toHaveBeenCalled();
+    });
+  });
+
+  // V2-05: TOTP second factor
+  describe('two-factor login', () => {
+    const TOTP_KEY = 'test-two-factor-encryption-key-material';
+    const plainSecret = generateTotpSecret();
+    const response = { cookie: vi.fn(), clearCookie: vi.fn() };
+
+    const totpUser = {
+      id: 'u-2fa',
+      email: 'two@example.com',
+      name: 'Two',
+      passwordHash: 'unused-in-totp-step',
+      totpSecretEnc: encryptTotpSecret(plainSecret, TOTP_KEY),
+      totpEnabledAt: new Date(),
+      totpLastCounter: 0,
+    };
+
+    function makePrisma(overrides: Record<string, unknown> = {}) {
+      return {
+        totpLoginChallenge: {
+          findUnique: vi.fn().mockResolvedValue({
+            id: 'ch-1',
+            tokenHash: createHash('sha256').update('raw-challenge-token').digest('hex'),
+            attempts: 0,
+            expiresAt: new Date(Date.now() + 600_000),
+            usedAt: null,
+            user: totpUser,
+          }),
+          update: vi.fn().mockResolvedValue({}),
+        },
+        totpBackupCode: {
+          findFirst: vi.fn().mockResolvedValue(null),
+          update: vi.fn().mockResolvedValue({}),
+        },
+        user: { update: vi.fn().mockResolvedValue({}) },
+        session: { create: vi.fn().mockResolvedValue({ id: 's-1' }) },
+        $transaction: vi.fn().mockImplementation((ops: unknown[]) => Promise.all(ops as Promise<unknown>[])),
+        ...overrides,
+      };
+    }
+
+    it('login returns a challenge instead of a session for 2FA users', async () => {
+      const passwordHash = await argon2.hash('correct-password-1');
+      const prisma = {
+        user: {
+          findUnique: vi.fn().mockResolvedValue({ ...totpUser, passwordHash }),
+        },
+        totpLoginChallenge: {
+          create: vi.fn().mockResolvedValue({ id: 'ch-9' }),
+        },
+        session: { create: vi.fn() },
+      };
+      const service = new AuthService(prisma as never);
+      const res = await service.login(
+        { email: 'two@example.com', password: 'correct-password-1' },
+        response as never,
+      );
+      expect(res.data).toMatchObject({ requiresTotp: true, challengeId: 'ch-9' });
+      expect((res.data as { challengeToken: string }).challengeToken).toHaveLength(64);
+      expect(prisma.session.create).not.toHaveBeenCalled();
+      expect(response.cookie).not.toHaveBeenCalled();
+    });
+
+    it('completes login with a valid TOTP code and issues a session', async () => {
+      process.env.TWO_FACTOR_ENCRYPTION_KEY = TOTP_KEY;
+      try {
+        const prisma = makePrisma();
+        const service = new AuthService(prisma as never);
+        const res = await service.loginTotp(
+          { challengeId: 'ch-1', challengeToken: 'raw-challenge-token', code: totpCode(plainSecret, Date.now()) },
+          response as never,
+        );
+        expect(res.success).toBe(true);
+        expect(prisma.session.create).toHaveBeenCalledTimes(1);
+        expect(response.cookie).toHaveBeenCalledWith(
+          'my_day_session',
+          expect.any(String),
+          expect.objectContaining({ httpOnly: true }),
+        );
+        // Credential material never leaves the service.
+        const user = (res.data as { user: Record<string, unknown> }).user;
+        expect(user).not.toHaveProperty('totpSecretEnc');
+        expect(user).not.toHaveProperty('passwordHash');
+      } finally {
+        delete process.env.TWO_FACTOR_ENCRYPTION_KEY;
+      }
+    });
+
+    it('accepts a one-time backup code as the second factor', async () => {
+      process.env.TWO_FACTOR_ENCRYPTION_KEY = TOTP_KEY;
+      try {
+        const prisma = makePrisma({
+          totpBackupCode: {
+            findFirst: vi.fn().mockResolvedValue({ id: 'b-1' }),
+            update: vi.fn().mockResolvedValue({}),
+          },
+        });
+        const service = new AuthService(prisma as never);
+        const res = await service.loginTotp(
+          { challengeId: 'ch-1', challengeToken: 'raw-challenge-token', code: 'AAAA-BBBBBB' },
+          response as never,
+        );
+        expect(res.success).toBe(true);
+        expect(prisma.session.create).toHaveBeenCalledTimes(1);
+      } finally {
+        delete process.env.TWO_FACTOR_ENCRYPTION_KEY;
+      }
+    });
+
+    it('increments challenge attempts and rejects a wrong code', async () => {
+      process.env.TWO_FACTOR_ENCRYPTION_KEY = TOTP_KEY;
+      try {
+        const prisma = makePrisma();
+        const service = new AuthService(prisma as never);
+        await expect(
+          service.loginTotp(
+            { challengeId: 'ch-1', challengeToken: 'raw-challenge-token', code: 'invalid!' },
+            response as never,
+          ),
+        ).rejects.toThrow(UnauthorizedException);
+        expect(prisma.totpLoginChallenge.update).toHaveBeenCalledWith(
+          expect.objectContaining({ data: { attempts: { increment: 1 } } }),
+        );
+        expect(prisma.session.create).not.toHaveBeenCalled();
+      } finally {
+        delete process.env.TWO_FACTOR_ENCRYPTION_KEY;
+      }
+    });
+
+    it('disableTotp skips password/code checks when sudo-fresh', async () => {
+      const prisma = {
+        user: {
+          findUnique: vi.fn().mockResolvedValue({
+            id: 'u-2fa',
+            email: 'two@example.com',
+            passwordHash: 'unused',
+            totpEnabledAt: new Date(),
+            totpSecretEnc: 'enc',
+            totpLastCounter: 0,
+            oauthAccounts: [{ id: 'oa-1' }],
+          }),
+          update: vi.fn().mockResolvedValue({}),
+        },
+        totpBackupCode: { deleteMany: vi.fn().mockResolvedValue({ count: 8 }) },
+        totpLoginChallenge: { updateMany: vi.fn().mockResolvedValue({ count: 0 }) },
+        $transaction: vi.fn().mockImplementation((ops: unknown[]) => Promise.all(ops as Promise<unknown>[])),
+      };
+      const service = new AuthService(prisma as never);
+      const res = await service.disableTotp('u-2fa', { code: '000000' }, true);
+      expect(res.data.enabled).toBe(false);
+      expect(prisma.user.update).toHaveBeenCalledWith(
+        expect.objectContaining({ data: expect.objectContaining({ totpEnabledAt: null }) }),
+      );
+    });
+
+    it('setup is unavailable without TWO_FACTOR_ENCRYPTION_KEY', async () => {
+      delete process.env.TWO_FACTOR_ENCRYPTION_KEY;
+      const prisma = {
+        user: {
+          findUnique: vi.fn().mockResolvedValue({ id: 'u-1', email: 'a@b.c', totpEnabledAt: null }),
+          update: vi.fn(),
+        },
+      };
+      const service = new AuthService(prisma as never);
+      await expect(service.setupTotp('u-1')).rejects.toThrow(ServiceUnavailableException);
+      expect(prisma.user.update).not.toHaveBeenCalled();
+    });
+  });
+
+  // V2-09: step-up ("sudo") mode
+  describe('sudo step-up', () => {
+    async function makeSudoPrisma(oauthAccounts: unknown[] = []) {
+      const passwordHash = await argon2.hash('sudo-password-1');
+      return {
+        user: {
+          findUnique: vi.fn().mockResolvedValue({
+            id: 'u-sudo',
+            email: 'sudo@example.com',
+            passwordHash,
+            totpEnabledAt: null,
+            totpSecretEnc: null,
+            totpLastCounter: 0,
+            oauthAccounts,
+          }),
+          update: vi.fn().mockResolvedValue({}),
+        },
+        session: { updateMany: vi.fn().mockResolvedValue({ count: 1 }) },
+        $transaction: vi.fn().mockImplementation((ops: unknown[]) => Promise.all(ops as Promise<unknown>[])),
+      };
+    }
+
+    it('stamps the session sudoVerifiedAt after a correct password', async () => {
+      const prisma = await makeSudoPrisma();
+      const service = new AuthService(prisma as never);
+      const res = await service.verifySudo('u-sudo', 'session-token', { password: 'sudo-password-1' });
+      expect(res.data.sudoVerifiedAt).toBeTruthy();
+      expect(new Date(res.data.expiresAt).getTime()).toBeGreaterThan(Date.now());
+      expect(prisma.session.updateMany).toHaveBeenCalledWith(
+        expect.objectContaining({ data: { sudoVerifiedAt: expect.any(Date) } }),
+      );
+    });
+
+    it('rejects a wrong password and does not stamp the session', async () => {
+      const prisma = await makeSudoPrisma();
+      const service = new AuthService(prisma as never);
+      await expect(service.verifySudo('u-sudo', 'session-token', { password: 'wrong-password' }))
+        .rejects.toThrow(UnauthorizedException);
+      expect(prisma.session.updateMany).not.toHaveBeenCalled();
+    });
+
+    it('rejects a Google credential bound to a different account', async () => {
+      const prisma = await makeSudoPrisma([{ provider: 'google', providerUserId: 'sub-mine' }]);
+      const service = new AuthService(prisma as never);
+      (service as unknown as { googleClient: { verifyIdToken: ReturnType<typeof vi.fn> } }).googleClient = {
+        verifyIdToken: vi.fn().mockResolvedValue({
+          getPayload: () => ({ sub: 'sub-other', email_verified: true }),
+        }),
+      };
+      await expect(service.verifySudo('u-sudo', 'session-token', { credential: 'google-token' }))
+        .rejects.toThrow(UnauthorizedException);
+      expect(prisma.session.updateMany).not.toHaveBeenCalled();
+    });
+
+    it('accepts a Google credential bound to this account', async () => {
+      const prisma = await makeSudoPrisma([{ provider: 'google', providerUserId: 'sub-mine' }]);
+      const service = new AuthService(prisma as never);
+      (service as unknown as { googleClient: { verifyIdToken: ReturnType<typeof vi.fn> } }).googleClient = {
+        verifyIdToken: vi.fn().mockResolvedValue({
+          getPayload: () => ({ sub: 'sub-mine', email_verified: true }),
+        }),
+      };
+      const res = await service.verifySudo('u-sudo', 'session-token', { credential: 'google-token' });
+      expect(res.success).toBe(true);
+      expect(prisma.session.updateMany).toHaveBeenCalledTimes(1);
     });
   });
 });

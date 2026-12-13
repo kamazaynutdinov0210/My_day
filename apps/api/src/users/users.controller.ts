@@ -16,16 +16,15 @@ import { CurrentUser } from '../common/decorators/current-user.decorator';
 import type { AuthenticatedRequest } from '../common/decorators/current-user.decorator';
 import { SessionAuthGuard } from '../common/guards/session-auth.guard';
 import { CsrfGuard } from '../common/guards/csrf.guard';
+import { SudoGuard } from '../common/guards/sudo.guard';
 import { UsersService } from './users.service';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { DeleteAccountDto } from './dto/delete-account.dto';
-
-const SESSION_COOKIE = 'my_day_session';
-const CSRF_COOKIE = 'my_day_csrf';
+import { CSRF_COOKIE, HOST_CSRF_COOKIE, HOST_SESSION_COOKIE, SESSION_COOKIE, readSessionCookie } from '../common/cookies';
 
 function sessionToken(request: Request): string | undefined {
-  return request.cookies?.[SESSION_COOKIE];
+  return readSessionCookie(request);
 }
 
 @Controller('users/me')
@@ -50,16 +49,20 @@ export class UsersController {
   }
 
   @Delete()
-  @UseGuards(CsrfGuard)
+  @UseGuards(CsrfGuard, SudoGuard)
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   async deleteAccount(
     @CurrentUser() user: AuthenticatedRequest['user'],
     @Body() dto: DeleteAccountDto,
     @Res({ passthrough: true }) response: Response,
   ) {
-    await this.usersService.deleteAccount(user.id, dto);
-    response.clearCookie(SESSION_COOKIE, { httpOnly: true, path: '/' });
-    response.clearCookie(CSRF_COOKIE, { httpOnly: false, path: '/' });
+    await this.usersService.deleteAccount(user.id, dto, Boolean(user.sudoFresh));
+    for (const name of [SESSION_COOKIE, HOST_SESSION_COOKIE]) {
+      response.clearCookie(name, { httpOnly: true, path: '/' });
+    }
+    for (const name of [CSRF_COOKIE, HOST_CSRF_COOKIE]) {
+      response.clearCookie(name, { httpOnly: false, path: '/' });
+    }
     return { success: true, data: null };
   }
 

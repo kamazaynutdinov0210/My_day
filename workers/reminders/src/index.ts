@@ -11,6 +11,57 @@ export interface ReminderMailer {
   sendReminderEmail(email: string, title: string, remindAt: Date, userTimezone: string): Promise<void>;
 }
 
+export interface PushPayload {
+  title: string;
+  body: string;
+  url: string;
+}
+
+export type PushSender = (prisma: PrismaClient, userId: string, payload: PushPayload) => Promise<number>;
+
+/**
+ * Deliver a Web Push notification to every subscription of the user (V2-06).
+ * No-ops (returns 0) when VAPID keys are not configured. Endpoints the push
+ * service reports as gone (404/410) are deleted so retries stop hitting them.
+ * Only subscription ids are logged — endpoints and keys never are.
+ */
+export const sendPushToUser: PushSender = async (prisma, userId, payload) => {
+  const publicKey = process.env.VAPID_PUBLIC_KEY;
+  const privateKey = process.env.VAPID_PRIVATE_KEY;
+  if (!publicKey || !privateKey) return 0;
+
+  const subscriptions = await prisma.pushSubscription.findMany({
+    where: { userId },
+    select: { id: true, endpoint: true, p256dh: true, auth: true },
+  });
+  if (subscriptions.length === 0) return 0;
+
+  const webpush = (await import('web-push')).default;
+  const from = process.env.EMAIL_FROM ?? 'noreply@myday.local';
+  const subject = process.env.VAPID_SUBJECT || (from.startsWith('mailto:') || from.startsWith('http') ? from : `mailto:${from}`);
+  webpush.setVapidDetails(subject, publicKey, privateKey);
+
+  let sent = 0;
+  for (const sub of subscriptions) {
+    try {
+      await webpush.sendNotification(
+        { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
+        JSON.stringify(payload),
+      );
+      sent += 1;
+    } catch (err) {
+      const status = (err as { statusCode?: number }).statusCode;
+      if (status === 404 || status === 410) {
+        await prisma.pushSubscription.delete({ where: { id: sub.id } }).catch(() => undefined);
+        console.log(`[reminders-worker] Pruned dead push subscription ${sub.id}`);
+      } else {
+        console.error(`[reminders-worker] Push send failed for subscription ${sub.id} (status ${status ?? 'unknown'})`);
+      }
+    }
+  }
+  return sent;
+};
+
 @Injectable()
 class MailService implements ReminderMailer {
   private readonly logger = new Logger(MailService.name);
@@ -77,6 +128,7 @@ export async function processDueReminders(
   mailService: ReminderMailer,
   now = new Date(),
   batchSize = BATCH_SIZE,
+  pushSender: PushSender = sendPushToUser,
 ): Promise<number> {
   // Recover rows whose worker died between claiming and finishing.
   await prisma.$executeRaw`
@@ -152,6 +204,21 @@ export async function processDueReminders(
             data: { status: ReminderStatus.SENT, sentAt: now, lastError: null },
           }),
         ]);
+
+        // Browser reminders also go out as Web Push (V2-06). A push failure
+        // must not retry the reminder (the in-app notification already
+        // landed), so errors are logged by id and swallowed here.
+        if (reminder.channel === ReminderChannel.BROWSER) {
+          try {
+            await pushSender(prisma, reminder.userId, {
+              title: reminder.title,
+              body: `Reminder: ${reminder.title}`,
+              url: '/today',
+            });
+          } catch (err) {
+            console.error(`[reminders-worker] Push fan-out failed for reminder ${reminder.id}`, err instanceof Error ? err.message : err);
+          }
+        }
 
         delivered += 1;
         console.log(`[reminders-worker] Delivered reminder ${reminder.id}`);

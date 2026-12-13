@@ -1,6 +1,7 @@
 "use client";
 
 import { ApiError } from "@my-day/api-client";
+import { isTotpChallenge, type AuthLoginResult, type AuthRegisterResult, type TotpChallengeResult } from "@my-day/types";
 import { Button, cn } from "@my-day/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
@@ -152,11 +153,29 @@ export default function LoginPage() {
   const [googleLoading, setGoogleLoading] = useState(false);
   const [googleError, setGoogleError] = useState<string | null>(null);
   const [gis, setGis] = useState<GisStatus>("loading");
+  const [registeredNotice, setRegisteredNotice] = useState(false);
+  const [challenge, setChallenge] = useState<TotpChallengeResult | null>(null);
+  const [totpCode, setTotpCode] = useState("");
   const googleBtnRef = useRef<HTMLDivElement>(null);
 
   const strength = strengthKey(form.password);
 
-  const auth = useMutation({
+  // Password/Google success either completes sign-in or (for 2FA accounts)
+  // hands over a short-lived challenge: no session exists until step two.
+  const handleAuthResult = useCallback(
+    (result: AuthLoginResult) => {
+      if (isTotpChallenge(result)) {
+        setChallenge(result);
+        setTotpCode("");
+        return;
+      }
+      qc.setQueryData(["me"], result.user);
+      router.replace("/");
+    },
+    [qc, router],
+  );
+
+  const auth = useMutation<AuthLoginResult | AuthRegisterResult, Error, void>({
     mutationFn: () =>
       mode === "login"
         ? api.auth.login({ email: form.email, password: form.password })
@@ -166,6 +185,25 @@ export default function LoginPage() {
             password: form.password,
             timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
           }),
+    onSuccess: (result) => {
+      if (mode === "register") {
+        // Registration never reveals whether the email was taken and never
+        // starts a session (batch 4) — always show the same neutral notice.
+        void (result as AuthRegisterResult);
+        setRegisteredNotice(true);
+        return;
+      }
+      handleAuthResult(result as AuthLoginResult);
+    },
+  });
+
+  const totp = useMutation({
+    mutationFn: () =>
+      api.auth.loginTotp({
+        challengeId: challenge!.challengeId,
+        challengeToken: challenge!.challengeToken,
+        code: totpCode.trim(),
+      }),
     onSuccess: ({ user }) => {
       qc.setQueryData(["me"], user);
       router.replace("/");
@@ -173,6 +211,7 @@ export default function LoginPage() {
   });
 
   const err = auth.error instanceof ApiError ? auth.error : null;
+  const totpErr = totp.error instanceof ApiError ? totp.error : null;
 
   /* ── Google Identity Services ────────────────────── */
   // The GIS script is injected on demand; /login used to render it with JSX while
@@ -183,14 +222,13 @@ export default function LoginPage() {
     setGoogleError(null);
     try {
       const result = await api.auth.google({ credential });
-      qc.setQueryData(["me"], result.user);
-      router.replace("/");
+      handleAuthResult(result);
     } catch (e) {
       setGoogleError(e instanceof Error ? e.message : t("auth.googleFailed"));
     } finally {
       setGoogleLoading(false);
     }
-  }, [qc, router, t]);
+  }, [handleAuthResult, t]);
 
   useEffect(() => {
     const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
@@ -243,6 +281,10 @@ export default function LoginPage() {
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
+    if (challenge) {
+      totp.mutate();
+      return;
+    }
     if (mode === "register" && form.password !== form.confirm) return;
     if (mode === "register" && !agreed) return;
     auth.mutate();
@@ -250,6 +292,9 @@ export default function LoginPage() {
 
   const switchMode = (m: Mode) => {
     auth.reset();
+    totp.reset();
+    setRegisteredNotice(false);
+    setChallenge(null);
     setGoogleError(null);
     setForm({ name: "", email: "", password: "", confirm: "" });
     setMode(m);
@@ -284,7 +329,7 @@ export default function LoginPage() {
           </div>
         </div>
 
-        <p className="text-xs text-muted/60">
+        <p className="text-xs text-muted">
           {t("auth.copyright", { year: new Date().getFullYear() })}
         </p>
       </div>
@@ -303,13 +348,55 @@ export default function LoginPage() {
               <span className="font-semibold">My Day</span>
             </div>
             <h1 className="text-2xl font-semibold text-fg">
-              {mode === "login" ? t("auth.welcomeBack") : t("auth.createAccountTitle")}
+              {challenge
+                ? t("auth.totpTitle")
+                : mode === "login"
+                ? t("auth.welcomeBack")
+                : t("auth.createAccountTitle")}
             </h1>
             <p className="mt-1 text-sm text-muted">
-              {mode === "login" ? t("auth.signInSubtitle") : t("auth.registerSubtitle")}
+              {challenge
+                ? t("auth.totpSubtitle")
+                : mode === "login"
+                ? t("auth.signInSubtitle")
+                : t("auth.registerSubtitle")}
             </p>
           </div>
 
+          {/* Second-factor step (V2-05) */}
+          {challenge && (
+            <form onSubmit={submit} className="space-y-4" noValidate>
+              <Field
+                label={t("auth.totpCode")}
+                type="text"
+                value={totpCode}
+                onChange={setTotpCode}
+                autoComplete="one-time-code"
+              />
+              {totpErr && (
+                <p role="alert" className="rounded-lg bg-bad/10 px-3 py-2 text-sm text-bad">
+                  {totpErr.message}
+                </p>
+              )}
+              <Button type="submit" className="h-11 w-full" disabled={totp.isPending || totpCode.trim().length < 6}>
+                {totp.isPending ? t("auth.pleaseWait") : t("auth.totpVerify")}
+              </Button>
+              <button
+                type="button"
+                className="w-full text-center text-xs text-muted transition-colors hover:text-accent"
+                onClick={() => {
+                  setChallenge(null);
+                  setTotpCode("");
+                  totp.reset();
+                }}
+              >
+                {t("auth.totpBack")}
+              </button>
+            </form>
+          )}
+
+          {!challenge && (
+          <>
           {/* Google button */}
           <div className="space-y-3">
             {gis === "unavailable" ? (
@@ -416,6 +503,13 @@ export default function LoginPage() {
               />
             )}
 
+            {/* Neutral post-registration notice (§4: no email enumeration) */}
+            {registeredNotice && mode === "register" && (
+              <p role="status" className="rounded-lg bg-good/10 px-3 py-2 text-sm text-good">
+                {t("auth.registerCheckInbox")}
+              </p>
+            )}
+
             {/* Global error */}
             {err && !err.details.length && (
               <p role="alert" className="rounded-lg bg-bad/10 px-3 py-2 text-sm text-bad">
@@ -469,6 +563,8 @@ export default function LoginPage() {
                 : t("auth.createAccount")}
             </Button>
           </form>
+          </>
+          )}
 
           {/* Switch mode */}
           <p className="text-center text-sm text-muted">

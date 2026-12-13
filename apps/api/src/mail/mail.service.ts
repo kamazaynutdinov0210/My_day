@@ -1,8 +1,28 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
+import { MetricsService } from '../common/metrics/metrics.service';
+
+interface TransporterWithFrom {
+  transporter: { sendMail(mail: Record<string, unknown>): Promise<unknown> };
+  from: string;
+}
 
 @Injectable()
 export class MailService {
   private readonly logger = new Logger(MailService.name);
+
+  constructor(
+    @Optional() @Inject(MetricsService) private readonly metrics?: MetricsService,
+  ) {}
+
+  /** Send, counting failures for the metrics endpoint (V2-13) before rethrowing. */
+  private async send(transport: TransporterWithFrom, mail: Record<string, unknown>): Promise<void> {
+    try {
+      await transport.transporter.sendMail(mail);
+    } catch (err) {
+      this.metrics?.recordEmailFailure();
+      throw err;
+    }
+  }
 
   private async getTransporter() {
     const host = process.env.SMTP_HOST;
@@ -27,13 +47,35 @@ export class MailService {
     };
   }
 
+  /**
+   * Send one queued outbox message (V2-16). Returns true when SMTP accepted
+   * it; false when SMTP is not configured (dev sink — the caller marks the
+   * row SENT, preserving the previous fire-and-forget dev behaviour).
+   * Throws on SMTP failure so the dispatcher can schedule a retry.
+   */
+  async sendOutboundEmail(mail: { to: string; subject: string; text: string; html?: string | null }): Promise<boolean> {
+    const transport = await this.getTransporter();
+    if (!transport) {
+      this.logger.log(`[MAIL DEV] Outbound email queued for ${mail.to} (SMTP not configured; body not logged)`);
+      return false;
+    }
+    await this.send(transport, {
+      from: transport.from,
+      to: mail.to,
+      subject: mail.subject,
+      text: mail.text,
+      ...(mail.html ? { html: mail.html } : {}),
+    });
+    return true;
+  }
+
   async sendEmailVerification(email: string, verifyUrl: string) {
     const transport = await this.getTransporter();
     if (!transport) {
       this.logger.log(`[MAIL DEV] Email verification queued for ${email} (SMTP not configured; link not logged)`);
       return;
     }
-    await transport.transporter.sendMail({
+    await this.send(transport, {
       from: transport.from,
       to: email,
       subject: 'Verify your My Day email',
@@ -49,7 +91,7 @@ export class MailService {
       this.logger.log(`[MAIL DEV] Password reset email queued for ${email} (SMTP not configured; link not logged)`);
       return;
     }
-    await transport.transporter.sendMail({
+    await this.send(transport, {
       from: transport.from,
       to: email,
       subject: 'Reset your My Day password',
@@ -69,7 +111,7 @@ export class MailService {
       dateStyle: 'medium',
       timeStyle: 'short',
     });
-    await transport.transporter.sendMail({
+    await this.send(transport, {
       from: transport.from,
       to: email,
       subject: `Reminder: ${title}`,

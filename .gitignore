@@ -18,3 +18,13 @@ playwright-report/
 *.tsbuildinfo
 
 apps/web/next-env.d.ts
+
+# Local agent/tooling folders — never shared
+.agents/
+.claude/
+.opencode/
+.freebuff/
+
+# Local env variants (.env.example stays tracked)
+.env.*
+!.env.example

@@ -18,6 +18,7 @@
     "db:generate": "prisma generate --schema prisma/schema.prisma",
     "db:seed": "tsx prisma/seed.ts",
     "db:setup": "node scripts/setup-local.mjs",
+    "load-test": "node scripts/load-test.mjs",
     "db:up": "docker compose up -d postgres",
     "db:down": "docker compose stop postgres",
     "docker:up": "docker compose -f docker-compose.yml up -d",

@@ -103,6 +103,16 @@ pnpm docker:up    # postgres + migrate + api + web + workers, all containerized
 pnpm docker:down  # stop and remove (keeps the database volume)
 ```
 
+Docker image sizes (`docker images`, measured 2026-12-11): api runner
+432 MB, web 1.04 GB, workers 369 MB, migrator 790 MB. Runtime images are
+built with `pnpm deploy --prod` (the full builder tree is never shipped);
+the migrator image intentionally carries the Prisma CLI. All services run
+read-only with all capabilities dropped (`cap_drop: ALL`, tmpfs `/tmp`);
+PostgreSQL password comes from `POSTGRES_PASSWORD` in `.env` (no default).
+An optional Caddy HTTPS profile is available: `docker compose --profile
+https up -d` with `DOMAIN` set. The `docker` CI job builds every image and
+smokes the full stack on each run.
+
 ### Run
 
 ```bash
