@@ -1,177 +1,286 @@
-# My Day — Personal Productivity OS
+<p align="center">
+  <img src="apps/desktop/build/icon-512.png" width="128" alt="My Day app icon">
+</p>
 
-My Day is a full-stack personal productivity operating system with task management, projects, calendar, notes, reminders, notifications, habits (monthly matrix tracker), analytics, integrations, and an AI assistant.
+<h1 align="center">My Day</h1>
 
-## Windows Desktop App (local-first)
+<p align="center">
+  <strong>Your personal productivity OS — private by design, offline by default.</strong>
+</p>
 
-My Day also ships as a complete offline Windows application — no Docker,
-PostgreSQL, Node.js or terminal needed by the end user.
+<p align="center">
+  Tasks, projects, calendar, notes, habits, reminders, time tracking and analytics<br>
+  in one calm Windows app. Your data stays on your own computer.
+</p>
 
-- **Installer:** `apps/desktop/dist-installer/My-Day-Setup-x64.exe`
-  (per-user, no admin rights; desktop + Start Menu shortcuts).
-- **Portable:** `apps/desktop/dist-portable/My-Day-Portable-x64.exe`.
-- **Data:** `%LOCALAPPDATA%\MyDay\Data` by default (configurable in
-  Settings → Data & Storage): SQLite database, backups, attachments, exports,
-  analytics, AI history and logs. Nothing is stored in the install directory.
-- **Offline:** registration/sign-in, all productivity modules, reminders while
-  the app is running, backup/restore and exports work without a network.
-  Integrations are disabled in desktop mode.
-- **AI (optional):** configure a provider and key in Settings → AI
-  Configuration. The key is encrypted with Windows DPAPI and excluded from
-  backups. Without a key, local rule-based proposals still work.
+<p align="center">
+  <a href="https://github.com/kamazaynutdinov0210/My_day/actions/workflows/ci.yml"><img src="https://github.com/kamazaynutdinov0210/My_day/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011%20x64-0078D6?style=flat-square" alt="Windows 10/11 64-bit">
+  <img src="https://img.shields.io/badge/Electron-45.7-47848F?style=flat-square" alt="Electron 45.7">
+  <img src="https://img.shields.io/badge/offline%20first-yes-2ea44f?style=flat-square" alt="Offline first">
+  <img src="https://img.shields.io/badge/release-v0.1.0-blue?style=flat-square" alt="Release v0.1.0">
+</p>
 
-**User:** [`docs/USER_GUIDE.md`](docs/USER_GUIDE.md) (non-technical, Russian) ·
-**Install:** [`docs/WINDOWS_INSTALLATION.md`](docs/WINDOWS_INSTALLATION.md) ·
-**Architecture:** [`docs/DESKTOP_ARCHITECTURE.md`](docs/DESKTOP_ARCHITECTURE.md) ·
-**Local DB:** [`docs/LOCAL_DATABASE.md`](docs/LOCAL_DATABASE.md) ·
-**Backup:** [`docs/BACKUP_AND_RESTORE.md`](docs/BACKUP_AND_RESTORE.md) ·
-**Data folder:** [`docs/DATA_DIRECTORY.md`](docs/DATA_DIRECTORY.md) ·
-**Privacy:** [`docs/PRIVACY.md`](docs/PRIVACY.md) ·
-**Terms:** [`docs/TERMS.md`](docs/TERMS.md).
+<p align="center">
+  <img src="docs/images/my-day-login.png" width="900" alt="My Day sign-in screen">
+</p>
 
-### Building the desktop app (developers)
+<p align="center"><em>Sign in locally — no cloud account, no telemetry, no tracking.</em></p>
 
-```bash
-pnpm install
-node apps/desktop/scripts/package-win.mjs               # NSIS + portable
-node apps/desktop/scripts/package-win.mjs --no-portable  # NSIS only
-```
+---
 
-The packaging step stages the compiled API/web/worker bundles, temporarily
-generates the SQLite Prisma client (`prisma/desktop/schema.prisma`), builds
-with electron-builder and restores the PostgreSQL client afterwards. See
-[`docs/TESTING.md`](docs/TESTING.md) for the packaged-app verification steps.
+## ✨ Why My Day?
 
+My Day is built around a simple idea: **productivity software should serve you, not watch you.**
 
-## Tech Stack
+| | |
+|---|---|
+| 🔒 **Private by default** | Everything lives in a local SQLite database on your PC. No cloud account, no telemetry, no ads. |
+| ✈️ **Works fully offline** | Registration, tasks, calendar, notes, habits, reminders, backups and exports all work without internet. |
+| 🎯 **One calm workspace** | Dashboard, tasks, projects, planner, calendar, notes, reminders, habits, notifications and analytics — together, without tab chaos. |
+| 🧠 **AI only when you choose** | Bring your own provider key if you want AI help. Keys are encrypted with Windows DPAPI, never backed up, and AI actions need your confirmation first. |
+| 💾 **Backups you control** | Manual and scheduled local backups with integrity checks, pre-restore snapshots, and full export/import for moving to another PC. |
+| 🌍 **Three languages** | Interface in Русский, English and O‘zbekcha — with light and dark themes. |
 
-- Frontend: Next.js 15, React 19, Tailwind CSS
-- Backend: NestJS 11, Prisma
-- Database: PostgreSQL (server/hosted) or SQLite (Windows desktop build)
-- Desktop shell: Electron 36 + electron-builder (NSIS per-user installer)
-- Shared types: `@my-day/types`
-- API client: `@my-day/api-client`
-- UI components: `@my-day/ui`
+---
 
-## Repository Structure
+## 🚀 Installation (Windows)
+
+> [!NOTE]
+> The recommended way is the **setup installer**. It installs per-user, needs **no administrator rights**, and creates Desktop + Start Menu shortcuts. No Node.js, Docker, PostgreSQL, terminal or developer tools are required — everything is bundled inside the app.
+
+### System requirements
+
+| Requirement | Details |
+|---|---|
+| Operating system | Windows 10 (1809+) or Windows 11, **64-bit** |
+| Administrator rights | Not required (per-user install) |
+| Disk space | About **1.6 GB** for the installed app, plus space for your data, attachments and backups — keep at least **2 GB** free |
+| Internet | Not required. Only needed if *you* enable the optional online AI provider |
+
+### Option A — Installer (recommended)
+
+1. Get **`My-Day-Setup-x64.exe`** for this release (see [Release files & SHA-256](#-release-files--sha-256) below).
+
+2. *(Optional but recommended)* verify the download in PowerShell:
+
+   ```powershell
+   Get-FileHash .\My-Day-Setup-x64.exe -Algorithm SHA256
+   ```
+
+   Compare it with the hash in the table below.
+
+3. Double-click the installer and follow the wizard. You can change the install folder if you wish; shortcuts for **My Day** are created on the Desktop and in the Start Menu.
+
+4. Launch **My Day** from the shortcut. On first start the app creates its data folder automatically (see [Your data](#-your-data--privacy)) and opens the sign-in screen. First launch can take a minute or two while Windows scans the bundled runtime — later launches are normal.
+
+> [!IMPORTANT]
+> **Windows SmartScreen warning is expected.** This release is not code-signed, so Windows may show *“Windows protected your PC.”* Click **More info → Run anyway**. This is normal for an unsigned local build — see [Troubleshooting](#-troubleshooting).
+
+### Option B — Portable build
+
+Prefer no installation? Use **`My-Day-Portable-x64.exe`** instead:
+
+- Run it from any folder — nothing is installed.
+- On launch it unpacks itself to a temporary folder, so the **first start is slower** (a few minutes on a busy/antivirus-protected machine). Please wait for the window instead of launching it repeatedly.
+- It uses the **same data folder** as the installed app by default, so your account and data are shared between the two forms.
+- Fully close the app before running it again from a different PC/folder.
+
+> The installer is the recommended form: it is faster to start, integrates with Windows search/shortcuts, and updates cleanly over the previous version.
+
+### First run: create your local account
+
+1. Open **My Day** and choose **Register / Создать аккаунт**.
+2. Enter your name, email and password, confirm the password, and accept the [Privacy Policy](docs/PRIVACY.md) / [Terms of Use](docs/TERMS.md) (also available inside the app at `/privacy` and `/terms`).
+3. In the desktop app **no confirmation email is sent** — your account exists only on this computer. The app tells you this honestly and switches back to the sign-in form.
+4. Sign in with the same email and password. Done — start planning your day. 🎉
+
+> [!WARNING]
+> There is no mail server in the local app, so **password recovery by email is not available**. Store your password in a password manager. Anyone with access to your unlocked PC and data folder can access the local database — keep your Windows account protected.
+
+---
+
+## 💾 Your data & privacy
+
+Your data is **never** stored in the install folder. By default it lives here:
 
 ```text
-apps/
-  api/        NestJS backend
-  web/        Next.js frontend
-  desktop/    Electron shell + Windows packaging (installer, data dir, backups)
-packages/
-  types/      Shared TypeScript types
-  api-client/ Typed REST client
-  ui/         Shared UI components
-  config/     Shared configuration
-workers/
-  reminders/
-  notifications/
-  analytics/
-  synchronization/
-prisma/
-  schema.prisma          PostgreSQL schema (server/hosted)
-  desktop/schema.prisma  SQLite schema (desktop build)
-  migrations/
-docs/
-  deployment/
+%LOCALAPPDATA%\MyDay\Data
 ```
 
-## Getting Started
+Inside you will find the SQLite database, backups, attachments, exports, analytics data, AI history and logs. Handy shortcuts:
 
-### Prerequisites
+- **Open data folder:** Settings → Data & Storage → *Open data folder*
+- **Move data:** Settings → Data & Storage → *Change data folder* — My Day copies and verifies everything before switching; the old folder is left untouched.
+- **Backups:** Settings → Data & Storage → *Create backup*. Enable daily/weekly automatic backups and keep the default retention (14) if you like. Before every restore, My Day automatically snapshots the current state — a mistaken restore can be undone.
+- **Move to another PC:** *Export everything* creates a full copy; *Import backup* restores it on the new machine. Backups **exclude passwords and AI keys** for safety — enter them again after moving.
 
-- Node.js >= 22.12
-- pnpm 9
-- PostgreSQL
+Privacy highlights:
 
-### Install
+- Local-first storage on your own disk; no telemetry or tracking.
+- The app listens **only on your computer** (`127.0.0.1`, random local ports) behind a per-session token. It is not reachable from your network.
+- Camera, microphone, location, notifications and other OS permissions are denied to web content by design.
+- Optional AI sends data only to the provider **you** configure, only for requests you make. Without a key, local rule-based assistance still works offline.
+- Full details: [Privacy Policy](docs/PRIVACY.md) · [Terms of Use](docs/TERMS.md) · [Offline mode](docs/OFFLINE_MODE.md) · [Data directory](docs/DATA_DIRECTORY.md)
+
+---
+
+## 🔄 Updating
+
+There is no auto-updater in this release — updating is manual and safe:
+
+1. *(Recommended)* In My Day open Settings → Data & Storage → **Create backup**.
+2. Run the new **`My-Day-Setup-x64.exe`** over the existing installation.
+3. Start My Day. Your account, tasks and settings are preserved; database migrations run automatically, after a pre-upgrade backup when one is due.
+
+## 🗑️ Uninstalling
+
+Use **Windows Settings → Apps → My Day → Uninstall** (or the *Uninstall My Day* shortcut in the Start Menu).
+
+> [!NOTE]
+> Uninstalling removes the app and its shortcuts, but **keeps your data folder on purpose**, so reinstalling never loses your history. To erase everything completely, also delete this folder yourself:
+>
+> ```text
+> %LOCALAPPDATA%\MyDay
+> ```
+
+---
+
+## 🧾 Release files & SHA-256
+
+Build artifacts are generated locally (they are `.gitignore`d — too large for Git) by `node apps/desktop/scripts/package-win.mjs`. For this v0.1.0 release:
+
+| Artifact | Size | SHA-256 |
+|---|---:|---|
+| `My-Day-Setup-x64.exe` (NSIS installer) | 436,559,099 bytes (416.3 MB) | `AE58A2950B083BC8FEB35EC708F406F1CBECCF7DF1CF4928E1BD589CB1213C73` |
+| `My-Day-Portable-x64.exe` (portable) | 238,301,462 bytes (227.3 MB) | `0AB7850D3FBC01AF5048345A1DF9AE48DB549072CDF0296062ED8783AF79378C` |
+
+Verify any copy you receive:
+
+```powershell
+Get-FileHash .\My-Day-Setup-x64.exe -Algorithm SHA256
+Get-FileHash .\My-Day-Portable-x64.exe -Algorithm SHA256
+```
+
+Full release evidence (gates, installer checks, migration test): [`docs/FINAL_RELEASE_AUDIT.md`](docs/FINAL_RELEASE_AUDIT.md) · [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md)
+
+---
+
+## 🧩 What you get inside
+
+- **My Day dashboard** — today at a glance: events, active/overdue tasks, unread notifications, schedule timeline and a daily briefing.
+- **Tasks & projects** — priorities, deadlines, statuses, subtasks and project organization.
+- **Planner & calendar** — plan your week and day; recurring events supported.
+- **Notes & reminders** — capture thoughts, get reminded on time (while the app is open; missed times are processed on next launch).
+- **Habits** — monthly matrix tracker with schedules and streaks.
+- **Time tracking & analytics** — see where your time actually goes.
+- **Notifications inbox** — everything in one place.
+- **AI assistant (optional)** — summaries and proposals for tasks/events/reminders. Nothing is written without your confirmation. Configure in Settings → AI Configuration; test with *Test connection*. Without a key you get an honest “key not set” result and local proposals still work.
+- **Settings** — profile, theme (light/dark), language (RU/EN/UZ), sessions, data & backups, security, legal links.
+
+Integrations are **disabled in the desktop build** for privacy: the Integrations page stays visible but every provider honestly shows *Disabled* — nothing can be connected and nothing pretends to be connected.
+
+📖 New here? Read the friendly [User Guide](docs/USER_GUIDE.md) (non-technical, Russian) and the [Windows installation notes](docs/WINDOWS_INSTALLATION.md).
+
+---
+
+## 🛠️ Troubleshooting
+
+<details>
+<summary><strong>“Windows protected your PC” (SmartScreen)</strong></summary>
+
+The installer is unsigned in this release. Click **More info → Run anyway**. Optionally verify the SHA-256 hash above first. This warning is expected and documented, not hidden.
+
+</details>
+
+<details>
+<summary><strong>First launch is slow / nothing happens for a while</strong></summary>
+
+Windows Defender often scans each bundled file on first run (the portable build also unpacks ~1.6 GB). Wait a few minutes without clicking repeatedly. Later launches are fast. If the app truly won't start, check the logs folder: `%LOCALAPPDATA%\MyDay\Data\logs\`.
+
+</details>
+
+<details>
+<summary><strong>I forgot my password</strong></summary>
+
+The local app has no mail server, so there is no email reset. Options: sign in with another local account on the same PC, or restore a backup made **before** the password change. Tip: use a password manager from day one.
+
+</details>
+
+<details>
+<summary><strong>AI says “key not set” / connection test fails</strong></summary>
+
+That is the honest result when no provider key is configured. Open Settings → AI Configuration, choose a provider/model, paste your key, save, and run *Test connection*. The key is encrypted with Windows DPAPI and excluded from backups. Everything else keeps working offline.
+
+</details>
+
+<details>
+<summary><strong>Reminder didn't fire</strong></summary>
+
+Reminders fire **while My Day is running** — there is intentionally no Windows background service. Keep the app open (minimized is fine). Reminders whose time passed while the app was closed are processed on the next launch.
+
+</details>
+
+<details>
+<summary><strong>Something else?</strong></summary>
+
+See [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md). If you report a bug, include the relevant lines from the logs folder above — never share your `secure-config.json` or database file publicly.
+
+</details>
+
+---
+
+## 👩‍💻 Building the desktop app (developers)
+
+Prerequisites: **Windows**, **Node.js ≥ 22.12**, **pnpm 9.15.9**.
+
+```powershell
+pnpm install --frozen-lockfile
+pnpm --filter @my-day/desktop package:win
+```
+
+Equivalently: `node apps/desktop/scripts/package-win.mjs`
+
+This compiles the Electron shell, stages the API/web/worker bundles with the SQLite Prisma client (`prisma/desktop/schema.prisma`, flat/hoisted `node_modules`), builds with electron-builder, and restores the PostgreSQL Prisma client afterwards. Output:
+
+- `apps/desktop/dist-installer/My-Day-Setup-x64.exe`
+- `apps/desktop/dist-portable/My-Day-Portable-x64.exe`
+
+Useful flags: `--no-portable` (NSIS only), `--no-prepare` (reuse an existing `resources-stage/`). Packaging compression can take a while — grab a coffee ☕
+
+Verify a packaged build end-to-end (launches the real app and clicks through registration, tasks, backup/restore, legal pages and AI states):
+
+```powershell
+node apps/desktop/scripts/verify-packaged-e2e.mjs
+# against an installed copy instead:
+$env:MYDAY_EXE = "$env:LOCALAPPDATA\Programs\My Day\My Day.exe"
+node apps/desktop/scripts/verify-packaged-e2e.mjs
+```
+
+More: [`docs/TESTING.md`](docs/TESTING.md) · [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md)
+
+---
+
+## 🌐 Running the server (web) version
+
+The same product also runs as a classic web app with PostgreSQL — useful for development or self-hosting. Windows desktop users do **not** need any of this.
+
+Prerequisites: Node.js ≥ 22.12, pnpm 9, and a PostgreSQL database (local via Docker, or any cloud Postgres).
 
 ```bash
 pnpm install
+pnpm db:up        # Option A: start PostgreSQL 16 on localhost:5432 (Docker)
+pnpm db:setup     # create .env, generate CSRF_SECRET, apply migrations
+pnpm dev          # API + web + workers with hot reload
 ```
 
-### Run locally — pick one database option
-
-You need Node ≥ 22.12, pnpm 9, and a PostgreSQL database reachable from this
-machine. There are two supported ways to get one:
-
-#### Option A — Local database (Docker, recommended)
-
-Only the database runs in Docker; the API and web app run on your machine
-with hot reload. Requires [Docker](https://www.docker.com/) running.
-
-```bash
-pnpm install
-pnpm db:up      # starts PostgreSQL 16 on localhost:5432 (compose `postgres`)
-pnpm db:setup      # creates .env if missing, generates CSRF_SECRET, applies migrations
-pnpm dev        # API + web on your machine
-```
-
-#### Option B — Cloud database (no Docker)
-
-Create a free PostgreSQL database (e.g. [Neon](https://neon.tech),
-[Supabase](https://supabase.com), Railway), then point `DATABASE_URL` at it:
-
-```bash
-pnpm install
-# edit .env — set DATABASE_URL to your cloud connection string, e.g.
-# DATABASE_URL=postgresql://user:password@ep-xxx.aws.neon.tech/neondb?sslmode=require
-pnpm db:setup      # applies migrations to the cloud DB (no Docker needed)
-pnpm dev
-```
-
-`pnpm db:setup` is cross-platform (Windows/macOS/Linux): it creates `.env` from
-`.env.example` on first run, generates a real `CSRF_SECRET` if the placeholder
-is still present, waits for the database to accept connections, and runs
-`prisma migrate deploy`. Only `DATABASE_URL` and `CSRF_SECRET` are required;
-everything else has a working default, and provider keys are optional — an
-unset integration is simply reported as not connected. No Redis is needed.
-
-Useful database commands:
-
-```bash
-pnpm db:up      # Option A: start the local Postgres container
-pnpm db:down    # Option A: stop it (data persists in the compose volume)
-pnpm db:migrate # author a new migration (prisma migrate dev)
-pnpm db:seed    # seed the static integration catalog (local dev only)
-# Opt-in habit demo data for your registered user:
-#   $env:SEED_HABITS_USER_ID="<your-user-id>"; pnpm db:seed   (PowerShell)
-```
-
-### Full stack in Docker (alternative)
-
-```bash
-pnpm docker:up    # postgres + migrate + api + web + workers, all containerized
-pnpm docker:down  # stop and remove (keeps the database volume)
-```
-
-Docker image sizes (`docker images`, measured 2026-12-11): api runner
-432 MB, web 1.04 GB, workers 369 MB, migrator 790 MB. Runtime images are
-built with `pnpm deploy --prod` (the full builder tree is never shipped);
-the migrator image intentionally carries the Prisma CLI. All services run
-read-only with all capabilities dropped (`cap_drop: ALL`, tmpfs `/tmp`);
-PostgreSQL password comes from `POSTGRES_PASSWORD` in `.env` (no default).
-An optional Caddy HTTPS profile is available: `docker compose --profile
-https up -d` with `DOMAIN` set. The `docker` CI job builds every image and
-smokes the full stack on each run.
-
-### Run
-
-```bash
-pnpm dev
-```
-
-Turborepo builds the shared `@my-day/types` package first, then starts the
-API (watch mode), the web app, and all workers (reminders, notifications,
-analytics, synchronization) together — every package with a `dev` script.
+Without Docker, create a free Postgres (Neon/Supabase/Railway…), put its connection string in `DATABASE_URL` in `.env`, then run `pnpm db:setup && pnpm dev`. Full-stack Docker alternative: `pnpm docker:up` / `pnpm docker:down` (database volume is kept). Optional Caddy HTTPS profile: `docker compose --profile https up -d` with `DOMAIN` set. See [`docs/deployment/`](docs/deployment/).
 
 - Web: http://localhost:3000
 - API: http://localhost:3001
 - Swagger: http://localhost:3001/api/docs
 
-## Scripts
+Quality gates:
 
 ```bash
 pnpm lint
@@ -180,55 +289,63 @@ pnpm test
 pnpm build
 ```
 
-## Deployment
+> Note: `pnpm test:e2e` currently runs no browser suite (no `test:e2e` scripts are defined) — the packaged desktop verifier above is the real end-to-end check.
 
-See `docs/deployment/` for hosting comparison, architecture, guide, mobile/PWA, security checklist, free-tier limits, and troubleshooting.
+---
 
-## Security
+## 🏗️ Repository structure
 
-- HTTP-only sessions
-- CSRF protection
-- Argon2 password hashing
-- Secure password recovery tokens
-- User-scoped data access
-- Google sign-in verified with Google's JWKS (disabled unless `GOOGLE_CLIENT_ID` is set)
-- Data export, account deletion, session management and password change from `/settings`
+```text
+apps/
+  web/        Next.js frontend (also the in-app Privacy/Terms pages)
+  api/        NestJS backend (PostgreSQL server schema / SQLite desktop schema)
+  desktop/    Electron shell + Windows packaging, backups, secure config
+packages/
+  types/      Shared TypeScript types & enums
+  api-client/ Typed REST client
+  ui/         Shared UI components
+workers/
+  reminders/  Reminder delivery (ships in the desktop app)
+  notifications/ analytics/ synchronization/   Server-side workers
+prisma/
+  schema.prisma            PostgreSQL schema (server/hosted)
+  desktop/schema.prisma    SQLite schema (desktop build) + migrations
+docs/         User guide, installation, architecture, backup, privacy, testing…
+```
 
-## Known limitations
+Tech: Electron 45.7 + electron-builder (NSIS) · Next.js 15 / React 19 / Tailwind · NestJS 11 · Prisma · SQLite (desktop) / PostgreSQL (server) · Turborepo + pnpm workspaces.
 
-- **Integrations** (Google/Slack/Telegram/etc. sync) are not implemented. The
-  UI is hidden and the connect endpoint returns 501. `FEATURE_INTEGRATIONS` must
-  stay `false` until real OAuth flows and webhook signature checks exist.
-- **AI assistant** is a rule-based keyword helper. With `OPENAI_API_KEY` set it
-  can summarize, but it is not a general chat model. Personal data is sent to
-  the provider only when a key is configured.
-- **Email delivery** requires SMTP configuration. Without it, verification,
-  password-reset and reminder emails are skipped (the token/link is never logged).
-- **Reminders** are delivered by a polling worker over PostgreSQL
-  (`FOR UPDATE SKIP LOCKED`); there is no Redis/BullMQ dependency.
-- **Push and Telegram reminder channels** are not implemented; a reminder in
-  those channels is marked failed rather than silently reported as sent.
-- Google sign-in links to an existing account only when Google reports the email
-  as verified. Accounts created by older builds may have an invalid
-  `OAuthAccount.providerUserId`; such rows should be cleaned up before relying on
-  Google sign-in for those users.
-- Reminders whose worker dies mid-delivery are recovered after 10 minutes.
+Desktop architecture in one paragraph: the Electron shell spawns the bundled Node runtime with the local API, web server and reminders worker on loopback-only ephemeral ports, behind a per-session token reverse proxy. The renderer can only talk to that proxy origin, OS permissions are denied to web content, and AI keys never leave the Electron main process. Details: [`docs/DESKTOP_ARCHITECTURE.md`](docs/DESKTOP_ARCHITECTURE.md) · [`docs/LOCAL_DATABASE.md`](docs/LOCAL_DATABASE.md) · [`docs/SECURITY_REVIEW.md`](docs/SECURITY_REVIEW.md)
 
-### Desktop build specifics
+---
 
-- **SQLite differences:** the desktop schema stores enums as strings and JSON /
-  scalar-list fields as JSON text. Allowed enum values are enforced by DTO
-  validation; `contains` searches are case-sensitive (server builds use
-  PostgreSQL and stay case-insensitive).
-- **Reminders run only while the app is open** (no Windows service/scheduled
-  task). Missed times are processed on next launch; see `docs/OFFLINE_MODE.md`.
-- **No auto-update server:** updates are a manual reinstall over the previous
-  version; data is preserved and a pre-migration backup is taken. See
-  `docs/WINDOWS_INSTALLATION.md`.
-- **The installer is unsigned** in this release, so Windows SmartScreen may
-  warn on first run. Code signing was out of scope and is not faked.
-- **Notifications/analytics/synchronization workers** remain server-only
-  stubs; the desktop build runs only the reminders worker.
+## ⚠️ Known limitations (honest list)
+
+- **Unsigned binaries** — SmartScreen “Run anyway” on first run (see above).
+- **Reminders only while the app is open** — no Windows service; missed times are caught up on next launch.
+- **No auto-update** — reinstall over the previous version; data is preserved and a pre-migration backup is taken.
+- **First launch can be slow** while antivirus scans the bundled runtime.
+- **AI needs your own provider key + network** for provider answers; local proposals work offline, and failures are reported honestly.
+- **Integrations disabled in desktop mode** — providers show *Disabled*; nothing fakes a connection.
+- **Dev-only audit findings** remain in build tooling (`tar`/`glob`/`minimatch`/`terser` via electron-builder/Nest CLI); the shipped runtime (Electron 45.7, Nest, Next, Prisma) had no advisories in the release audit.
+
+---
+
+## 📚 Documentation map
+
+| Topic | Doc |
+|---|---|
+| Start here (non-technical) | [`docs/USER_GUIDE.md`](docs/USER_GUIDE.md) |
+| Windows installation | [`docs/WINDOWS_INSTALLATION.md`](docs/WINDOWS_INSTALLATION.md) |
+| Backup & restore | [`docs/BACKUP_AND_RESTORE.md`](docs/BACKUP_AND_RESTORE.md) |
+| Data folder layout | [`docs/DATA_DIRECTORY.md`](docs/DATA_DIRECTORY.md) |
+| Offline mode | [`docs/OFFLINE_MODE.md`](docs/OFFLINE_MODE.md) |
+| Privacy & Terms | [`docs/PRIVACY.md`](docs/PRIVACY.md) · [`docs/TERMS.md`](docs/TERMS.md) |
+| AI configuration & security | [`docs/AI_CONFIGURATION.md`](docs/AI_CONFIGURATION.md) · [`docs/AI_SECURITY.md`](docs/AI_SECURITY.md) |
+| Architecture & local DB | [`docs/DESKTOP_ARCHITECTURE.md`](docs/DESKTOP_ARCHITECTURE.md) · [`docs/LOCAL_DATABASE.md`](docs/LOCAL_DATABASE.md) |
+| Testing & release evidence | [`docs/TESTING.md`](docs/TESTING.md) · [`docs/FINAL_RELEASE_AUDIT.md`](docs/FINAL_RELEASE_AUDIT.md) |
+| Troubleshooting | [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md) |
+| Server deployment | [`docs/deployment/`](docs/deployment/) |
 
 ## License
 
