@@ -23,6 +23,7 @@ import {
   mkdirSync,
   readFileSync,
   readdirSync,
+  rmdirSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
@@ -132,6 +133,33 @@ function removeCompiledSpecs(dir) {
   return removed;
 }
 
+/**
+ * pnpm deploy leaves a junction for the workspace package itself
+ * (`.pnpm/node_modules/@my-day/<pkg>` -> the live source tree). Electron
+ * Builder preserves that junction into win-unpacked and 7za then scans the
+ * live source tree — slow, and it fails if a source file changes mid-build.
+ * The staged runtime never resolves its own package by that name, so drop
+ * the self-junction (the link only; rmdir on a Windows junction does not
+ * touch the target).
+ */
+function removeSelfJunction(stagePkgRoot, packageName) {
+  const link = path.join(
+    stagePkgRoot,
+    'node_modules',
+    '.pnpm',
+    'node_modules',
+    '@my-day',
+    packageName,
+  );
+  if (!existsSync(link)) return;
+  try {
+    rmdirSync(link);
+  } catch {
+    rmSync(link, { force: true });
+  }
+  console.log(`--- removed workspace self-junction @my-day/${packageName} from staged ${path.basename(stagePkgRoot)}`);
+}
+
 function stageDeployedPackage({ filter, destDir, distSrc }) {  console.log(`\n--- staging ${filter} -> ${destDir}`);
   mkdirSync(path.dirname(destDir), { recursive: true });
   // pnpm deploy renames @prisma/client inside the destination; a leftover or
@@ -214,6 +242,8 @@ try {
     removeCompiledSpecs(path.join(stage, 'api', 'dist')) +
     removeCompiledSpecs(path.join(stage, 'workers', 'reminders', 'dist'));
   console.log(`--- removed ${removedSpecs} compiled test file(s) from the staged servers`);
+  removeSelfJunction(path.join(stage, 'api'), 'api');
+  removeSelfJunction(path.join(stage, 'workers', 'reminders'), 'worker-reminders');
 
   console.log('\n--- copying Prisma CLI into the staged API');
   const prismaStoreEntry = findPnpmPackage('prisma@5.22.0');
@@ -273,6 +303,7 @@ try {
   rmSync(path.join(stage, 'web', '.next', 'standalone'), { recursive: true, force: true });
   copyIfExists(path.join(repoRoot, 'apps', 'web', 'public'), path.join(stage, 'web', 'public'));
   writeFileSync(path.join(stage, 'web', 'server.js'), WEB_SERVER_LAUNCHER);
+  removeSelfJunction(path.join(stage, 'web'), 'web');
 
   copyIfExists(
     path.join(repoRoot, 'prisma', 'desktop', 'schema.prisma'),
