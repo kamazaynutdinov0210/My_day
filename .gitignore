@@ -58,6 +58,12 @@ secure-config.json
 *service-account*.json
 credentials.json
 *credentials*.json
+*secret*.json
+*secrets*.json
+*api-key*.json
+*apikey*.json
+*access-token*.json
+*refresh-token*.json
 auth.json
 storage-state.json
 tokens.json
@@ -71,9 +77,16 @@ tokens.json
 *.db.bak
 *.sqlite
 *.sqlite3
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
 *.dump
 *.backup
 backups/
+/data/
 **/MyDay/Data/
 
 # --- Backup archives and installer/binary artifacts ---
@@ -91,11 +104,24 @@ backups/
 *.appimage
 *.deb
 *.rpm
+*.msix
+*.appx
+*.snap
+docker-compose.override.yml
+docker-compose.override.yaml
+compose.override.yml
+compose.override.yaml
 
 # --- Logs and local tool state ---
 logs/
 .playwright/
 .auth/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
 
 # --- Editor / OS noise ---
 .vscode/
