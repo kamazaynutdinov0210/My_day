@@ -64,6 +64,10 @@ const envValidationSchema = Joi.object({
   OPENAI_API_KEY: Joi.string().allow(''),
   OPENAI_COMPATIBLE_BASE_URL: Joi.string().uri().allow(''),
   AI_MODEL: Joi.string().allow(''),
+  AI_TEMPERATURE: Joi.number().min(0).max(2).optional(),
+  AI_MAX_TOKENS: Joi.number().integer().positive().optional(),
+  // Desktop-only per-session token presented by the Electron reverse proxy.
+  LOCAL_API_TOKEN: Joi.string().allow('').optional(),
 }).unknown();
 
 @Module({
@@ -76,7 +80,7 @@ const envValidationSchema = Joi.object({
       inject: [PrismaService],
       useFactory: (prisma: PrismaService) => ({
         throttlers: [{ name: 'default', ttl: 60_000, limit: 100 }],
-        storage: new DatabaseThrottlerStorage(prisma),
+        storage: new DatabaseThrottlerStorage(prisma, undefined, { sqlite: prisma.isSqlite }),
       }),
     }),
     PrismaModule,

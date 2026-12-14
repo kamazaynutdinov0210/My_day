@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { zonedDayRange } from '@my-day/types';
 import { PrismaService } from '../prisma/prisma.service';
+import { decodeJsonValue, encodeJsonValue } from '../common/sqlite-compat';
 
 @Injectable()
 export class BriefingService {
@@ -39,23 +40,24 @@ export class BriefingService {
       focusMinutes,
     };
 
+    const storedStats = encodeJsonValue(stats, this.prisma.isSqlite) as never;
     const briefing = await this.prisma.dailyBriefing.upsert({
       where: { userId_date: { userId, date: start } },
       create: {
         userId,
         date: start,
         summary: `You have ${meetingsCount} meetings and ${activeTasks} active tasks today.`,
-        stats,
+        stats: storedStats,
         generatedBy: useAI ? 'ai' : 'template',
       },
       update: {
         summary: `You have ${meetingsCount} meetings and ${activeTasks} active tasks today.`,
-        stats,
+        stats: storedStats,
         generatedBy: useAI ? 'ai' : 'template',
       },
     });
 
-    return briefing;
+    return this.normalize(briefing);
   }
 
   async today(userId: string) {
@@ -66,7 +68,13 @@ export class BriefingService {
     const existing = await this.prisma.dailyBriefing.findUnique({
       where: { userId_date: { userId, date: start } },
     });
-    if (existing) return existing;
+    if (existing) return this.normalize(existing);
     return this.generate(userId);
+  }
+
+  /** Stats are a native Json object on PostgreSQL, JSON text on SQLite. */
+  private normalize<T extends { stats: unknown }>(briefing: T): T {
+    if (typeof briefing.stats !== 'string') return briefing;
+    return { ...briefing, stats: decodeJsonValue(briefing.stats, {}) };
   }
 }

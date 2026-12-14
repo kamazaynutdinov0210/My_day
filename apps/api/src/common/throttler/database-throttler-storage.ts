@@ -42,6 +42,7 @@ export class DatabaseThrottlerStorage implements ThrottlerStorage {
   constructor(
     private readonly db: RateLimitDatabase,
     private readonly now: () => Date = () => new Date(),
+    private readonly opts: { sqlite?: boolean } = {},
   ) {}
 
   async increment(
@@ -56,6 +57,10 @@ export class DatabaseThrottlerStorage implements ThrottlerStorage {
     const keyHash = createHash('sha256').update(`${throttlerName}:${key}`).digest('hex');
     const windowEnd = new Date(now.getTime() + ttl);
     const blockUntil = blockDuration > 0 ? new Date(now.getTime() + blockDuration) : null;
+
+    if (this.opts.sqlite) {
+      return this.incrementSqlite(keyHash, now, windowEnd, blockUntil, limit);
+    }
 
     const rows = await this.db.$queryRaw<RateLimitRow[]>`
       INSERT INTO "rate_limits" ("keyHash", "windowStart", "expiresAt", "count", "blockedUntil", "updatedAt")
@@ -101,6 +106,13 @@ export class DatabaseThrottlerStorage implements ThrottlerStorage {
 
   /** Delete rows whose window and block have both expired. */
   async cleanupExpired(now: Date = this.now()): Promise<number> {
+    if (this.opts.sqlite) {
+      const rl = this.rateLimitModel();
+      const res = await rl.deleteMany({
+        where: { expiresAt: { lte: now }, OR: [{ blockedUntil: null }, { blockedUntil: { lte: now } }] },
+      });
+      return res.count;
+    }
     return this.db.$executeRaw`
       DELETE FROM "rate_limits"
       WHERE "expiresAt" <= ${now}
@@ -114,6 +126,66 @@ export class DatabaseThrottlerStorage implements ThrottlerStorage {
       clearInterval(this.cleanupTimer);
       this.cleanupTimer = null;
     }
+  }
+
+  /**
+   * SQLite path (desktop): same fixed-window semantics as the SQL upsert,
+   * implemented with model operations. The desktop runs one API process, so
+   * read-modify-write here cannot race another instance.
+   */
+  private async incrementSqlite(
+    keyHash: string,
+    now: Date,
+    windowEnd: Date,
+    blockUntil: Date | null,
+    limit: number,
+  ): Promise<ThrottlerStorageRecord> {
+    const rl = this.rateLimitModel();
+    const existing = await rl.findUnique({ where: { keyHash } });
+
+    let row: { count: number; expiresAt: Date; blockedUntil: Date | null };
+    if (!existing) {
+      row = await rl.create({
+        data: { keyHash, windowStart: now, expiresAt: windowEnd, count: 1, blockedUntil: null, updatedAt: now },
+      });
+    } else if (new Date(existing.expiresAt).getTime() <= now.getTime()) {
+      row = await rl.update({
+        where: { keyHash },
+        data: {
+          windowStart: now,
+          expiresAt: windowEnd,
+          count: 1,
+          blockedUntil: 1 > limit && blockUntil ? blockUntil : null,
+          updatedAt: now,
+        },
+      });
+    } else if (existing.blockedUntil && new Date(existing.blockedUntil).getTime() > now.getTime()) {
+      row = await rl.update({ where: { keyHash }, data: { updatedAt: now } });
+    } else {
+      const count = existing.count + 1;
+      row = await rl.update({
+        where: { keyHash },
+        data: { count, blockedUntil: count > limit && blockUntil ? blockUntil : null, updatedAt: now },
+      });
+    }
+
+    const isBlocked = row.blockedUntil !== null && new Date(row.blockedUntil).getTime() > now.getTime();
+    const timeToExpire = Math.max(0, Math.ceil((new Date(row.expiresAt).getTime() - now.getTime()) / 1000));
+    const timeToBlockExpire = isBlocked
+      ? Math.max(0, Math.ceil((new Date(row.blockedUntil as Date).getTime() - now.getTime()) / 1000))
+      : 0;
+    return { totalHits: row.count, timeToExpire, isBlocked, timeToBlockExpire };
+  }
+
+  private rateLimitModel() {
+    return (this.db as unknown as {
+      rateLimit: {
+        findUnique: (args: unknown) => Promise<RateLimitRow | null>;
+        create: (args: unknown) => Promise<RateLimitRow>;
+        update: (args: unknown) => Promise<RateLimitRow>;
+        deleteMany: (args: unknown) => Promise<{ count: number }>;
+      };
+    }).rateLimit;
   }
 
   private ensureCleanupTimer(): void {

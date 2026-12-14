@@ -1,4 +1,4 @@
-import { NotificationType } from '@prisma/client';
+import {NotificationType} from '../../common/enums';
 import { Transform, Type } from 'class-transformer';
 import { IsBooleanString, IsEnum, IsInt, IsOptional, Max, Min } from 'class-validator';
 import { DEFAULT_PAGE_SIZE } from '../../common/api-response';

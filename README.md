@@ -2,11 +2,53 @@
 
 My Day is a full-stack personal productivity operating system with task management, projects, calendar, notes, reminders, notifications, habits (monthly matrix tracker), analytics, integrations, and an AI assistant.
 
+## Windows Desktop App (local-first)
+
+My Day also ships as a complete offline Windows application — no Docker,
+PostgreSQL, Node.js or terminal needed by the end user.
+
+- **Installer:** `apps/desktop/dist-installer/My-Day-Setup-x64.exe`
+  (per-user, no admin rights; desktop + Start Menu shortcuts).
+- **Portable:** `apps/desktop/dist-portable/My-Day-Portable-x64.exe`.
+- **Data:** `%LOCALAPPDATA%\MyDay\Data` by default (configurable in
+  Settings → Data & Storage): SQLite database, backups, attachments, exports,
+  analytics, AI history and logs. Nothing is stored in the install directory.
+- **Offline:** registration/sign-in, all productivity modules, reminders while
+  the app is running, backup/restore and exports work without a network.
+  Integrations are disabled in desktop mode.
+- **AI (optional):** configure a provider and key in Settings → AI
+  Configuration. The key is encrypted with Windows DPAPI and excluded from
+  backups. Without a key, local rule-based proposals still work.
+
+**User:** [`docs/USER_GUIDE.md`](docs/USER_GUIDE.md) (non-technical, Russian) ·
+**Install:** [`docs/WINDOWS_INSTALLATION.md`](docs/WINDOWS_INSTALLATION.md) ·
+**Architecture:** [`docs/DESKTOP_ARCHITECTURE.md`](docs/DESKTOP_ARCHITECTURE.md) ·
+**Local DB:** [`docs/LOCAL_DATABASE.md`](docs/LOCAL_DATABASE.md) ·
+**Backup:** [`docs/BACKUP_AND_RESTORE.md`](docs/BACKUP_AND_RESTORE.md) ·
+**Data folder:** [`docs/DATA_DIRECTORY.md`](docs/DATA_DIRECTORY.md) ·
+**Privacy:** [`docs/PRIVACY.md`](docs/PRIVACY.md) ·
+**Terms:** [`docs/TERMS.md`](docs/TERMS.md).
+
+### Building the desktop app (developers)
+
+```bash
+pnpm install
+node apps/desktop/scripts/package-win.mjs               # NSIS + portable
+node apps/desktop/scripts/package-win.mjs --no-portable  # NSIS only
+```
+
+The packaging step stages the compiled API/web/worker bundles, temporarily
+generates the SQLite Prisma client (`prisma/desktop/schema.prisma`), builds
+with electron-builder and restores the PostgreSQL client afterwards. See
+[`docs/TESTING.md`](docs/TESTING.md) for the packaged-app verification steps.
+
+
 ## Tech Stack
 
 - Frontend: Next.js 15, React 19, Tailwind CSS
 - Backend: NestJS 11, Prisma
-- Database: PostgreSQL
+- Database: PostgreSQL (server/hosted) or SQLite (Windows desktop build)
+- Desktop shell: Electron 36 + electron-builder (NSIS per-user installer)
 - Shared types: `@my-day/types`
 - API client: `@my-day/api-client`
 - UI components: `@my-day/ui`
@@ -17,6 +59,7 @@ My Day is a full-stack personal productivity operating system with task manageme
 apps/
   api/        NestJS backend
   web/        Next.js frontend
+  desktop/    Electron shell + Windows packaging (installer, data dir, backups)
 packages/
   types/      Shared TypeScript types
   api-client/ Typed REST client
@@ -28,7 +71,8 @@ workers/
   analytics/
   synchronization/
 prisma/
-  schema.prisma
+  schema.prisma          PostgreSQL schema (server/hosted)
+  desktop/schema.prisma  SQLite schema (desktop build)
   migrations/
 docs/
   deployment/
@@ -169,6 +213,22 @@ See `docs/deployment/` for hosting comparison, architecture, guide, mobile/PWA, 
   `OAuthAccount.providerUserId`; such rows should be cleaned up before relying on
   Google sign-in for those users.
 - Reminders whose worker dies mid-delivery are recovered after 10 minutes.
+
+### Desktop build specifics
+
+- **SQLite differences:** the desktop schema stores enums as strings and JSON /
+  scalar-list fields as JSON text. Allowed enum values are enforced by DTO
+  validation; `contains` searches are case-sensitive (server builds use
+  PostgreSQL and stay case-insensitive).
+- **Reminders run only while the app is open** (no Windows service/scheduled
+  task). Missed times are processed on next launch; see `docs/OFFLINE_MODE.md`.
+- **No auto-update server:** updates are a manual reinstall over the previous
+  version; data is preserved and a pre-migration backup is taken. See
+  `docs/WINDOWS_INSTALLATION.md`.
+- **The installer is unsigned** in this release, so Windows SmartScreen may
+  warn on first run. Code signing was out of scope and is not faked.
+- **Notifications/analytics/synchronization workers** remain server-only
+  stubs; the desktop build runs only the reminders worker.
 
 ## License
 

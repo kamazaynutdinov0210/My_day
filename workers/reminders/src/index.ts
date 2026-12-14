@@ -1,6 +1,13 @@
 import { NestFactory } from '@nestjs/core';
 import { Module, Injectable, Logger } from '@nestjs/common';
-import { PrismaClient, ReminderStatus, ReminderChannel, NotificationType, NotificationPriority } from '@prisma/client';
+import { PrismaClient } from '@prisma/client';
+
+// Local mirrors of the Prisma enums (the desktop SQLite client has no enum
+// exports; values are identical literals, so both builds behave the same).
+const ReminderStatus = { SCHEDULED: 'SCHEDULED', PROCESSING: 'PROCESSING', SENT: 'SENT', FAILED: 'FAILED' } as const;
+const ReminderChannel = { BROWSER: 'BROWSER', EMAIL: 'EMAIL', TELEGRAM: 'TELEGRAM' } as const;
+const NotificationType = { REMINDER: 'REMINDER' } as const;
+const NotificationPriority = { NORMAL: 'NORMAL' } as const;
 
 const POLL_INTERVAL_MS = 30_000;
 const BATCH_SIZE = 100;
@@ -130,30 +137,56 @@ export async function processDueReminders(
   batchSize = BATCH_SIZE,
   pushSender: PushSender = sendPushToUser,
 ): Promise<number> {
-  // Recover rows whose worker died between claiming and finishing.
-  await prisma.$executeRaw`
-    UPDATE "reminders"
-    SET "status" = ${ReminderStatus.SCHEDULED}::"ReminderStatus"
-    WHERE "status" = ${ReminderStatus.PROCESSING}::"ReminderStatus"
-      AND "updatedAt" < ${new Date(now.getTime() - STALE_AFTER_MS)}
-  `;
+  const sqlite = (process.env.DATABASE_URL ?? '').startsWith('file:');
+  let claimed: { id: string }[];
+  if (sqlite) {
+    // SQLite has no FOR UPDATE SKIP LOCKED / enum casts. Claim row-by-row with
+    // a conditional update (status must still be SCHEDULED); the desktop runs
+    // exactly one worker, and the conditional update keeps this safe regardless.
+    await prisma.reminder.updateMany({
+      where: { status: ReminderStatus.PROCESSING, updatedAt: { lt: new Date(now.getTime() - STALE_AFTER_MS) } },
+      data: { status: ReminderStatus.SCHEDULED },
+    });
+    const due = await prisma.reminder.findMany({
+      where: { status: ReminderStatus.SCHEDULED, remindAt: { lte: now } },
+      orderBy: { remindAt: 'asc' },
+      take: batchSize,
+      select: { id: true },
+    });
+    claimed = [];
+    for (const row of due) {
+      const res = await prisma.reminder.updateMany({
+        where: { id: row.id, status: ReminderStatus.SCHEDULED },
+        data: { status: ReminderStatus.PROCESSING, updatedAt: now },
+      });
+      if (res.count === 1) claimed.push({ id: row.id });
+    }
+  } else {
+    // Recover rows whose worker died between claiming and finishing.
+    await prisma.$executeRaw`
+      UPDATE "reminders"
+      SET "status" = ${ReminderStatus.SCHEDULED}::"ReminderStatus"
+      WHERE "status" = ${ReminderStatus.PROCESSING}::"ReminderStatus"
+        AND "updatedAt" < ${new Date(now.getTime() - STALE_AFTER_MS)}
+    `;
 
-  // Atomically claim up to `batchSize` due reminders using SKIP LOCKED.
-  // Raw parameters arrive as text, so enum comparisons need an explicit cast.
-  const claimed = await prisma.$queryRaw<{ id: string }[]>`
-    UPDATE "reminders"
-    SET "status" = ${ReminderStatus.PROCESSING}::"ReminderStatus",
-        "updatedAt" = ${now}
-    WHERE id IN (
-      SELECT id FROM "reminders"
-      WHERE "status" = ${ReminderStatus.SCHEDULED}::"ReminderStatus"
-        AND "remindAt" <= ${now}
-      ORDER BY "remindAt"
-      LIMIT ${batchSize}
-      FOR UPDATE SKIP LOCKED
-    )
-    RETURNING id
-  `;
+    // Atomically claim up to `batchSize` due reminders using SKIP LOCKED.
+    // Raw parameters arrive as text, so enum comparisons need an explicit cast.
+    claimed = await prisma.$queryRaw<{ id: string }[]>`
+      UPDATE "reminders"
+      SET "status" = ${ReminderStatus.PROCESSING}::"ReminderStatus",
+          "updatedAt" = ${now}
+      WHERE id IN (
+        SELECT id FROM "reminders"
+        WHERE "status" = ${ReminderStatus.SCHEDULED}::"ReminderStatus"
+          AND "remindAt" <= ${now}
+        ORDER BY "remindAt"
+        LIMIT ${batchSize}
+        FOR UPDATE SKIP LOCKED
+      )
+      RETURNING id
+    `;
+  }
 
   if (claimed.length === 0) return 0;
 

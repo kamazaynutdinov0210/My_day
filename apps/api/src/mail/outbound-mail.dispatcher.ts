@@ -1,5 +1,5 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
-import { OutboundEmailStatus } from '@prisma/client';
+import {OutboundEmailStatus} from '../common/enums';
 import { PrismaService } from '../prisma/prisma.service';
 import { MailService } from './mail.service';
 

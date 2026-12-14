@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { plainToInstance } from 'class-transformer';
 import { validateOrReject } from 'class-validator';
 import { CreateReminderDto } from './create-reminder.dto';
-import { ReminderChannel } from '@prisma/client';
+import {ReminderChannel} from '../../common/enums';
 
 describe('CreateReminderDto', () => {
   it('accepts a valid channel', async () => {

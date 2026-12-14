@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { ActivityService } from '../activity/activity.service';
 import { OwnershipService } from '../common/ownership.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { decodeNumberArray, encodeNumberArray } from '../common/sqlite-compat';
 import { NotificationsService } from '../notifications/notifications.service';
 import { zonedLocalToUtc, zonedYmd } from '@my-day/types';
 import {
@@ -38,7 +39,7 @@ export class HabitsService {
       where: { userId, ...(includeArchived ? {} : { archivedAt: null }) },
       orderBy: [{ position: 'asc' }, { createdAt: 'asc' }],
     });
-    return habits;
+    return habits.map((h) => this.withDecodedDays(h));
   }
 
   async create(userId: string, dto: CreateHabitDto) {
@@ -59,7 +60,7 @@ export class HabitsService {
         name: dto.name.trim(),
         icon: dto.icon ?? 'star',
         color: dto.color ?? '#8b5cf6',
-        scheduleDays: dto.scheduleDays ?? [],
+        scheduleDays: encodeNumberArray(dto.scheduleDays ?? [], this.prisma.isSqlite) as never,
         reminderTime: dto.reminderTime ?? null,
         position: (last?.position ?? -1) + 1,
         startDate: dto.startDate ? new Date(dto.startDate) : new Date(),
@@ -67,8 +68,9 @@ export class HabitsService {
     });
 
     await this.activity.create({ userId, action: 'HABIT_CREATED', entityType: 'HABIT', entityId: habit.id });
-    await this.scheduleReminderNotification(userId, habit, dto.reminderTime);
-    return habit;
+    const decoded = this.withDecodedDays(habit);
+    await this.scheduleReminderNotification(userId, decoded, dto.reminderTime);
+    return decoded;
   }
 
   async update(userId: string, id: string, dto: UpdateHabitDto) {
@@ -81,7 +83,7 @@ export class HabitsService {
         ...(dto.name !== undefined ? { name: dto.name.trim() } : {}),
         ...(dto.icon !== undefined ? { icon: dto.icon } : {}),
         ...(dto.color !== undefined ? { color: dto.color } : {}),
-        ...(dto.scheduleDays !== undefined ? { scheduleDays: dto.scheduleDays ?? [] } : {}),
+        ...(dto.scheduleDays !== undefined ? { scheduleDays: encodeNumberArray(dto.scheduleDays ?? [], this.prisma.isSqlite) as never } : {}),
         ...(dto.reminderTime !== undefined ? { reminderTime: dto.reminderTime } : {}),
         ...(dto.position !== undefined ? { position: dto.position } : {}),
         ...(dto.archivedAt !== undefined ? { archivedAt: dto.archivedAt ? new Date(dto.archivedAt) : null } : {}),
@@ -89,8 +91,9 @@ export class HabitsService {
     });
 
     await this.activity.create({ userId, action: 'HABIT_UPDATED', entityType: 'HABIT', entityId: id });
-    await this.scheduleReminderNotification(userId, updated, dto.reminderTime);
-    return updated;
+    const decoded = this.withDecodedDays(updated);
+    await this.scheduleReminderNotification(userId, decoded, dto.reminderTime);
+    return decoded;
   }
 
   async remove(userId: string, id: string) {
@@ -137,12 +140,12 @@ export class HabitsService {
         habitId,
         userId,
         date: storedDate,
-        status: dto.status,
+        status: dto.status as never,
         note: dto.note ?? null,
         completedAt,
       },
       update: {
-        status: dto.status,
+        status: dto.status as never,
         note: dto.note ?? null,
         completedAt,
       },
@@ -167,10 +170,10 @@ export class HabitsService {
     const tz = (await this.prisma.user.findUnique({ where: { id: userId }, select: { timezone: true } }))?.timezone ?? DEFAULT_TIMEZONE;
     const todayYmd = zonedYmd(new Date().toISOString(), tz);
 
-    const habits = await this.prisma.habit.findMany({
+    const habits = (await this.prisma.habit.findMany({
       where: { userId, archivedAt: null },
       orderBy: [{ position: 'asc' }, { createdAt: 'asc' }],
-    });
+    })).map((h) => this.withDecodedDays(h));
 
     const logs = await this.prisma.habitLog.findMany({
       where: { userId, date: { gte: monthStart, lt: monthEnd } },
@@ -180,7 +183,7 @@ export class HabitsService {
     const logsByHabit = new Map<string, Map<string, { status: HabitLogStatus }>>();
     for (const log of logs) {
       const map = logsByHabit.get(log.habitId) ?? new Map<string, { status: HabitLogStatus }>();
-      map.set(new Date(log.date).toISOString().slice(0, 10), { status: log.status });
+      map.set(new Date(log.date).toISOString().slice(0, 10), { status: log.status as HabitLogStatus });
       logsByHabit.set(log.habitId, map);
     }
 
@@ -234,12 +237,12 @@ export class HabitsService {
     const monthStart = new Date(Date.UTC(year, monthNumber - 1, 1));
     const monthEnd = new Date(Date.UTC(year, monthNumber, 1));
 
-    const habits = await this.prisma.habit.findMany({ where: { userId, archivedAt: null }, orderBy: [{ position: 'asc' }, { createdAt: 'asc' }] });
+    const habits = (await this.prisma.habit.findMany({ where: { userId, archivedAt: null }, orderBy: [{ position: 'asc' }, { createdAt: 'asc' }] })).map((h) => this.withDecodedDays(h));
     const logs = await this.prisma.habitLog.findMany({ where: { userId, date: { gte: monthStart, lt: monthEnd } }, orderBy: { date: 'asc' } });
     const logsByHabit = new Map<string, Map<string, { status: HabitLogStatus }>>();
     for (const log of logs) {
       const map = logsByHabit.get(log.habitId) ?? new Map<string, { status: HabitLogStatus }>();
-      map.set(new Date(log.date).toISOString().slice(0, 10), { status: log.status });
+      map.set(new Date(log.date).toISOString().slice(0, 10), { status: log.status as HabitLogStatus });
       logsByHabit.set(log.habitId, map);
     }
 
@@ -305,6 +308,11 @@ export class HabitsService {
   }
 
   // ── Helpers ────────────────────────────────────────────────────────────
+
+  /** Normalize a Habit row's scheduleDays to number[] (SQLite stores JSON text). */
+  private withDecodedDays<T extends { scheduleDays: unknown }>(h: T): Omit<T, 'scheduleDays'> & { scheduleDays: number[] } {
+    return { ...h, scheduleDays: decodeNumberArray(h.scheduleDays) };
+  }
 
   private async scheduleReminderNotification(
     userId: string,

@@ -2,12 +2,14 @@
 
 import { Button, StateMessage } from "@my-day/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { api } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { disablePush, enablePush, isPushSupported } from "@/lib/push";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { GoogleSudo } from "@/components/google-sudo";
+import { DesktopSettings } from "@/components/desktop-settings";
 
 const TIMEZONES =
   typeof Intl !== "undefined" && "supportedValuesOf" in Intl
@@ -382,6 +384,8 @@ export default function SettingsPage() {
         </Button>
       </section>
 
+      <DesktopSettings />
+
       <section className="rounded-xl border border-line/50 bg-surface p-4 space-y-3">
         <h2 className="font-medium">{t("settings.pushTitle")}</h2>
         {!pushSupported ? (
@@ -406,6 +410,25 @@ export default function SettingsPage() {
             </div>
           </>
         )}
+      </section>
+
+      <section className="rounded-xl border border-line/50 bg-surface p-4 space-y-3">
+        <h2 className="font-medium">{t("settings.legalTitle")}</h2>
+        <p className="text-sm text-muted">{t("settings.legalHint")}</p>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href="/privacy"
+            className="inline-flex h-9 items-center rounded-md border border-line px-3 text-sm transition-colors hover:border-accent hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            {t("settings.privacyPolicy")}
+          </Link>
+          <Link
+            href="/terms"
+            className="inline-flex h-9 items-center rounded-md border border-line px-3 text-sm transition-colors hover:border-accent hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            {t("settings.termsOfUse")}
+          </Link>
+        </div>
       </section>
 
       <section className="rounded-xl border border-bad/40 bg-surface p-4 space-y-3">

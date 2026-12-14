@@ -1,4 +1,4 @@
-import { EventCategory } from '@prisma/client';
+import {EventCategory} from '../../common/enums';
 import { Transform } from 'class-transformer';
 import { IsDateString, IsEnum, IsOptional } from 'class-validator';
 import { toArray } from '../../common/transforms';

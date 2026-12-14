@@ -19,6 +19,15 @@ playwright-report/
 
 apps/web/next-env.d.ts
 
+# Desktop packaging artifacts (rebuilt by apps/desktop/scripts/prepare-resources.mjs)
+apps/desktop/resources-stage/
+apps/desktop/dist-installer/
+apps/desktop/dist-portable/
+# ...but the Electron icon sources are inputs, not outputs (the generic
+# build/ rule above would otherwise hide them from a fresh clone).
+!apps/desktop/build/
+!apps/desktop/build/*
+
 # Local agent/tooling folders — never shared
 .agents/
 .claude/

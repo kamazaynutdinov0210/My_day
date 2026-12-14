@@ -1,5 +1,5 @@
 import { IsDateString, IsEnum, IsOptional, IsString, MaxLength } from 'class-validator';
-import { ReminderChannel, ReminderStatus } from '@prisma/client';
+import {ReminderChannel, ReminderStatus} from '../../common/enums';
 
 export class UpdateReminderDto {
   @IsOptional()

@@ -1,9 +1,9 @@
 "use client";
 
-import type { CalendarEvent, Notification, Task } from "@my-day/types";
+import type { CalendarEvent, Notification, Task, TimeEntry } from "@my-day/types";
 import { Button, Skeleton, StateMessage, cn } from "@my-day/ui";
-import { useQuery } from "@tanstack/react-query";
-import { Bell, CalendarDays, ListChecks, Plus, Sparkles, TriangleAlert } from "lucide-react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Bell, CalendarDays, ListChecks, Play, Plus, Sparkles, Square, TriangleAlert } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { api } from "@/lib/api";
@@ -134,6 +134,8 @@ export function Dashboard() {
         ))}
       </div>
 
+      <BriefingSection />
+
       <Section title={t("dashboard.scheduleTitle")}>
         <DayRibbon events={events.data ?? []} tz={tz} now={now} />
         {events.isPending && <ListSkeleton />}
@@ -160,6 +162,8 @@ export function Dashboard() {
       </div>
 
       <TodaysHabitsCard tz={tz} />
+
+      <TimeTrackingSection tz={tz} range={range} />
     </div>
   );
 }
@@ -265,6 +269,189 @@ function NotificationsSection() {
               <li className="text-muted">{t("dashboard.moreCount", { count: unread.data.pagination.totalItems - unread.data.items.length })}</li>
             )}
           </ul>)}
+    </Section>
+  );
+}
+
+function BriefingSection() {
+  const { t, locale } = useI18n();
+  const qc = useQueryClient();
+  const briefing = useQuery({ queryKey: ["briefing", "today"], queryFn: () => api.briefing.today() });
+  const regenerate = useMutation({
+    mutationFn: () => api.briefing.generate({}),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["briefing"] }),
+  });
+  const stats = briefing.data?.stats as unknown as
+    | { meetingsCount?: number; activeTasks?: number; overdueTasks?: number; yesterdayCompleted?: number; yesterdayCompletedTasks?: number; focusMinutes?: number; yesterdayFocusMinutes?: number }
+    | undefined;
+  const items = stats
+    ? [
+        { label: t("dashboard.briefingMeetings"), value: stats.meetingsCount ?? 0 },
+        { label: t("dashboard.briefingActiveTasks"), value: stats.activeTasks ?? 0 },
+        { label: t("dashboard.briefingOverdue"), value: stats.overdueTasks ?? 0 },
+        { label: t("dashboard.briefingYesterdayCompleted"), value: stats.yesterdayCompletedTasks ?? stats.yesterdayCompleted ?? 0 },
+        { label: t("dashboard.briefingFocusToday"), value: formatDuration(stats.focusMinutes ?? stats.yesterdayFocusMinutes ?? 0, locale) },
+      ]
+    : [];
+  return (
+    <Section
+      title={t("dashboard.briefingTitle")}
+      aside={
+        <Button variant="ghost" size="sm" disabled={regenerate.isPending} onClick={() => regenerate.mutate()}>
+          {t("dashboard.briefingRegenerate")}
+        </Button>
+      }
+    >
+      {briefing.isPending && <ListSkeleton />}
+      {briefing.isError && (
+        <StateMessage
+          tone="error"
+          title={t("dashboard.briefingFailed")}
+          hint={briefing.error.message}
+          action={<Button variant="outline" size="sm" onClick={() => briefing.refetch()}>{t("dashboard.retry")}</Button>}
+        />
+      )}
+      {regenerate.isError && <StateMessage tone="error" title={t("dashboard.briefingFailed")} hint={regenerate.error.message} />}
+      {briefing.data && (
+        <div className="space-y-3">
+          <p className="text-sm">
+            {briefing.data.generatedBy === "ai"
+              ? briefing.data.summary
+              : t("dashboard.briefingSummary", {
+                  meetings: stats?.meetingsCount ?? 0,
+                  tasks: stats?.activeTasks ?? 0,
+                })}
+          </p>
+          <dl className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+            {items.map((item) => (
+              <div key={item.label}>
+                <dt className="text-[11px] font-medium tracking-wide text-muted uppercase">{item.label}</dt>
+                <dd className="mt-0.5 text-lg font-semibold tabular-nums">{item.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      )}
+    </Section>
+  );
+}
+
+function TimeTrackingSection({ tz, range }: { tz: string; range: { from: string; to: string } }) {
+  const { t, dateLocale, locale } = useI18n();
+  const qc = useQueryClient();
+  const [taskId, setTaskId] = useState("");
+  const [note, setNote] = useState("");
+  const entries = useQuery({
+    queryKey: ["time-entries", "recent"],
+    queryFn: () => api.timeEntries.list({ page: 1, pageSize: 20 }),
+  });
+  const tasks = useQuery({
+    queryKey: ["tasks", "active-for-timer"],
+    queryFn: () => api.tasks.list({ status: [...(["TODO", "IN_PROGRESS"] as const)], pageSize: 50 }),
+  });
+  const running = (entries.data?.items ?? []).find((e: TimeEntry) => !e.endedAt) ?? null;
+  const todayMs = (entries.data?.items ?? []).reduce((sum: number, e: TimeEntry) => {
+    if (e.startedAt < range.from || e.startedAt >= range.to) return sum;
+    const end = e.endedAt ? Date.parse(e.endedAt) : Date.now();
+    return sum + Math.max(0, end - Date.parse(e.startedAt));
+  }, 0);
+
+  function invalidate() {
+    void qc.invalidateQueries({ queryKey: ["time-entries"] });
+    void qc.invalidateQueries({ queryKey: ["briefing"] });
+    void qc.invalidateQueries({ queryKey: ["analytics"] });
+  }
+  const start = useMutation({
+    mutationFn: () =>
+      api.timeEntries.create({
+        startedAt: new Date().toISOString(),
+        ...(taskId ? { taskId } : {}),
+        ...(note.trim() ? { note: note.trim() } : {}),
+      }),
+    onSuccess: () => {
+      setNote("");
+      invalidate();
+    },
+  });
+  const stop = useMutation({
+    mutationFn: (id: string) => api.timeEntries.stop(id),
+    onSuccess: invalidate,
+  });
+
+  return (
+    <Section title={t("dashboard.timeTitle")} aside={<span className="text-sm text-muted">{t("dashboard.timeTodayTotal")}: {formatDuration(Math.round(todayMs / 60000), locale)}</span>}>
+      {entries.isPending && <ListSkeleton />}
+      {entries.isError && (
+        <StateMessage
+          tone="error"
+          title={t("dashboard.timeFailed")}
+          hint={entries.error.message}
+          action={<Button variant="outline" size="sm" onClick={() => entries.refetch()}>{t("dashboard.retry")}</Button>}
+        />
+      )}
+      {(start.isError || stop.isError) && (
+        <StateMessage tone="error" title={t("dashboard.timeFailed")} hint={(start.error ?? stop.error)?.message} />
+      )}
+      {entries.data && (
+        <div className="space-y-4">
+          <p className="text-sm font-medium" role="status">
+            {running ? t("dashboard.timeRunning") : t("dashboard.timeIdle")}
+            {running ? ` · ${formatTime(running.startedAt, tz, dateLocale)}` : ""}
+          </p>
+          <div className="flex flex-wrap items-end gap-2">
+            <label className="block text-sm">
+              <span className="text-muted">{t("dashboard.timeTaskLabel")}</span>
+              <select
+                className="mt-1 h-10 rounded-md border border-line bg-bg px-3 text-sm"
+                value={taskId}
+                onChange={(e) => setTaskId(e.target.value)}
+                disabled={Boolean(running)}
+              >
+                <option value="">{t("dashboard.timeNoTask")}</option>
+                {(tasks.data?.items ?? []).map((task) => (
+                  <option key={task.id} value={task.id}>{task.title}</option>
+                ))}
+              </select>
+            </label>
+            <label className="block min-w-48 flex-1 text-sm">
+              <span className="text-muted">{t("dashboard.timeNotePlaceholder")}</span>
+              <input
+                className="mt-1 h-10 w-full rounded-md border border-line bg-bg px-3 text-sm"
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                placeholder={t("dashboard.timeNotePlaceholder")}
+                disabled={Boolean(running)}
+              />
+            </label>
+            {running ? (
+              <Button disabled={stop.isPending} onClick={() => stop.mutate(running.id)}>
+                <Square className="h-3.5 w-3.5" aria-hidden /> {t("dashboard.timeStop")}
+              </Button>
+            ) : (
+              <Button disabled={start.isPending} onClick={() => start.mutate()}>
+                <Play className="h-3.5 w-3.5" aria-hidden /> {t("dashboard.timeStart")}
+              </Button>
+            )}
+          </div>
+
+          <div>
+            <h3 className="mb-2 text-sm font-medium">{t("dashboard.timeHistoryTitle")}</h3>
+            {entries.data.items.length === 0 ? (
+              <StateMessage title={t("dashboard.timeEmpty")} />
+            ) : (
+              <ul className="space-y-1.5 text-sm">
+                {entries.data.items.slice(0, 8).map((e: TimeEntry) => (
+                  <li key={e.id} className="flex flex-wrap gap-x-3 gap-y-1">
+                    <span className="tabular-nums text-muted">{formatTime(e.startedAt, tz, dateLocale)}</span>
+                    <span className="tabular-nums">{e.endedAt ? formatDuration(e.durationMinutes ?? 0, locale) : t("dashboard.timeRunning")}</span>
+                    {e.note && <span className="min-w-0 truncate">{e.note}</span>}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+      )}
     </Section>
   );
 }

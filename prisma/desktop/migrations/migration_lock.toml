@@ -1,0 +1,2 @@
+# Desktop SQLite migrations live here; the PostgreSQL chain lives in prisma/migrations.
+provider = "sqlite"

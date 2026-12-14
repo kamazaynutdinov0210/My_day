@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import type { Prisma } from '@prisma/client';
 import { DEFAULT_PAGE_SIZE } from '../common/api-response';
 import { PrismaService } from '../prisma/prisma.service';
+import { containsInsensitive } from '../common/sqlite-compat';
 import { ActivityService } from '../activity/activity.service';
 import type { CreateTaskDto } from './dto/create-task.dto';
 import type { ListTasksQuery } from './dto/list-tasks.query';
@@ -53,8 +54,8 @@ export class TasksService {
       ...(q.search
         ? {
             OR: [
-              { title: { contains: q.search, mode: 'insensitive' as const } },
-              { description: { contains: q.search, mode: 'insensitive' as const } },
+              { title: containsInsensitive(q.search, this.prisma.isSqlite) },
+              { description: containsInsensitive(q.search, this.prisma.isSqlite) },
             ],
           }
         : {}),

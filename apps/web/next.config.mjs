@@ -7,6 +7,9 @@ import path from "path";
 // the weaker policy. Google origins are granted only when
 // NEXT_PUBLIC_GOOGLE_CLIENT_ID is set (V2-10).
 const nextConfig = {
+  // Desktop packaging builds a standalone server bundle; the Docker/server
+  // deployment keeps its existing non-standalone output.
+  ...(process.env.NEXT_OUTPUT_STANDALONE === "1" ? { output: "standalone" } : {}),
   outputFileTracingRoot: path.resolve(process.cwd()),
   experimental: {
     optimizePackageImports: ["@my-day/ui", "@my-day/types", "@my-day/api-client"],

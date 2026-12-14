@@ -9,15 +9,21 @@ import { PrismaClient } from '@prisma/client';
  */
 function urlWithUtcTimezone(url: string | undefined): string | undefined {
   if (!url || /[?&]options=/.test(url)) return url;
+  // SQLite (desktop) URLs are local files; libpq options do not apply.
+  if (url.startsWith('file:')) return url;
   const separator = url.includes('?') ? '&' : '?';
   return `${url}${separator}options=-c%20timezone%3DUTC`;
 }
 
 @Injectable()
 export class PrismaService extends PrismaClient implements OnModuleInit, OnModuleDestroy {
+  /** True when running against the desktop SQLite database (see common/sqlite-compat.ts). */
+  readonly isSqlite: boolean;
+
   constructor() {
     const url = urlWithUtcTimezone(process.env.DATABASE_URL);
     super(url ? { datasources: { db: { url } } } : undefined);
+    this.isSqlite = (process.env.DATABASE_URL ?? '').startsWith('file:');
   }
 
   async onModuleInit() {

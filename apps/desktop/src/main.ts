@@ -1,0 +1,529 @@
+import { createHash, randomBytes } from 'node:crypto';
+import { appendFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import path from 'node:path';
+import { app, BrowserWindow, dialog, ipcMain, shell, type IpcMainInvokeEvent } from 'electron';
+import { loadAiConfig, type AiConfig } from './ai-config';
+import { loadBackupConfig, type BackupConfig } from './backup-config';
+import {
+  DATA_SUBDIRS,
+  dataPaths,
+  ensureDataDir,
+  rememberDataDir,
+  resolveDataDir,
+  type DataPaths,
+} from './data-dir';
+import type { ImportCandidate } from './preload';
+import { resolveRuntimeLayout } from './runtime-layout';
+import { loadOrCreateSecureSecrets } from './secure-config';
+import { DesktopServices } from './services';
+import {
+  createBackup,
+  dirSize,
+  getStorageInfo,
+  listBackups,
+  readDatabaseMetadata,
+  resolveBackupPath,
+  verifySqliteFile,
+} from './storage';
+
+let services: DesktopServices | null = null;
+let paths: DataPaths | null = null;
+let mainWindow: BrowserWindow | null = null;
+let currentOrigin = '';
+let busy = false;
+let quitting = false;
+
+function appVersion(): string {
+  return app.getVersion();
+}
+
+function logError(message: string): void {
+  const line = `[${new Date().toISOString()}] ${message}\n`;
+  try {
+    if (paths) {
+      appendFileSync(path.join(paths.logsDir, 'errors', 'desktop-errors.log'), line);
+    }
+  } catch {
+    // ignore
+  }
+  console.error(message);
+}
+
+function requireServices(event: IpcMainInvokeEvent): DesktopServices {
+  if (!services || !paths) throw new Error('Desktop services are not ready yet.');
+  const senderUrl = event.sender.getURL();
+  if (senderUrl && currentOrigin && !senderUrl.startsWith(currentOrigin)) {
+    throw new Error('Refusing IPC from a non-application page.');
+  }
+  return services;
+}
+
+function asRecord(value: unknown): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    throw new Error('Invalid request payload.');
+  }
+  return value as Record<string, unknown>;
+}
+
+function validateAiConfig(raw: unknown): AiConfig {
+  const value = asRecord(raw);
+  const provider = value.provider === 'openai' ? 'openai' : value.provider === 'openai-compatible' ? 'openai-compatible' : null;
+  if (!provider) throw new Error('Invalid AI provider.');
+  const model = typeof value.model === 'string' ? value.model.trim().slice(0, 100) : '';
+  const baseUrl = typeof value.baseUrl === 'string' ? value.baseUrl.trim().slice(0, 500) : '';
+  if (baseUrl) {
+    let url: URL;
+    try {
+      url = new URL(baseUrl);
+    } catch {
+      throw new Error('AI endpoint must be a valid URL.');
+    }
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') {
+      throw new Error('AI endpoint must use http or https.');
+    }
+  }
+  const temperature = typeof value.temperature === 'number' ? value.temperature : Number.NaN;
+  const maxTokens = typeof value.maxTokens === 'number' ? value.maxTokens : Number.NaN;
+  if (!Number.isFinite(temperature) || temperature < 0 || temperature > 2) throw new Error('Invalid temperature.');
+  if (!Number.isFinite(maxTokens) || maxTokens < 1 || maxTokens > 32000) throw new Error('Invalid max tokens.');
+  return { provider, model, baseUrl, temperature, maxTokens: Math.floor(maxTokens) };
+}
+
+function validateBackupConfig(raw: unknown): BackupConfig {
+  const value = asRecord(raw);
+  return {
+    automaticEnabled: value.automaticEnabled !== false,
+    interval: value.interval === 'weekly' ? 'weekly' : 'daily',
+    retentionCount: typeof value.retentionCount === 'number' ? value.retentionCount : 14,
+  };
+}
+
+function folderForKind(kind: string): string {
+  if (!paths) throw new Error('Desktop services are not ready yet.');
+  switch (kind) {
+    case 'data':
+      return paths.root;
+    case 'database':
+      return paths.databaseDir;
+    case 'backups':
+      return paths.backupsDir;
+    case 'manual-backups':
+      return paths.manualBackupsDir;
+    case 'attachments':
+      return paths.attachmentsDir;
+    case 'analytics':
+      return path.join(paths.root, 'analytics');
+    case 'exports':
+      return path.join(paths.root, 'exports');
+    case 'settings':
+      return paths.settingsDir;
+    case 'logs':
+      return paths.logsDir;
+    default:
+      throw new Error('Unknown folder.');
+  }
+}
+
+function stamp(date = new Date()): string {
+  return date.toISOString().replace(/[:.]/g, '-');
+}
+
+function sha256(file: string): string {
+  return createHash('sha256').update(readFileSync(file)).digest('hex');
+}
+
+function summarizeImportCandidate(dir: string): ImportCandidate {
+  const dbFile = path.join(dir, 'database', 'myday.db');
+  let manifest: Record<string, unknown> = {};
+  const manifestFile = path.join(dir, 'manifest.json');
+  try {
+    if (existsSync(manifestFile)) manifest = JSON.parse(readFileSync(manifestFile, 'utf8')) as Record<string, unknown>;
+  } catch {
+    manifest = {};
+  }
+  return {
+    path: dir,
+    createdAt: typeof manifest.createdAt === 'string' ? manifest.createdAt : undefined,
+    appVersion: typeof manifest.appVersion === 'string' ? manifest.appVersion : undefined,
+    schemaVersion: typeof manifest.schemaVersion === 'string' ? manifest.schemaVersion : undefined,
+    sizeBytes: dirSize(dir),
+    hasDatabase: verifySqliteFile(dbFile),
+  };
+}
+
+async function changeDataDir(targetRaw: string): Promise<{ changed: boolean; dataDir: string }> {
+  if (!services || !paths) throw new Error('Desktop services are not ready yet.');
+  if (busy) throw new Error('Another storage operation is in progress.');
+  const target = path.resolve(targetRaw);
+  const oldPaths = paths;
+  if (target === path.resolve(oldPaths.root)) return { changed: false, dataDir: target };
+  if (existsSync(target)) {
+    const entries = readdirSync(target);
+    const looksLikeData = entries.includes('database') && (existsSync(path.join(target, 'database', 'database-metadata.json')) || existsSync(path.join(target, 'database', 'myday.db')));
+    if (entries.length > 0 && !looksLikeData) {
+      throw new Error('Choose an empty folder or an existing My Day data folder.');
+    }
+  }
+
+  busy = true;
+  let switched = false;
+  try {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      await mainWindow.loadURL('about:blank').catch(() => undefined);
+    }
+    await services.stopAll();
+
+    const targetPaths = ensureDataDir(target, appVersion());
+    for (const sub of DATA_SUBDIRS) {
+      if (sub === 'cache') continue;
+      const src = path.join(oldPaths.root, sub);
+      if (existsSync(src)) {
+        cpSync(src, path.join(target, sub), { recursive: true, force: true });
+      }
+    }
+    if (existsSync(oldPaths.databaseFile)) {
+      if (!verifySqliteFile(targetPaths.databaseFile)) throw new Error('Copied database failed verification.');
+      if (sha256(oldPaths.databaseFile) !== sha256(targetPaths.databaseFile)) {
+        throw new Error('Copied database does not match the source (hash mismatch).');
+      }
+    }
+
+    rememberDataDir(target);
+    switched = true;
+    paths = targetPaths;
+    services.paths = targetPaths;
+    services.secrets = loadOrCreateSecureSecrets(targetPaths);
+    services.aiConfig = loadAiConfig(targetPaths);
+    services.backupConfig = loadBackupConfig(targetPaths);
+
+    await services.runMigrations();
+    currentOrigin = await services.start();
+    if (mainWindow && !mainWindow.isDestroyed()) await mainWindow.loadURL(currentOrigin);
+    return { changed: true, dataDir: target };
+  } catch (err) {
+    // Roll back to the previous data location; it was never modified.
+    try {
+      await services.stopAll();
+      paths = oldPaths;
+      services.paths = oldPaths;
+      services.secrets = loadOrCreateSecureSecrets(oldPaths);
+      services.aiConfig = loadAiConfig(oldPaths);
+      services.backupConfig = loadBackupConfig(oldPaths);
+      if (switched) rememberDataDir(oldPaths.root);
+      await services.runMigrations();
+      currentOrigin = await services.start();
+      if (mainWindow && !mainWindow.isDestroyed()) await mainWindow.loadURL(currentOrigin);
+    } catch {
+      // The boot error dialog path handles a total failure.
+    }
+    throw err;
+  } finally {
+    busy = false;
+  }
+}
+
+function registerIpc(): void {
+  ipcMain.handle('desktop:get-info', (event) => {
+    requireServices(event);
+    return {
+      isDesktop: true,
+      platform: process.platform,
+      version: appVersion(),
+      dataDir: paths?.root ?? '',
+      proxyOrigin: currentOrigin,
+    };
+  });
+
+  ipcMain.handle('storage:get-info', (event) => {
+    const svc = requireServices(event);
+    return { ...getStorageInfo(svc.paths, appVersion()), backupConfig: svc.backupConfig };
+  });
+
+  ipcMain.handle('storage:save-backup-config', (event, payload: unknown) => {
+    const svc = requireServices(event);
+    return svc.updateBackupConfig(validateBackupConfig(payload));
+  });
+
+  ipcMain.handle('storage:open-folder', async (event, payload: unknown) => {
+    requireServices(event);
+    const kind = typeof asRecord(payload).kind === 'string' ? (payload as { kind: string }).kind : '';
+    const folder = folderForKind(kind);
+    mkdirSync(folder, { recursive: true });
+    const error = await shell.openPath(folder);
+    return { opened: !error };
+  });
+
+  ipcMain.handle('storage:choose-data-dir', async (event) => {
+    requireServices(event);
+    const result = await dialog.showOpenDialog(mainWindow ?? undefined!, {
+      title: 'Choose My Day data folder',
+      properties: ['openDirectory', 'createDirectory'],
+    });
+    if (result.canceled || result.filePaths.length === 0) return { changed: false };
+    return changeDataDir(result.filePaths[0]);
+  });
+
+  ipcMain.handle('storage:create-backup', async (event) => {
+    const svc = requireServices(event);
+    if (busy) throw new Error('Another storage operation is in progress.');
+    busy = true;
+    try {
+      return await svc.createBackup('manual', 'manual');
+    } finally {
+      busy = false;
+    }
+  });
+
+  ipcMain.handle('storage:list-backups', (event) => {
+    const svc = requireServices(event);
+    return listBackups(svc.paths);
+  });
+
+  ipcMain.handle('storage:restore-backup', async (event, payload: unknown) => {
+    const svc = requireServices(event);
+    if (busy) throw new Error('Another storage operation is in progress.');
+    const id = typeof asRecord(payload).id === 'string' ? (asRecord(payload).id as string) : '';
+    if (!id) throw new Error('Missing backup id.');
+    const backupDir = resolveBackupPath(svc.paths, id);
+    busy = true;
+    try {
+      await svc.restoreBackup(backupDir);
+      return { restored: true };
+    } finally {
+      busy = false;
+    }
+  });
+
+  ipcMain.handle('storage:select-import', async (event) => {
+    requireServices(event);
+    const result = await dialog.showOpenDialog(mainWindow ?? undefined!, {
+      title: 'Choose a My Day backup folder to import',
+      properties: ['openDirectory'],
+    });
+    if (result.canceled || result.filePaths.length === 0) return null;
+    return summarizeImportCandidate(path.resolve(result.filePaths[0]));
+  });
+
+  ipcMain.handle('storage:restore-import', async (event, payload: unknown) => {
+    const svc = requireServices(event);
+    if (busy) throw new Error('Another storage operation is in progress.');
+    const candidate = typeof asRecord(payload).path === 'string' ? (asRecord(payload).path as string) : '';
+    if (!candidate || !path.isAbsolute(candidate)) throw new Error('Invalid import path.');
+    const summary = summarizeImportCandidate(path.resolve(candidate));
+    if (!summary.hasDatabase) throw new Error('Selected folder is not a valid My Day backup (database/myday.db missing).');
+    busy = true;
+    try {
+      await svc.restoreBackup(path.resolve(candidate));
+      return { restored: true };
+    } finally {
+      busy = false;
+    }
+  });
+
+  ipcMain.handle('storage:verify-database', async (event) => {
+    const svc = requireServices(event);
+    return svc.verifyDatabase();
+  });
+
+  ipcMain.handle('storage:clear-cache', (event) => {
+    const svc = requireServices(event);
+    const cacheDir = svc.paths.cacheDir;
+    const freedBytes = dirSize(cacheDir);
+    if (existsSync(cacheDir)) {
+      for (const entry of readdirSync(cacheDir)) {
+        rmSync(path.join(cacheDir, entry), { recursive: true, force: true });
+      }
+    }
+    return { freedBytes };
+  });
+
+  ipcMain.handle('storage:export-all', async (event) => {
+    const svc = requireServices(event);
+    if (busy) throw new Error('Another storage operation is in progress.');
+    busy = true;
+    try {
+      const { backupDir } = await svc.createBackup('manual', 'export-all');
+      const parent = path.join(svc.paths.root, 'exports', 'full-backups');
+      mkdirSync(parent, { recursive: true });
+      let dest = path.join(parent, `myday-export-${stamp()}`);
+      while (existsSync(dest)) dest = path.join(parent, `myday-export-${stamp()}-${randomBytes(2).toString('hex')}`);
+      cpSync(backupDir, dest, { recursive: true });
+      return { path: dest };
+    } finally {
+      busy = false;
+    }
+  });
+
+  ipcMain.handle('ai:get-config', (event) => {
+    const svc = requireServices(event);
+    return {
+      config: svc.aiConfig,
+      hasApiKey: Boolean(svc.secrets.aiApiKey),
+      maskedApiKey: svc.secrets.aiApiKey ? `••••••••${svc.secrets.aiApiKey.slice(-4)}` : '',
+    };
+  });
+
+  ipcMain.handle('ai:save-config', async (event, payload: unknown) => {
+    const svc = requireServices(event);
+    const value = asRecord(payload);
+    const config = validateAiConfig(value.config);
+    const apiKey = typeof value.apiKey === 'string' && value.apiKey.trim() ? value.apiKey.trim() : undefined;
+    svc.updateAi(config, apiKey);
+    await svc.restartApi();
+    return {
+      config: svc.aiConfig,
+      hasApiKey: Boolean(svc.secrets.aiApiKey),
+      maskedApiKey: svc.secrets.aiApiKey ? `••••••••${svc.secrets.aiApiKey.slice(-4)}` : '',
+    };
+  });
+
+  ipcMain.handle('ai:set-api-key', async (event, payload: unknown) => {
+    const svc = requireServices(event);
+    const value = asRecord(payload);
+    const apiKey = typeof value.apiKey === 'string' ? value.apiKey.trim() : '';
+    if (apiKey.length < 8 || apiKey.length > 1000 || /\s/.test(apiKey)) {
+      throw new Error('That does not look like a valid API key.');
+    }
+    svc.updateAi(svc.aiConfig, apiKey);
+    await svc.restartApi();
+    return {
+      config: svc.aiConfig,
+      hasApiKey: true,
+      maskedApiKey: `••••••••${apiKey.slice(-4)}`,
+    };
+  });
+
+  ipcMain.handle('ai:clear-api-key', async (event) => {
+    const svc = requireServices(event);
+    svc.clearAiApiKey();
+    await svc.restartApi();
+    return { config: svc.aiConfig, hasApiKey: false, maskedApiKey: '' };
+  });
+
+  ipcMain.handle('ai:test-connection', async (event) => {
+    const svc = requireServices(event);
+    return svc.testAiConnection();
+  });
+}
+
+function createWindow(origin: string): BrowserWindow {
+  const win = new BrowserWindow({
+    width: 1320,
+    height: 860,
+    minWidth: 1024,
+    minHeight: 680,
+    title: 'My Day',
+    autoHideMenuBar: true,
+    show: false,
+    backgroundColor: '#0b1220',
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+      webSecurity: true,
+    },
+  });
+  mainWindow = win;
+  win.once('ready-to-show', () => win.show());
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  // The UI needs no device or OS-notification permission (reminders are
+  // in-app; web push is a hosted-only feature). Deny every permission at the
+  // session level so future renderer code or an injected page cannot prompt.
+  const ses = win.webContents.session;
+  ses.setPermissionRequestHandler((_wc, _permission, callback) => callback(false));
+  ses.setPermissionCheckHandler(() => false);
+  ses.setDevicePermissionHandler(() => false);
+  win.webContents.on('will-attach-webview', (event) => event.preventDefault());
+  win.webContents.on('will-navigate', (event, url) => {
+    if (!url.startsWith(origin) && url !== 'about:blank') event.preventDefault();
+  });
+  win.on('closed', () => {
+    if (mainWindow === win) mainWindow = null;
+  });
+  void win.loadURL(origin);
+  return win;
+}
+
+async function boot(): Promise<void> {
+  const layout = resolveRuntimeLayout();
+  const dataDir = resolveDataDir();
+  paths = ensureDataDir(dataDir, appVersion());
+  services = new DesktopServices(layout, paths, appVersion());
+  registerIpc();
+
+  try {
+    try {
+      if (services.needsPreMigrationBackup()) {
+        // A newer build ships migrations: snapshot the current data first so
+        // an upgrade can be rolled back even if the daily backup isn't due.
+        services.createPreMigrationBackup();
+      } else if (services.maybeAutomaticBackupDue()) {
+        services.createAutomaticBackupAtStartup();
+      }
+    } catch (err) {
+      logError(`Startup backup failed: ${err instanceof Error ? err.message : String(err)}`);
+    }
+    await services.runMigrations();
+    currentOrigin = await services.start();
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    logError(`Startup failed: ${message}`);
+    const metadata = paths ? readDatabaseMetadata(paths) : {};
+    void metadata;
+    void createBackup;
+    await dialog.showErrorBox(
+      'My Day could not start',
+      `${message}\n\nYour data folder is:\n${paths?.root ?? dataDir}\n\nIf a database problem is reported, restore the latest backup from the backups folder there, or reinstall My Day. My Day never overwrites an existing database silently.`,
+    );
+    app.quit();
+    return;
+  }
+  createWindow(currentOrigin);
+}
+
+const gotLock = app.requestSingleInstanceLock();
+if (!gotLock) {
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    if (mainWindow) {
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      mainWindow.focus();
+    }
+  });
+
+  // Defence in depth for any web contents created in the future: no popups,
+  // no <webview> embedding, navigation stays inside the app origin.
+  app.on('web-contents-created', (_event, contents) => {
+    contents.setWindowOpenHandler(() => ({ action: 'deny' }));
+    contents.on('will-attach-webview', (event) => event.preventDefault());
+    contents.on('will-navigate', (event, url) => {
+      if (currentOrigin && !url.startsWith(currentOrigin) && url !== 'about:blank') {
+        event.preventDefault();
+      }
+    });
+  });
+
+  app.whenReady().then(() => {
+    void boot();
+  });
+
+  app.on('before-quit', (event) => {
+    if (quitting || !services) return;
+    event.preventDefault();
+    quitting = true;
+    void services
+      .stopAll()
+      .catch(() => undefined)
+      .finally(() => app.quit());
+  });
+
+  app.on('window-all-closed', () => {
+    if (process.platform !== 'darwin') app.quit();
+  });
+
+  app.on('activate', () => {
+    if (!mainWindow && services && currentOrigin) createWindow(currentOrigin);
+  });
+}

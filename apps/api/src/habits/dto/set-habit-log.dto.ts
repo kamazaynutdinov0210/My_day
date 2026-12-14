@@ -1,4 +1,4 @@
-import { HabitLogStatus } from '@prisma/client';
+import {HabitLogStatus} from '../../common/enums';
 import { IsEnum, IsOptional, IsString, MaxLength } from 'class-validator';
 
 export class SetHabitLogDto {

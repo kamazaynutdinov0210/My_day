@@ -1,4 +1,4 @@
-import { NoteType } from '@prisma/client';
+import {NoteType} from '../../common/enums';
 import { IsEnum, IsOptional, IsString, Length } from 'class-validator';
 import { IsCuid } from '../../common/validators/is-cuid';
 

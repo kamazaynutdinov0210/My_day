@@ -1,4 +1,4 @@
-import { TaskPriority, TaskStatus } from '@prisma/client';
+import {TaskPriority, TaskStatus} from '../../common/enums';
 import { Transform, Type } from 'class-transformer';
 import { IsDateString, IsEnum, IsInt, IsOptional, IsString, MaxLength, Max, Min } from 'class-validator';
 import { DEFAULT_PAGE_SIZE } from '../../common/api-response';

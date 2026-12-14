@@ -1,4 +1,4 @@
-import { TaskPriority, TaskStatus } from '@prisma/client';
+import {TaskPriority, TaskStatus} from '../../common/enums';
 import { IsDateString, IsEnum, IsInt, IsOptional, IsString, Length, Min } from 'class-validator';
 import { IsCuid } from '../../common/validators/is-cuid';
 

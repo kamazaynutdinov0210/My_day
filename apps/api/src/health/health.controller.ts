@@ -51,6 +51,27 @@ export class HealthController {
       throw new UnauthorizedException('Invalid metrics token');
     }
 
+    if (this.prisma.isSqlite) {
+      // SQLite has no EXTRACT(EPOCH …)/now(); compute the same figures via models.
+      const now = new Date();
+      const [due, failed, outboundPending, outboundFailed] = await Promise.all([
+        this.prisma.reminder.findFirst({
+          where: { status: 'SCHEDULED', remindAt: { lte: now } },
+          orderBy: { remindAt: 'asc' },
+          select: { remindAt: true },
+        }),
+        this.prisma.reminder.count({ where: { status: 'FAILED' } }),
+        this.prisma.outboundEmail.count({ where: { status: { in: ['PENDING', 'PROCESSING'] } } }),
+        this.prisma.outboundEmail.count({ where: { status: 'FAILED' } }),
+      ]);
+      return this.metrics.render({
+        dueLagSeconds: due ? Math.max(0, (now.getTime() - new Date(due.remindAt).getTime()) / 1000) : 0,
+        failed,
+        outboundPending,
+        outboundFailed,
+      });
+    }
+
     const [lagRows, failedRows, outboundPendingRows, outboundFailedRows] = await Promise.all([
       this.prisma.$queryRaw<{ lag: number }[]>`
         SELECT COALESCE(EXTRACT(EPOCH FROM (now() - MIN("remindAt"))), 0)::float8 AS lag

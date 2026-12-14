@@ -39,7 +39,9 @@ async function bootstrap() {
   }
 
   const port = Number(process.env.API_PORT ?? 3001);
-  await app.listen(port, '0.0.0.0');
+  // Desktop installs bind loopback only (API_HOST=127.0.0.1); the server
+  // deployment keeps the historical 0.0.0.0 default.
+  await app.listen(port, process.env.API_HOST || '0.0.0.0');
 }
 
 void bootstrap();

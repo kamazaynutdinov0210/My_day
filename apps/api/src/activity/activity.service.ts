@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import type { ActivityAction, EntityType, Prisma } from '@prisma/client';
+import type { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import type { ActivityAction, EntityType } from '../common/enums';
+import { encodeJsonValue } from '../common/sqlite-compat';
 
 @Injectable()
 export class ActivityService {
@@ -16,10 +18,10 @@ export class ActivityService {
     return this.prisma.activityLog.create({
       data: {
         userId: input.userId,
-        action: input.action,
-        entityType: input.entityType,
+        action: input.action as never,
+        entityType: input.entityType as never,
         entityId: input.entityId,
-        metadata: input.metadata,
+        metadata: encodeJsonValue(input.metadata, this.prisma.isSqlite) as never,
       },
     });
   }

@@ -1,4 +1,4 @@
-import { ProjectStatus, TaskPriority } from '@prisma/client';
+import {ProjectStatus, TaskPriority} from '../../common/enums';
 import { IsDateString, IsEnum, IsOptional, IsString, Length } from 'class-validator';
 
 export class CreateProjectDto {

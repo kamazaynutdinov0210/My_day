@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { api } from "@/lib/api";
+import { getDesktopBridge } from "@/lib/desktop";
 import { useI18n, type MessageKey } from "@/lib/i18n";
 
 const GIS_SRC = "https://accounts.google.com/gsi/client";
@@ -159,6 +160,10 @@ export default function LoginPage() {
   const googleBtnRef = useRef<HTMLDivElement>(null);
 
   const strength = strengthKey(form.password);
+  // Offline desktop builds have no mail delivery: the neutral "check your
+  // inbox" copy would be a dead end there, so desktop switches straight back
+  // to the sign-in form with a truthful local-account notice instead.
+  const isDesktop = getDesktopBridge() !== null;
 
   // Password/Google success either completes sign-in or (for 2FA accounts)
   // hands over a short-lived challenge: no session exists until step two.
@@ -191,6 +196,7 @@ export default function LoginPage() {
         // starts a session (batch 4) — always show the same neutral notice.
         void (result as AuthRegisterResult);
         setRegisteredNotice(true);
+        if (isDesktop) setMode("login");
         return;
       }
       handleAuthResult(result as AuthLoginResult);
@@ -504,9 +510,9 @@ export default function LoginPage() {
             )}
 
             {/* Neutral post-registration notice (§4: no email enumeration) */}
-            {registeredNotice && mode === "register" && (
+            {registeredNotice && (
               <p role="status" className="rounded-lg bg-good/10 px-3 py-2 text-sm text-good">
-                {t("auth.registerCheckInbox")}
+                {isDesktop ? t("auth.registerDesktopNotice") : t("auth.registerCheckInbox")}
               </p>
             )}
 
@@ -541,9 +547,21 @@ export default function LoginPage() {
                 />
                 <span>
                   {t("auth.agreePrefix")}{" "}
-                  <span className="cursor-pointer text-accent hover:underline">{t("auth.terms")}</span>
+                  <Link
+                    href="/terms"
+                    onClick={(e) => e.stopPropagation()}
+                    className="cursor-pointer text-accent hover:underline"
+                  >
+                    {t("auth.terms")}
+                  </Link>
                   {" "}{t("auth.and")}{" "}
-                  <span className="cursor-pointer text-accent hover:underline">{t("auth.privacy")}</span>
+                  <Link
+                    href="/privacy"
+                    onClick={(e) => e.stopPropagation()}
+                    className="cursor-pointer text-accent hover:underline"
+                  >
+                    {t("auth.privacy")}
+                  </Link>
                 </span>
               </label>
             )}
@@ -592,6 +610,16 @@ export default function LoginPage() {
               </>
             )}
           </p>
+
+          <div className="flex items-center justify-center gap-3 text-xs text-muted">
+            <Link href="/privacy" className="transition-colors hover:text-accent hover:underline">
+              {t("settings.privacyPolicy")}
+            </Link>
+            <span aria-hidden>·</span>
+            <Link href="/terms" className="transition-colors hover:text-accent hover:underline">
+              {t("settings.termsOfUse")}
+            </Link>
+          </div>
         </div>
       </div>
     </div>

@@ -1,6 +1,6 @@
 import { IsCuid } from '../../common/validators/is-cuid';
 import { IsDateString, IsEnum, IsOptional, IsString, MaxLength } from 'class-validator';
-import { TimeEntrySource } from '@prisma/client';
+import {TimeEntrySource} from '../../common/enums';
 
 export class CreateTimeEntryDto {
   @IsOptional()

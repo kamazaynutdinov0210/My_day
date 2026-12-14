@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { ActivityService } from '../activity/activity.service';
-import { NotificationType, NotificationPriority, EntityType } from '@prisma/client';
+import {NotificationType, NotificationPriority, EntityType} from '../common/enums';
 import type { ListNotificationsQuery } from './dto/list-notifications.query';
 
 @Injectable()

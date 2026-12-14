@@ -1,0 +1,43 @@
+appId: app.myday.desktop
+productName: My Day
+copyright: Copyright © 2026 My Day contributors
+
+directories:
+  output: dist-installer
+  buildResources: build
+
+# The Electron shell itself: compiled main/preload only (all runtime deps are
+# Node builtins; the real servers ship as extraResources below).
+files:
+  - dist/**
+  - package.json
+
+extraResources:
+  - from: resources-stage
+    to: server
+    filter:
+      - '**/*'
+
+artifactName: My-Day-Setup-x64.exe
+
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: build/icon.ico
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  allowElevation: false
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: My Day
+  uninstallDisplayName: My Day
+  # User data lives in %LOCALAPPDATA%\MyDay\Data (outside the install dir and
+  # outside Electron's app-data folder); never delete it on uninstall unless
+  # the user removes that folder themselves.
+  deleteAppDataOnUninstall: false
+  runAfterFinish: true
