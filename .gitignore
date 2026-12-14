@@ -37,3 +37,70 @@ apps/desktop/dist-portable/
 # Local env variants (.env.example stays tracked)
 .env.*
 !.env.example
+
+# --- Secrets, credentials and tokens (never commit real values) ---
+*.env
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+*.der
+*.keystore
+*.jks
+*.gpg
+*.asc
+*.enc
+id_rsa*
+id_ed25519*
+secure-config.json
+*service-account*.json
+credentials.json
+*credentials*.json
+auth.json
+storage-state.json
+tokens.json
+.envrc
+
+# --- Local databases and user data ---
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+*.db.bak
+*.sqlite
+*.sqlite3
+*.dump
+*.backup
+backups/
+**/MyDay/Data/
+
+# --- Backup archives and installer/binary artifacts ---
+*.zip
+*.7z
+*.tar
+*.tgz
+*.tar.gz
+*.rar
+*.exe
+*.msi
+*.dmg
+*.pkg
+*.nupkg
+*.appimage
+*.deb
+*.rpm
+
+# --- Logs and local tool state ---
+logs/
+.playwright/
+.auth/
+
+# --- Editor / OS noise ---
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+Desktop.ini
