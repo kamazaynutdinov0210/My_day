@@ -155,7 +155,7 @@ function removeSelfJunction(stagePkgRoot, packageName) {
   try {
     rmdirSync(link);
   } catch {
-    rmSync(link, { force: true });
+    rmSync(link, { recursive: true, force: true });
   }
   console.log(`--- removed workspace self-junction @my-day/${packageName} from staged ${path.basename(stagePkgRoot)}`);
 }
@@ -165,12 +165,19 @@ function stageDeployedPackage({ filter, destDir, distSrc }) {  console.log(`\n--
   // pnpm deploy renames @prisma/client inside the destination; a leftover or
   // antivirus-scanned file makes that rename fail with EBUSY on Windows.
   // Start from an empty directory and retry a couple of times.
+  // `--config.node-linker=hoisted` is load-bearing: the default isolated
+  // pnpm layout only works while junctions survive. electron-builder/NSIS
+  // (7za) dereference them into real copies, which drops the `.pnpm`
+  // sibling context (e.g. Next's `styled-jsx` lives next to Next's `.pnpm`
+  // entry, not at the top level) and the installed app dies with
+  // MODULE_NOT_FOUND. The flat hoisted layout resolves identically before
+  // and after dereferencing, so the presets below always deploy hoisted.
   let lastError;
   for (let attempt = 1; attempt <= 3; attempt += 1) {
     try {
       rmSync(destDir, { recursive: true, force: true });
       mkdirSync(destDir, { recursive: true });
-      pnpm(['--filter', filter, 'deploy', '--prod', '--ignore-scripts', destDir]);
+      pnpm(['--filter', filter, 'deploy', '--prod', '--ignore-scripts', '--config.node-linker=hoisted', destDir]);
       lastError = undefined;
       break;
     } catch (err) {
@@ -291,6 +298,10 @@ try {
     'deploy',
     '--prod',
     '--ignore-scripts',
+    // Hoisted (flat) layout — see stageDeployedPackage: the isolated pnpm
+    // layout breaks once NSIS dereferences junctions (styled-jsx not found
+    // next to the installed copy of Next).
+    '--config.node-linker=hoisted',
     path.join(stage, 'web'),
   ]);
   rmSync(path.join(stage, 'web', 'src'), { recursive: true, force: true });
