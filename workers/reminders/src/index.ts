@@ -14,6 +14,56 @@ const BATCH_SIZE = 100;
 const MAX_RETRIES = 3;
 const STALE_AFTER_MS = 10 * 60_000;
 
+/**
+ * Allowlist mirror of apps/api/src/push/push-endpoint.ts (the worker is a
+ * standalone package and cannot import the API). The worker POSTs to stored
+ * endpoints, so re-validate here before sending: HTTPS only, known browser
+ * push services only, never private/loopback/link-local/metadata hosts.
+ * Rows stored before subscribe-time hardening are skipped and pruned.
+ */
+const PUSH_HOST_PATTERNS: readonly RegExp[] = [
+  /(^|\.)push\.services\.mozilla\.com$/,
+  /^fcm\.googleapis\.com$/,
+  /(^|\.)notify\.windows\.com$/,
+  /(^|\.)push\.apple\.com$/,
+];
+
+export function isAllowedPushEndpoint(value: unknown): boolean {
+  if (typeof value !== 'string' || !value) return false;
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    return false;
+  }
+  if (url.protocol !== 'https:' || url.username || url.password) return false;
+  if (url.port && url.port !== '443') return false;
+  const host = url.hostname.toLowerCase().replace(/\.$/, '');
+  if (
+    host === 'localhost' ||
+    host.endsWith('.localhost') ||
+    host.endsWith('.local') ||
+    host.endsWith('.internal') ||
+    /^(0|10|127)\./.test(host) ||
+    /^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(host) ||
+    /^169\.254\./.test(host) ||
+    /^172\.(1[6-9]|2\d|3[01])\./.test(host) ||
+    /^192\.168\./.test(host) ||
+    host === '::1' ||
+    (host.includes(':') &&
+      (host.startsWith('fe8') ||
+        host.startsWith('fe9') ||
+        host.startsWith('fea') ||
+        host.startsWith('feb') ||
+        host.startsWith('fc') ||
+        host.startsWith('fd') ||
+        host.startsWith('ff')))
+  ) {
+    return false;
+  }
+  return PUSH_HOST_PATTERNS.some((pattern) => pattern.test(host));
+}
+
 export interface ReminderMailer {
   sendReminderEmail(email: string, title: string, remindAt: Date, userTimezone: string): Promise<void>;
 }
@@ -43,13 +93,26 @@ export const sendPushToUser: PushSender = async (prisma, userId, payload) => {
   });
   if (subscriptions.length === 0) return 0;
 
+  // SSRF defense in depth: drop (and prune) any stored endpoint that is not
+  // an allowlisted HTTPS push service BEFORE importing web-push / sending.
+  const deliverable: typeof subscriptions = [];
+  for (const sub of subscriptions) {
+    if (isAllowedPushEndpoint(sub.endpoint)) {
+      deliverable.push(sub);
+    } else {
+      console.error(`[reminders-worker] Skipped disallowed push endpoint for subscription ${sub.id}`);
+      await prisma.pushSubscription.delete({ where: { id: sub.id } }).catch(() => undefined);
+    }
+  }
+  if (deliverable.length === 0) return 0;
+
   const webpush = (await import('web-push')).default;
   const from = process.env.EMAIL_FROM ?? 'noreply@myday.local';
   const subject = process.env.VAPID_SUBJECT || (from.startsWith('mailto:') || from.startsWith('http') ? from : `mailto:${from}`);
   webpush.setVapidDetails(subject, publicKey, privateKey);
 
   let sent = 0;
-  for (const sub of subscriptions) {
+  for (const sub of deliverable) {
     try {
       await webpush.sendNotification(
         { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },

@@ -3,7 +3,7 @@ import { ConfigModule } from '@nestjs/config';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import * as Joi from 'joi';
-import { AppThrottlerGuard } from './common/guards/app-throttler.guard';
+import { AppThrottlerGuard, accountThrottlerOptions } from './common/guards/app-throttler.guard';
 import { MetricsInterceptor } from './common/metrics/metrics.interceptor';
 import { DatabaseThrottlerStorage } from './common/throttler/database-throttler-storage';
 import { PrismaService } from './prisma/prisma.service';
@@ -30,6 +30,7 @@ import { MessagesModule } from './messages/messages.module';
 import { TimeEntriesModule } from './time-entries/time-entries.module';
 import { CommonModule } from './common/common.module';
 import { PushModule } from './push/push.module';
+import { MAX_TRUST_PROXY_HOPS, parseTrustProxy } from './common/trust-proxy';
 
 const envValidationSchema = Joi.object({
   NODE_ENV: Joi.string().valid('development', 'production', 'test').default('development'),
@@ -49,8 +50,22 @@ const envValidationSchema = Joi.object({
   SMTP_PORT: Joi.number().default(587),
   SMTP_USER: Joi.string().allow(''),
   SMTP_PASSWORD: Joi.string().allow(''),
-  // Reverse-proxy trust: false (default), a hop count, or a CIDR string.
-  TRUST_PROXY: Joi.alternatives().try(Joi.boolean(), Joi.number().integer().min(0), Joi.string()).default(false),
+  // Reverse-proxy trust: false (default), a hop count (preferred, e.g. 1), or
+  // a single IP/CIDR. Validated by parseTrustProxy so malformed values fail
+  // at startup instead of being passed untouched to Express.
+  TRUST_PROXY: Joi.alternatives()
+    .try(
+      Joi.boolean(),
+      Joi.number().integer().min(0).max(MAX_TRUST_PROXY_HOPS),
+      Joi.string().custom((value: string, helpers: Joi.CustomHelpers) => {
+        try {
+          return parseTrustProxy(value);
+        } catch {
+          return helpers.error('any.invalid');
+        }
+      }),
+    )
+    .default(false),
   // Force Secure cookies. Defaults to true outside development (see AuthService).
   COOKIE_SECURE: Joi.boolean().allow('').optional(),
   // When set, GET /api/health/metrics requires it (Bearer or X-Metrics-Token
@@ -79,7 +94,11 @@ const envValidationSchema = Joi.object({
     ThrottlerModule.forRootAsync({
       inject: [PrismaService],
       useFactory: (prisma: PrismaService) => ({
-        throttlers: [{ name: 'default', ttl: 60_000, limit: 100 }],
+        // `default` tracks ip (or ip:email on credential routes) via
+        // AppThrottlerGuard.getTracker. `account` additionally caps attempts
+        // per targeted email across all IPs (20 / 15 min) — see
+        // accountThrottlerOptions in app-throttler.guard.ts.
+        throttlers: [{ name: 'default', ttl: 60_000, limit: 100 }, accountThrottlerOptions()],
         storage: new DatabaseThrottlerStorage(prisma, undefined, { sqlite: prisma.isSqlite }),
       }),
     }),

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { ReminderChannel, ReminderStatus } from '@prisma/client';
-import { processDueReminders, sendPushToUser, type ReminderMailer } from '../src/index';
+import { processDueReminders, sendPushToUser, isAllowedPushEndpoint, type ReminderMailer } from '../src/index';
 
 type Reminder = {
   id: string;
@@ -199,6 +199,46 @@ describe('processDueReminders', () => {
     } finally {
       if (savedPublic !== undefined) process.env.VAPID_PUBLIC_KEY = savedPublic;
       if (savedPrivate !== undefined) process.env.VAPID_PRIVATE_KEY = savedPrivate;
+    }
+  });
+
+  it('isAllowedPushEndpoint only accepts allowlisted HTTPS push services', () => {
+    expect(isAllowedPushEndpoint('https://fcm.googleapis.com/fcm/send/abc')).toBe(true);
+    expect(isAllowedPushEndpoint('https://updates.push.services.mozilla.com/wpush/v2/x')).toBe(true);
+    expect(isAllowedPushEndpoint('https://web.push.apple.com/x')).toBe(true);
+    expect(isAllowedPushEndpoint('https://wns2-db5.notify.windows.com/w/?token=x')).toBe(true);
+    expect(isAllowedPushEndpoint('http://fcm.googleapis.com/fcm/send/abc')).toBe(false);
+    expect(isAllowedPushEndpoint('https://127.0.0.1/push')).toBe(false);
+    expect(isAllowedPushEndpoint('https://[::1]/push')).toBe(false);
+    expect(isAllowedPushEndpoint('https://192.168.1.10/push')).toBe(false);
+    expect(isAllowedPushEndpoint('https://169.254.169.254/latest/meta-data/')).toBe(false);
+    expect(isAllowedPushEndpoint('https://push.example.com/abc')).toBe(false);
+    expect(isAllowedPushEndpoint('https://fcm.googleapis.com.evil.example/fcm/send/abc')).toBe(false);
+    expect(isAllowedPushEndpoint('not-a-url')).toBe(false);
+  });
+
+  it('sendPushToUser skips and prunes disallowed stored endpoints without sending', async () => {
+    const savedPublic = process.env.VAPID_PUBLIC_KEY;
+    const savedPrivate = process.env.VAPID_PRIVATE_KEY;
+    process.env.VAPID_PUBLIC_KEY = 'BPublic';
+    process.env.VAPID_PRIVATE_KEY = 'Private';
+    try {
+      const prisma = {
+        pushSubscription: {
+          findMany: vi.fn().mockResolvedValue([
+            { id: 'sub-evil', endpoint: 'https://169.254.169.254/latest/meta-data/', p256dh: 'x', auth: 'y' },
+            { id: 'sub-http', endpoint: 'http://fcm.googleapis.com/fcm/send/abc', p256dh: 'x', auth: 'y' },
+          ]),
+          delete: vi.fn().mockResolvedValue({}),
+        },
+      };
+      await expect(sendPushToUser(prisma as never, 'u-1', { title: 't', body: 'b', url: '/' })).resolves.toBe(0);
+      expect(prisma.pushSubscription.delete).toHaveBeenCalledTimes(2);
+      expect(prisma.pushSubscription.delete).toHaveBeenCalledWith({ where: { id: 'sub-evil' } });
+      expect(prisma.pushSubscription.delete).toHaveBeenCalledWith({ where: { id: 'sub-http' } });
+    } finally {
+      if (savedPublic !== undefined) process.env.VAPID_PUBLIC_KEY = savedPublic; else delete process.env.VAPID_PUBLIC_KEY;
+      if (savedPrivate !== undefined) process.env.VAPID_PRIVATE_KEY = savedPrivate; else delete process.env.VAPID_PRIVATE_KEY;
     }
   });
 

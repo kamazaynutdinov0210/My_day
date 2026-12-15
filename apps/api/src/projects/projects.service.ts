@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { DEFAULT_PAGE_SIZE } from '../common/api-response';
 import { PrismaService } from '../prisma/prisma.service';
 import { ActivityService } from '../activity/activity.service';
@@ -43,7 +43,7 @@ export class ProjectsService {
   }
 
   async update(userId: string, id: string, dto: UpdateProjectDto) {
-    await this.accessibleProject(userId, id);
+    await this.accessibleProject(userId, id, 'EDITOR');
     const project = await this.prisma.project.update({
       where: { id },
       data: {
@@ -60,18 +60,27 @@ export class ProjectsService {
   }
 
   async remove(userId: string, id: string) {
-    await this.accessibleProject(userId, id);
+    await this.accessibleProject(userId, id, 'OWNER');
     await this.prisma.project.delete({ where: { id } });
     await this.activity.create({ userId, action: 'PROJECT_DELETED', entityType: 'PROJECT', entityId: id });
     return { deleted: true };
   }
 
-  private async accessibleProject(userId: string, id: string) {
-    const project = await this.prisma.project.findFirst({
-      where: { id, members: { some: { userId } } },
+  private async accessibleProject(
+    userId: string,
+    id: string,
+    minRole: 'VIEWER' | 'EDITOR' | 'OWNER' = 'VIEWER',
+  ) {
+    const membership = await this.prisma.projectMember.findFirst({
+      where: { projectId: id, userId },
+      include: { project: true },
     });
-    if (!project) throw new NotFoundException('Project not found or access denied');
-    return project;
+    if (!membership) throw new NotFoundException('Project not found or access denied');
+    const RANK = { VIEWER: 0, EDITOR: 1, OWNER: 2 } as const;
+    if (RANK[membership.role] < RANK[minRole]) {
+      throw new ForbiddenException('Insufficient project role');
+    }
+    return membership.project;
   }
 
   private async withProgress<T extends { id: string }>(projectId: string, project: T) {

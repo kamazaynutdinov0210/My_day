@@ -2,23 +2,17 @@ import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 import { configureApp } from './app.setup';
+import { parseTrustProxy } from './common/trust-proxy';
+
+export { parseTrustProxy } from './common/trust-proxy';
 
 /**
- * Parse the TRUST_PROXY setting.
- *
- * Only enable this when the API is reachable exclusively through a reverse
- * proxy (e.g. the Next.js rewrites in docker-compose). Trusting a value that
- * comes from an untrusted client lets that client spoof `X-Forwarded-For` and
- * bypass IP-based rate limiting.
+ * TRUST_PROXY is parsed/validated by parseTrustProxy (common/trust-proxy.ts):
+ * only enable it when the API is reachable exclusively through a trusted
+ * reverse proxy, and prefer a hop count (TRUST_PROXY=1) over `true`.
+ * Trusting a value that comes from an untrusted client lets that client
+ * spoof `X-Forwarded-For` and bypass IP-based rate limiting.
  */
-export function parseTrustProxy(value: string | undefined): boolean | number | string {
-  if (!value || value === 'false' || value === '0') return false;
-  if (value === 'true') return true;
-  const hops = Number(value);
-  if (Number.isInteger(hops) && hops >= 0) return hops;
-  // A subnet/CIDR string is passed through to Express untouched.
-  return value;
-}
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);

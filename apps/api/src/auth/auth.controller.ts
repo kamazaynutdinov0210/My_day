@@ -17,6 +17,11 @@ import { SudoGuard } from '../common/guards/sudo.guard';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import type { AuthenticatedRequest } from '../common/decorators/current-user.decorator';
 import { readSessionCookie } from '../common/cookies';
+import {
+  ACCOUNT_THROTTLER_LIMIT,
+  ACCOUNT_THROTTLER_NAME,
+  ACCOUNT_THROTTLER_TTL_MS,
+} from '../common/guards/app-throttler.guard';
 
 @Controller('auth')
 export class AuthController {
@@ -29,7 +34,11 @@ export class AuthController {
   }
 
   @Post('login')
-  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @Throttle({
+    default: { limit: 10, ttl: 60_000 },
+    // Per-account cap across all IPs (in addition to per-IP:email above).
+    [ACCOUNT_THROTTLER_NAME]: { limit: ACCOUNT_THROTTLER_LIMIT, ttl: ACCOUNT_THROTTLER_TTL_MS },
+  })
   login(@Body() dto: LoginDto, @Res({ passthrough: true }) response: Response) {
     return this.authService.login(dto, response);
   }
@@ -48,7 +57,10 @@ export class AuthController {
   }
 
   @Post('forgot-password')
-  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @Throttle({
+    default: { limit: 5, ttl: 60_000 },
+    [ACCOUNT_THROTTLER_NAME]: { limit: ACCOUNT_THROTTLER_LIMIT, ttl: ACCOUNT_THROTTLER_TTL_MS },
+  })
   forgotPassword(@Body() dto: ForgotPasswordDto) {
     return this.authService.forgotPassword(dto);
   }
