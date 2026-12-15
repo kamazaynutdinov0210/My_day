@@ -17,15 +17,39 @@ export interface LocalProxy {
   close: () => Promise<void>;
 }
 
+/**
+ * F-D4: true when an /api request carries an Origin that is not the proxy
+ * origin itself. Requests with no Origin (the renderer's own fetches and
+ * same-process health checks) are allowed; a *foreign* Origin means some
+ * other local web page is trying to drive the authenticated API through
+ * this loopback port.
+ */
+export function isForeignApiOrigin(
+  originHeader: string | string[] | undefined,
+  proxyOrigin: string,
+): boolean {
+  if (!originHeader) return false;
+  const origin = Array.isArray(originHeader) ? originHeader[0] : originHeader;
+  return origin !== proxyOrigin;
+}
+
 export async function startLocalProxy(opts: {
   apiPort: number;
   webPort: number;
   proxyPort: number;
   token: string;
 }): Promise<LocalProxy> {
+  const proxyOrigin = `http://127.0.0.1:${opts.proxyPort}`;
   const server = createServer((req: IncomingMessage, res: ServerResponse) => {
     const url = new URL(req.url ?? '/', 'http://127.0.0.1');
     const isApi = url.pathname === '/api' || url.pathname.startsWith('/api/');
+    // F-D4: a foreign Origin on /api means another local web page, not the
+    // app renderer — refuse before touching the token-authenticated API.
+    if (isApi && isForeignApiOrigin(req.headers.origin, proxyOrigin)) {
+      res.writeHead(403, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({ success: false, message: 'Forbidden origin' }));
+      return;
+    }
     const targetPort = isApi ? opts.apiPort : opts.webPort;
     const headers: Record<string, string | string[] | undefined> = {
       ...req.headers,
@@ -37,9 +61,12 @@ export async function startLocalProxy(opts: {
       headers['x-myday-local-token'] = opts.token;
       headers['x-forwarded-host'] = req.headers.host ?? '';
       headers['x-forwarded-proto'] = 'http';
-      const prior = req.headers['x-forwarded-for'];
-      headers['x-forwarded-for'] =
-        typeof prior === 'string' && prior ? `${prior}, ${req.socket.remoteAddress ?? ''}` : req.socket.remoteAddress ?? '';
+      // F-D4: never preserve a client-supplied X-Forwarded-For prefix. The
+      // API runs with TRUST_PROXY=1, so a preserved spoofed entry would let
+      // the renderer forge req.ip and dodge IP-based throttling buckets.
+      // The only forwarded address is the actual loopback peer.
+      delete headers['x-forwarded-for'];
+      headers['x-forwarded-for'] = req.socket.remoteAddress ?? '';
     }
     const proxyReq = request(
       {
@@ -69,7 +96,7 @@ export async function startLocalProxy(opts: {
   });
   return {
     port: opts.proxyPort,
-    origin: `http://127.0.0.1:${opts.proxyPort}`,
+    origin: proxyOrigin,
     server,
     close: () => new Promise<void>((resolve) => server.close(() => resolve())),
   };

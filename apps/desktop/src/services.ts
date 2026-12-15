@@ -149,7 +149,12 @@ export class DesktopServices {
     if (!existsSync(this.paths.databaseFile)) return false;
     const bundled = this.bundledSchemaVersion();
     if (!bundled) return false;
-    return bundled !== readDatabaseMetadata(this.paths).schemaVersion;
+    // F-B4: a missing schemaVersion means "unknown" — e.g. right after a
+    // restore, where the restored metadata is deliberately not trusted
+    // (see dropSchemaVersionFromMetadata in storage.ts). Unknown must
+    // snapshot before migrating, never silently skip the snapshot.
+    const recorded = readDatabaseMetadata(this.paths).schemaVersion;
+    return !recorded || bundled !== recorded;
   }
 
   /** Snapshot the current data before an upgrade runs database migrations. */

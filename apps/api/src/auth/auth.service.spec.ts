@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { createHash } from 'node:crypto';
 import * as argon2 from 'argon2';
 import { AuthService } from './auth.service';
-import { encryptTotpSecret, generateTotpSecret, totpCode } from './totp';
+import { encryptTotpSecret, generateTotpSecret, hashBackupCode, normalizeCode, totpCode } from './totp';
 import { ConflictException, ServiceUnavailableException, UnauthorizedException } from '@nestjs/common';
 
 describe('AuthService', () => {
@@ -353,7 +353,8 @@ describe('AuthService', () => {
     };
 
     function makePrisma(overrides: Record<string, unknown> = {}) {
-      return {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const prisma: Record<string, any> = {
         totpLoginChallenge: {
           findUnique: vi.fn().mockResolvedValue({
             id: 'ch-1',
@@ -364,16 +365,28 @@ describe('AuthService', () => {
             user: totpUser,
           }),
           update: vi.fn().mockResolvedValue({}),
+          updateMany: vi.fn().mockResolvedValue({ count: 1 }),
         },
         totpBackupCode: {
           findFirst: vi.fn().mockResolvedValue(null),
           update: vi.fn().mockResolvedValue({}),
+          updateMany: vi.fn().mockResolvedValue({ count: 1 }),
         },
-        user: { update: vi.fn().mockResolvedValue({}) },
+        user: {
+          update: vi.fn().mockResolvedValue({}),
+          updateMany: vi.fn().mockResolvedValue({ count: 1 }),
+        },
         session: { create: vi.fn().mockResolvedValue({ id: 's-1' }) },
-        $transaction: vi.fn().mockImplementation((ops: unknown[]) => Promise.all(ops as Promise<unknown>[])),
+        // Support both the array form and the interactive callback form.
+        $transaction: vi.fn().mockImplementation(async (arg: unknown) => {
+          if (typeof arg === 'function') {
+            return (arg as (tx: unknown) => Promise<unknown>)(prisma);
+          }
+          return Promise.all(arg as Promise<unknown>[]);
+        }),
         ...overrides,
       };
+      return prisma;
     }
 
     it('login returns a challenge instead of a session for 2FA users', async () => {
@@ -430,6 +443,7 @@ describe('AuthService', () => {
           totpBackupCode: {
             findFirst: vi.fn().mockResolvedValue({ id: 'b-1' }),
             update: vi.fn().mockResolvedValue({}),
+            updateMany: vi.fn().mockResolvedValue({ count: 1 }),
           },
         });
         const service = new AuthService(prisma as never);
@@ -439,6 +453,75 @@ describe('AuthService', () => {
         );
         expect(res.success).toBe(true);
         expect(prisma.session.create).toHaveBeenCalledTimes(1);
+        // F-T1: lookup is by keyed HMAC (legacy hash only as a one-time fallback).
+        const lookupWhere = (prisma.totpBackupCode.findFirst as ReturnType<typeof vi.fn>).mock.calls[0][0].where;
+        expect(lookupWhere.OR).toEqual([
+          { codeHash: hashBackupCode('AAAABBBBBB', TOTP_KEY) },
+          { codeHash: createHash('sha256').update('AAAABBBBBB').digest('hex') },
+        ]);
+      } finally {
+        delete process.env.TWO_FACTOR_ENCRYPTION_KEY;
+      }
+    });
+
+    it('F-T3: two concurrent redemptions of one backup code — exactly one succeeds', async () => {
+      process.env.TWO_FACTOR_ENCRYPTION_KEY = TOTP_KEY;
+      try {
+        // Stateful fake: the conditional updateMany claims flip shared state
+        // synchronously, exactly like WHERE usedAt IS NULL .. count checks
+        // under real concurrency.
+        const state = { challengeUsed: false, backupUsed: false };
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const prisma: Record<string, any> = {
+          totpLoginChallenge: {
+            findUnique: vi.fn().mockResolvedValue({
+              id: 'ch-1',
+              tokenHash: createHash('sha256').update('raw-challenge-token').digest('hex'),
+              attempts: 0,
+              expiresAt: new Date(Date.now() + 600_000),
+              usedAt: null,
+              user: totpUser,
+            }),
+            update: vi.fn().mockResolvedValue({}),
+            updateMany: vi.fn().mockImplementation(async () => {
+              if (state.challengeUsed) return { count: 0 };
+              state.challengeUsed = true;
+              return { count: 1 };
+            }),
+          },
+          totpBackupCode: {
+            // Both racers find the still-unused code; the conditional
+            // redemption below is the real gate.
+            findFirst: vi.fn().mockResolvedValue({ id: 'b-1' }),
+            updateMany: vi.fn().mockImplementation(async () => {
+              if (state.backupUsed) return { count: 0 };
+              state.backupUsed = true;
+              return { count: 1 };
+            }),
+          },
+          user: { updateMany: vi.fn().mockResolvedValue({ count: 1 }) },
+          session: { create: vi.fn().mockResolvedValue({ id: 's-1' }) },
+          $transaction: vi.fn().mockImplementation(async (arg: unknown) => {
+            if (typeof arg === 'function') {
+              return (arg as (tx: unknown) => Promise<unknown>)(prisma);
+            }
+            return Promise.all(arg as Promise<unknown>[]);
+          }),
+        };
+        const service = new AuthService(prisma as never);
+        const attempt = () =>
+          service.loginTotp(
+            { challengeId: 'ch-1', challengeToken: 'raw-challenge-token', code: 'AAAA-BBBBBB' },
+            response as never,
+          );
+        const results = await Promise.allSettled([attempt(), attempt()]);
+        const fulfilled = results.filter((r) => r.status === 'fulfilled');
+        const rejected = results.filter((r) => r.status === 'rejected');
+        expect(fulfilled).toHaveLength(1);
+        expect(rejected).toHaveLength(1);
+        expect((rejected[0] as PromiseRejectedResult).reason).toBeInstanceOf(UnauthorizedException);
+        expect(prisma.session.create).toHaveBeenCalledTimes(1);
+        expect(state.backupUsed).toBe(true);
       } finally {
         delete process.env.TWO_FACTOR_ENCRYPTION_KEY;
       }
@@ -501,6 +584,61 @@ describe('AuthService', () => {
       const service = new AuthService(prisma as never);
       await expect(service.setupTotp('u-1')).rejects.toThrow(ServiceUnavailableException);
       expect(prisma.user.update).not.toHaveBeenCalled();
+    });
+
+    it('F-T2: setup is unavailable when TWO_FACTOR_ENCRYPTION_KEY is too short', async () => {
+      process.env.TWO_FACTOR_ENCRYPTION_KEY = 'short';
+      try {
+        const prisma = {
+          user: {
+            findUnique: vi.fn().mockResolvedValue({ id: 'u-1', email: 'a@b.c', totpEnabledAt: null }),
+            update: vi.fn(),
+          },
+        };
+        const service = new AuthService(prisma as never);
+        await expect(service.setupTotp('u-1')).rejects.toThrow(ServiceUnavailableException);
+        expect(prisma.user.update).not.toHaveBeenCalled();
+      } finally {
+        delete process.env.TWO_FACTOR_ENCRYPTION_KEY;
+      }
+    });
+
+    it('F-T1: confirmTotp stores keyed HMAC backup-code hashes, never unsalted SHA-256', async () => {
+      process.env.TWO_FACTOR_ENCRYPTION_KEY = TOTP_KEY;
+      try {
+        const pendingUser = {
+          id: 'u-2fa',
+          email: 'two@example.com',
+          totpEnabledAt: null,
+          totpSecretEnc: encryptTotpSecret(plainSecret, TOTP_KEY),
+          totpLastCounter: 0,
+        };
+        const createMany = vi.fn().mockResolvedValue({ count: 8 });
+        const prisma = {
+          user: {
+            findUnique: vi.fn().mockResolvedValue(pendingUser),
+            update: vi.fn().mockResolvedValue({}),
+          },
+          totpBackupCode: {
+            deleteMany: vi.fn().mockResolvedValue({ count: 0 }),
+            createMany,
+          },
+          // Array-form transaction: execute the already-built op promises.
+          $transaction: vi.fn().mockImplementation((ops: unknown[]) => Promise.all(ops as Promise<unknown>[])),
+        };
+        const service = new AuthService(prisma as never);
+        const res = await service.confirmTotp('u-2fa', { code: totpCode(plainSecret, Date.now()) });
+        expect(res.data.enabled).toBe(true);
+        const storedHashes = (createMany.mock.calls[0][0] as { data: { codeHash: string }[] }).data.map((d) => d.codeHash);
+        expect(storedHashes).toHaveLength(8);
+        const plaintextCodes = (res.data as { backupCodes: string[] }).backupCodes;
+        storedHashes.forEach((storedHash, i) => {
+          expect(storedHash).toBe(hashBackupCode(normalizeCode(plaintextCodes[i]), TOTP_KEY));
+          expect(storedHash).not.toBe(createHash('sha256').update(normalizeCode(plaintextCodes[i])).digest('hex'));
+        });
+      } finally {
+        delete process.env.TWO_FACTOR_ENCRYPTION_KEY;
+      }
     });
   });
 

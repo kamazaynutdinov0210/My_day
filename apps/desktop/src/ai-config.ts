@@ -18,6 +18,42 @@ export const DEFAULT_AI_CONFIG: AiConfig = {
   maxTokens: 1024,
 };
 
+export const OPENAI_BASE_URL = 'https://api.openai.com/v1';
+
+function isLoopbackHost(hostname: string): boolean {
+  const host = hostname.toLowerCase().replace(/^\[/, '').replace(/\]$/, '');
+  return host === 'localhost' || host === '::1' || /^127\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(host);
+}
+
+/**
+ * The single AI-endpoint policy (F-D3/F-B1): HTTPS to any host, or HTTP only
+ * to loopback. The caller's API key is sent as a bearer token to this URL,
+ * so a restored/tampered ai-config.json — or a compromised renderer —
+ * must never be able to point it at a cleartext attacker host.
+ */
+export function isAllowedAiBaseUrl(value: string): boolean {
+  if (!value) return false;
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    return false;
+  }
+  if (url.protocol === 'https:') return true;
+  if (url.protocol === 'http:') return isLoopbackHost(url.hostname);
+  return false;
+}
+
+/**
+ * Normalize an untrusted baseUrl: keep it only if it satisfies the policy,
+ * otherwise drop it (empty = fall back to the default OpenAI endpoint).
+ */
+export function sanitizeAiBaseUrl(value: unknown): string {
+  if (typeof value !== 'string') return '';
+  const trimmed = value.trim();
+  return trimmed && isAllowedAiBaseUrl(trimmed) ? trimmed : '';
+}
+
 export function loadAiConfig(paths: DataPaths): AiConfig {
   if (!existsSync(paths.aiConfigFile)) return { ...DEFAULT_AI_CONFIG };
   try {
@@ -25,7 +61,9 @@ export function loadAiConfig(paths: DataPaths): AiConfig {
     return {
       provider: raw.provider === 'openai' ? 'openai' : 'openai-compatible',
       model: typeof raw.model === 'string' && raw.model.trim() ? raw.model.trim() : DEFAULT_AI_CONFIG.model,
-      baseUrl: typeof raw.baseUrl === 'string' ? raw.baseUrl.trim() : '',
+      // Same policy as save: a tampered/restored config file must not be
+      // able to redirect the stored API key to an attacker host (F-B1).
+      baseUrl: sanitizeAiBaseUrl(raw.baseUrl),
       temperature:
         typeof raw.temperature === 'number' && Number.isFinite(raw.temperature)
           ? Math.min(2, Math.max(0, raw.temperature))
@@ -44,7 +82,7 @@ export function saveAiConfig(paths: DataPaths, config: AiConfig): AiConfig {
   const normalized: AiConfig = {
     provider: config.provider === 'openai' ? 'openai' : 'openai-compatible',
     model: config.model.trim() || DEFAULT_AI_CONFIG.model,
-    baseUrl: config.baseUrl.trim(),
+    baseUrl: sanitizeAiBaseUrl(config.baseUrl),
     temperature: Math.min(2, Math.max(0, config.temperature)),
     maxTokens: Math.min(32000, Math.max(1, Math.floor(config.maxTokens) || DEFAULT_AI_CONFIG.maxTokens)),
   };
@@ -57,14 +95,16 @@ export function saveAiConfig(paths: DataPaths, config: AiConfig): AiConfig {
  * OpenAI uses its public endpoint; OpenAI-compatible requires a user-supplied
  * base URL (falls back to OpenAI's, which is also OpenAI-compatible).
  */
+/** Policy-checked provider URL: disallowed values fall back to OpenAI. */
+function resolvedBaseUrl(config: AiConfig): string {
+  if (config.provider === 'openai') return OPENAI_BASE_URL;
+  return sanitizeAiBaseUrl(config.baseUrl) || OPENAI_BASE_URL;
+}
+
 export function aiEnv(config: AiConfig, apiKey: string): Record<string, string> {
-  const baseUrl =
-    config.provider === 'openai'
-      ? 'https://api.openai.com/v1'
-      : config.baseUrl || 'https://api.openai.com/v1';
   return {
     OPENAI_API_KEY: apiKey,
-    OPENAI_COMPATIBLE_BASE_URL: baseUrl,
+    OPENAI_COMPATIBLE_BASE_URL: resolvedBaseUrl(config),
     AI_MODEL: config.model,
     AI_TEMPERATURE: String(config.temperature),
     AI_MAX_TOKENS: String(config.maxTokens),
@@ -72,8 +112,7 @@ export function aiEnv(config: AiConfig, apiKey: string): Record<string, string> 
 }
 
 function effectiveBaseUrl(config: AiConfig): string {
-  const raw = config.provider === 'openai' ? 'https://api.openai.com/v1' : config.baseUrl || 'https://api.openai.com/v1';
-  return raw.replace(/\/+$/, '');
+  return resolvedBaseUrl(config).replace(/\/+$/, '');
 }
 
 /**

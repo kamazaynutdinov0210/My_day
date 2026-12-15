@@ -10,9 +10,13 @@ import type { DataPaths } from './data-dir';
  * On Windows these are encrypted with Electron `safeStorage` (DPAPI) and only
  * ever leave the main process as environment variables for the local API
  * child process. Plaintext secrets are never written to disk, logs, backups
- * or the renderer. Where the OS keystore is unavailable (some headless test
- * environments) a plaintext fallback file is used so the app still runs; the
- * data folder is inside the user's profile either way.
+ * or the renderer.
+ *
+ * F-D5: where the OS keystore is unavailable the app warns loudly and keeps
+ * only the non-AI secrets (CSRF/TOTP) in a profile-local fallback file; the
+ * AI API key is NEVER written in plaintext there — saving one without a
+ * keystore throws instead, and a legacy plaintext AI key found in an old
+ * fallback file is discarded on load (the user simply re-enters it).
  */
 export interface SecureSecrets {
   csrfSecret: string;
@@ -49,7 +53,21 @@ export function saveSecureSecrets(paths: DataPaths, secrets: SecureSecrets): voi
     writeFileSync(paths.secureConfigFile, `${JSON.stringify(file, null, 2)}\n`, 'utf8');
     return;
   }
-  writeFileSync(fallbackFile(paths), `${JSON.stringify(JSON.parse(payload) as SecureSecrets, null, 2)}\n`, 'utf8');
+  // F-D5: no OS keystore. Warn loudly, refuse to persist an AI key in
+  // plaintext, and strip it from anything the fallback does store.
+  if (secrets.aiApiKey) {
+    throw new Error(
+      'Refusing to store the AI API key: the OS keystore is unavailable, so it cannot be encrypted. ' +
+        'Fix the keystore (or run on a system with DPAPI available) and try again.',
+    );
+  }
+  console.error(
+    '[secure-config] WARNING: the OS keystore (safeStorage/DPAPI) is unavailable. ' +
+      'CSRF/TOTP secrets are being stored in a plaintext fallback file inside your profile folder, ' +
+      'and no AI API key will be stored. This is less secure than the normal encrypted storage.',
+  );
+  const stripped: SecureSecrets = { ...secrets, aiApiKey: '' };
+  writeFileSync(fallbackFile(paths), `${JSON.stringify(stripped, null, 2)}\n`, 'utf8');
 }
 
 export function loadOrCreateSecureSecrets(paths: DataPaths): SecureSecrets {
@@ -69,10 +87,19 @@ export function loadOrCreateSecureSecrets(paths: DataPaths): SecureSecrets {
   const fb = fallbackFile(paths);
   if (existsSync(fb)) {
     const parsed = JSON.parse(readFileSync(fb, 'utf8')) as Partial<SecureSecrets>;
+    // F-D5: a legacy fallback may contain a plaintext AI key. Never
+    // resurrect it — discard it (re-saving below rewrites the file without
+    // it, or encrypts the stripped secrets if a keystore is now available).
+    if (parsed.aiApiKey) {
+      console.error(
+        '[secure-config] WARNING: found a plaintext fallback AI API key from an older version and discarded it. ' +
+          'Please re-enter your AI API key in Settings.',
+      );
+    }
     const secrets: SecureSecrets = {
       csrfSecret: parsed.csrfSecret ?? randomBytes(32).toString('hex'),
       totpEncryptionKey: parsed.totpEncryptionKey ?? randomBytes(32).toString('hex'),
-      aiApiKey: parsed.aiApiKey ?? '',
+      aiApiKey: '',
     };
     saveSecureSecrets(paths, secrets);
     return secrets;

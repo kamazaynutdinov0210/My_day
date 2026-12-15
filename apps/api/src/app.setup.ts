@@ -13,6 +13,31 @@ import { validationExceptionFactory } from './common/validation';
  * handler or validation runs. */
 export const BODY_LIMIT = '512kb';
 
+/**
+ * F-I1: resolve the credentialed CORS origin allowlist.
+ * - `WEB_ORIGIN` (comma-separated) always wins when set.
+ * - In production there is NO fallback: without an explicit WEB_ORIGIN the
+ *   result is [] (CORS disabled) instead of trusting APP_URL (whose default
+ *   is http://localhost:3000) as a credentialed origin. Same-origin
+ *   deployments (web -> /api rewrite) need no CORS at all.
+ * - Outside production we keep the local-checkout convenience of falling
+ *   back to APP_URL.
+ */
+export function resolveAllowedCorsOrigins(env: NodeJS.ProcessEnv = process.env): string[] {
+  const webOrigin = env.WEB_ORIGIN?.trim();
+  if (webOrigin) {
+    return webOrigin
+      .split(',')
+      .map((value) => value.trim())
+      .filter(Boolean);
+  }
+  if (env.NODE_ENV === 'production') return [];
+  return (env.APP_URL ?? '')
+    .split(',')
+    .map((value) => value.trim())
+    .filter(Boolean);
+}
+
 /** Shared by main.ts and tests so both run the exact same HTTP pipeline. */
 export function configureApp(app: INestApplication) {
   app.setGlobalPrefix('api');
@@ -40,11 +65,9 @@ export function configureApp(app: INestApplication) {
       next();
     });
   }
-  // WEB_ORIGIN wins; otherwise fall back to the web app's own URL so a local checkout works without extra configuration.
-  const allowedOrigins = (process.env.WEB_ORIGIN || process.env.APP_URL || '')
-    .split(',')
-    .map((value) => value.trim())
-    .filter(Boolean);
+  // F-I1: explicit WEB_ORIGIN only in production (see resolveAllowedCorsOrigins);
+  // the APP_URL fallback is a non-production local-checkout convenience.
+  const allowedOrigins = resolveAllowedCorsOrigins();
   app.enableCors({ origin: allowedOrigins.length ? allowedOrigins : false, credentials: true });
   app.useGlobalPipes(
     new ValidationPipe({

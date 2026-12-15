@@ -1,4 +1,4 @@
-import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import { createCipheriv, createDecipheriv, createHash, createHmac, hkdfSync, randomBytes, timingSafeEqual } from 'node:crypto';
 
 /**
  * Minimal RFC 4226/6238 TOTP implementation (V2-05) — no new dependency.
@@ -106,26 +106,55 @@ export function normalizeCode(code: string): string {
   return code.replace(/[\s-]/g, '').toUpperCase();
 }
 
-export function hashCode(normalizedCode: string): string {
+/** Legacy unsalted SHA-256 (pre-F-T1 rows only; kept so existing codes redeem once). */
+export function legacyHashCode(normalizedCode: string): string {
   return createHash('sha256').update(normalizedCode).digest('hex');
 }
 
-/** Generate one-time backup codes in `XXXX-XXXXXX` display form (10 chars). */
-export function generateBackupCode(): string {
-  const raw = base32Encode(randomBytes(8)).slice(0, 10);
-  return `${raw.slice(0, 4)}-${raw.slice(4)}`;
+/** Back-compat alias for the legacy hash. New code must use hashBackupCode. */
+export function hashCode(normalizedCode: string): string {
+  return legacyHashCode(normalizedCode);
 }
 
-const ENC_VERSION = 'v1';
+export const BACKUP_CODE_HASH_PREFIX = 'hmac:v2:';
 
-function deriveKey(keyMaterial: string): Buffer {
+/**
+ * F-T1: HMAC-SHA-256 under an HKDF subkey derived from the server key.
+ * Indexed lookup still works (the stored value is deterministic), but a
+ * database leak alone no longer permits offline brute-force of the codes.
+ */
+export function hashBackupCode(normalizedCode: string, keyMaterial: string): string {
+  const hmacKey = Buffer.from(
+    hkdfSync('sha256', keyMaterial, Buffer.from('myday-backup-code-v2'), Buffer.from('hmac-sha256'), 32),
+  );
+  return `${BACKUP_CODE_HASH_PREFIX}${createHmac('sha256', hmacKey).update(normalizedCode).digest('hex')}`;
+}
+
+/** Generate one-time backup codes: 80 bits (16 base32 chars), `XXXX-XXXX-XXXXXXXX`. */
+export function generateBackupCode(): string {
+  const raw = base32Encode(randomBytes(10)).slice(0, 16);
+  return `${raw.slice(0, 4)}-${raw.slice(4, 8)}-${raw.slice(8)}`;
+}
+
+const ENC_VERSION = 'v2';
+const LEGACY_ENC_VERSION = 'v1';
+
+/** Legacy derivation (single SHA-256) — decrypt-only, for pre-F-T2 ciphertexts. */
+function deriveKeyV1(keyMaterial: string): Buffer {
   return createHash('sha256').update(keyMaterial).digest();
+}
+
+/** F-T2: HKDF-SHA-256 derivation instead of a single SHA-256 of the passphrase. */
+function deriveKeyV2(keyMaterial: string): Buffer {
+  return Buffer.from(
+    hkdfSync('sha256', keyMaterial, Buffer.from('myday-totp-secret-v2'), Buffer.from('aes-256-gcm'), 32),
+  );
 }
 
 /** AES-256-GCM encrypt a TOTP secret. Key material comes from the environment only. */
 export function encryptTotpSecret(secretBase32: string, keyMaterial: string): string {
   const iv = randomBytes(12);
-  const cipher = createCipheriv('aes-256-gcm', deriveKey(keyMaterial), iv);
+  const cipher = createCipheriv('aes-256-gcm', deriveKeyV2(keyMaterial), iv);
   const ct = Buffer.concat([cipher.update(secretBase32, 'utf8'), cipher.final()]);
   const tag = cipher.getAuthTag();
   return [ENC_VERSION, iv.toString('base64url'), tag.toString('base64url'), ct.toString('base64url')].join(':');
@@ -133,10 +162,11 @@ export function encryptTotpSecret(secretBase32: string, keyMaterial: string): st
 
 export function decryptTotpSecret(encrypted: string, keyMaterial: string): string {
   const [version, ivB64, tagB64, ctB64] = encrypted.split(':');
-  if (version !== ENC_VERSION || !ivB64 || !tagB64 || !ctB64) {
+  if ((version !== ENC_VERSION && version !== LEGACY_ENC_VERSION) || !ivB64 || !tagB64 || !ctB64) {
     throw new Error('Unsupported TOTP secret format');
   }
-  const decipher = createDecipheriv('aes-256-gcm', deriveKey(keyMaterial), Buffer.from(ivB64, 'base64url'));
+  const key = version === ENC_VERSION ? deriveKeyV2(keyMaterial) : deriveKeyV1(keyMaterial);
+  const decipher = createDecipheriv('aes-256-gcm', key, Buffer.from(ivB64, 'base64url'));
   decipher.setAuthTag(Buffer.from(tagB64, 'base64url'));
   return Buffer.concat([decipher.update(Buffer.from(ctB64, 'base64url')), decipher.final()]).toString('utf8');
 }

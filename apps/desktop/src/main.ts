@@ -2,7 +2,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { appendFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { app, BrowserWindow, dialog, ipcMain, shell, type IpcMainInvokeEvent } from 'electron';
-import { loadAiConfig, type AiConfig } from './ai-config';
+import { isAllowedAiBaseUrl, loadAiConfig, type AiConfig } from './ai-config';
 import { loadBackupConfig, type BackupConfig } from './backup-config';
 import {
   DATA_SUBDIRS,
@@ -16,15 +16,8 @@ import type { ImportCandidate } from './preload';
 import { resolveRuntimeLayout } from './runtime-layout';
 import { loadOrCreateSecureSecrets } from './secure-config';
 import { DesktopServices } from './services';
-import {
-  createBackup,
-  dirSize,
-  getStorageInfo,
-  listBackups,
-  readDatabaseMetadata,
-  resolveBackupPath,
-  verifySqliteFile,
-} from './storage';
+import { createBackup, dirSize, getStorageInfo, listBackups, readDatabaseMetadata, resolveBackupPath, verifySqliteFile } from './storage';
+import { isAllowedAppNavigation, isExactAppOrigin, PendingDialogSelection } from './ipc-security';
 
 let services: DesktopServices | null = null;
 let paths: DataPaths | null = null;
@@ -32,6 +25,8 @@ let mainWindow: BrowserWindow | null = null;
 let currentOrigin = '';
 let busy = false;
 let quitting = false;
+/** One-shot dialog result for backup import (see ipc-security.ts). */
+const pendingImport = new PendingDialogSelection();
 
 function appVersion(): string {
   return app.getVersion();
@@ -51,8 +46,11 @@ function logError(message: string): void {
 
 function requireServices(event: IpcMainInvokeEvent): DesktopServices {
   if (!services || !paths) throw new Error('Desktop services are not ready yet.');
-  const senderUrl = event.sender.getURL();
-  if (senderUrl && currentOrigin && !senderUrl.startsWith(currentOrigin)) {
+  // Exact parsed-origin compare, fail closed: an empty sender URL, an
+  // unparseable URL, or a userinfo-trick URL (http://127.0.0.1:PORT@evil…)
+  // must never reach the privileged handlers. startsWith() would pass all
+  // of those — see ipc-security.ts.
+  if (!isExactAppOrigin(event.sender.getURL(), currentOrigin)) {
     throw new Error('Refusing IPC from a non-application page.');
   }
   return services;
@@ -71,16 +69,8 @@ function validateAiConfig(raw: unknown): AiConfig {
   if (!provider) throw new Error('Invalid AI provider.');
   const model = typeof value.model === 'string' ? value.model.trim().slice(0, 100) : '';
   const baseUrl = typeof value.baseUrl === 'string' ? value.baseUrl.trim().slice(0, 500) : '';
-  if (baseUrl) {
-    let url: URL;
-    try {
-      url = new URL(baseUrl);
-    } catch {
-      throw new Error('AI endpoint must be a valid URL.');
-    }
-    if (url.protocol !== 'https:' && url.protocol !== 'http:') {
-      throw new Error('AI endpoint must use http or https.');
-    }
+  if (baseUrl && !isAllowedAiBaseUrl(baseUrl)) {
+    throw new Error('AI endpoint must be an https:// URL (http:// is only allowed for loopback addresses).');
   }
   const temperature = typeof value.temperature === 'number' ? value.temperature : Number.NaN;
   const maxTokens = typeof value.maxTokens === 'number' ? value.maxTokens : Number.NaN;
@@ -300,20 +290,30 @@ function registerIpc(): void {
       title: 'Choose a My Day backup folder to import',
       properties: ['openDirectory'],
     });
-    if (result.canceled || result.filePaths.length === 0) return null;
-    return summarizeImportCandidate(path.resolve(result.filePaths[0]));
+    if (result.canceled || result.filePaths.length === 0) {
+      pendingImport.clear();
+      return null;
+    }
+    // Bind the subsequent restore to THIS dialog result (one-shot). The
+    // restore handler ignores any renderer-supplied path entirely.
+    const chosen = path.resolve(result.filePaths[0]);
+    pendingImport.set(chosen);
+    return summarizeImportCandidate(chosen);
   });
 
-  ipcMain.handle('storage:restore-import', async (event, payload: unknown) => {
+  ipcMain.handle('storage:restore-import', async (event) => {
     const svc = requireServices(event);
     if (busy) throw new Error('Another storage operation is in progress.');
-    const candidate = typeof asRecord(payload).path === 'string' ? (asRecord(payload).path as string) : '';
-    if (!candidate || !path.isAbsolute(candidate)) throw new Error('Invalid import path.');
-    const summary = summarizeImportCandidate(path.resolve(candidate));
+    // Deliberately ignore any renderer-supplied path: only the folder the
+    // user picked in the native dialog (storage:select-import) can be
+    // restored, and only once. No pending selection → reject.
+    const candidate = pendingImport.take();
+    if (!candidate) throw new Error('No import folder selected. Choose a backup folder first.');
+    const summary = summarizeImportCandidate(candidate);
     if (!summary.hasDatabase) throw new Error('Selected folder is not a valid My Day backup (database/myday.db missing).');
     busy = true;
     try {
-      await svc.restoreBackup(path.resolve(candidate));
+      await svc.restoreBackup(candidate);
       return { restored: true };
     } finally {
       busy = false;
@@ -436,7 +436,7 @@ function createWindow(origin: string): BrowserWindow {
   ses.setDevicePermissionHandler(() => false);
   win.webContents.on('will-attach-webview', (event) => event.preventDefault());
   win.webContents.on('will-navigate', (event, url) => {
-    if (!url.startsWith(origin) && url !== 'about:blank') event.preventDefault();
+    if (!isAllowedAppNavigation(url, origin)) event.preventDefault();
   });
   win.on('closed', () => {
     if (mainWindow === win) mainWindow = null;
@@ -499,9 +499,7 @@ if (!gotLock) {
     contents.setWindowOpenHandler(() => ({ action: 'deny' }));
     contents.on('will-attach-webview', (event) => event.preventDefault());
     contents.on('will-navigate', (event, url) => {
-      if (currentOrigin && !url.startsWith(currentOrigin) && url !== 'about:blank') {
-        event.preventDefault();
-      }
+      if (!isAllowedAppNavigation(url, currentOrigin)) event.preventDefault();
     });
   });
 

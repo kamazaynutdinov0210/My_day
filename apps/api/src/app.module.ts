@@ -32,15 +32,20 @@ import { CommonModule } from './common/common.module';
 import { PushModule } from './push/push.module';
 import { MAX_TRUST_PROXY_HOPS, parseTrustProxy } from './common/trust-proxy';
 
-const envValidationSchema = Joi.object({
+export const envValidationSchema = Joi.object({
   NODE_ENV: Joi.string().valid('development', 'production', 'test').default('development'),
   API_PORT: Joi.number().default(3001),
   DATABASE_URL: Joi.string().uri().required(),
   // Sessions are opaque http-only cookies, so no signing key is required; the
   // CSRF cookie is the only one that needs a secret.
   CSRF_SECRET: Joi.string().min(32).required(),
+  // F-T2: when set it must be strong (>=32 chars) or startup fails; unset
+  // simply disables 2FA (totpKey() then fails closed with 503).
+  TWO_FACTOR_ENCRYPTION_KEY: Joi.string().min(32).allow('').optional(),
   APP_URL: Joi.string().uri().default('http://localhost:3000'),
-  // Browser origin allowed by CORS; defaults to APP_URL when unset.
+  // Browser origin allowed by CORS. In production this must be set
+  // explicitly (F-I1) — otherwise CORS is disabled rather than falling back
+  // to APP_URL. Outside production APP_URL is the fallback.
   WEB_ORIGIN: Joi.string().uri().allow(''),
   // Optional integrations: unset means the provider is simply not configured.
   GOOGLE_CLIENT_ID: Joi.string().allow(''),

@@ -2,6 +2,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import {
   cpSync,
   existsSync,
+  lstatSync,
   mkdirSync,
   readdirSync,
   readFileSync,
@@ -259,6 +260,77 @@ export function listBackups(paths: DataPaths): BackupInfo[] {
   return out;
 }
 
+/** Read manifest.json; null when absent (legacy/hand-made backups), throw when corrupt. */
+export function readBackupManifest(backupDir: string): Partial<BackupManifest> | null {
+  const manifestFile = path.join(backupDir, 'manifest.json');
+  if (!existsSync(manifestFile)) return null;
+  try {
+    return JSON.parse(readFileSync(manifestFile, 'utf8')) as BackupManifest;
+  } catch {
+    throw new Error('Backup manifest is corrupt (manifest.json could not be parsed).');
+  }
+}
+
+/**
+ * F-B2: when the manifest records the database hash/size, the database being
+ * restored must match them exactly. The SQLite header check alone would
+ * silently accept a tampered/corrupted database with a valid header.
+ */
+export function verifyBackupDatabaseAgainstManifest(backupDir: string, dbSrc: string): void {
+  const manifest = readBackupManifest(backupDir);
+  if (!manifest) return;
+  if (typeof manifest.databaseSizeBytes === 'number' && Number.isFinite(manifest.databaseSizeBytes)) {
+    if (statSync(dbSrc).size !== manifest.databaseSizeBytes) {
+      throw new Error('Backup database size does not match the manifest (backup is corrupted or tampered).');
+    }
+  }
+  if (typeof manifest.databaseSha256 === 'string' && manifest.databaseSha256.trim()) {
+    const expected = manifest.databaseSha256.trim().toLowerCase();
+    if (fileSha256(dbSrc).toLowerCase() !== expected) {
+      throw new Error('Backup database hash does not match the manifest (backup is corrupted or tampered).');
+    }
+  }
+}
+
+/**
+ * F-B3: reject symlink/junction entries anywhere in a tree that is about to
+ * be copied into the live data dir. lstat (not stat) so links are seen as
+ * links instead of being silently followed out of the backup folder.
+ */
+export function assertNoLinkEntries(rootDir: string): void {
+  if (!existsSync(rootDir)) return;
+  const stack = [rootDir];
+  while (stack.length) {
+    const current = stack.pop() as string;
+    const stats = lstatSync(current);
+    if (stats.isSymbolicLink()) {
+      throw new Error(`Backup contains a symbolic link or junction, which is not allowed: ${current}`);
+    }
+    if (stats.isDirectory()) {
+      for (const entry of readdirSync(current)) {
+        stack.push(path.join(current, entry));
+      }
+    }
+  }
+}
+
+/** F-B4: a restored metadata file must never be able to claim a schemaVersion. */
+function dropSchemaVersionFromMetadata(metadataFile: string): void {
+  try {
+    if (!existsSync(metadataFile)) return;
+    const meta = JSON.parse(readFileSync(metadataFile, 'utf8')) as Record<string, unknown>;
+    if (typeof meta === 'object' && meta !== null && !Array.isArray(meta)) {
+      delete meta.schemaVersion;
+      mkdirSync(path.dirname(metadataFile), { recursive: true });
+      writeFileSync(metadataFile, `${JSON.stringify(meta, null, 2)}\n`, 'utf8');
+      return;
+    }
+    rmSync(metadataFile, { force: true });
+  } catch {
+    rmSync(metadataFile, { force: true });
+  }
+}
+
 /**
  * Replace the live database/attachments/settings with a backup's contents.
  * Callers must stop the API/worker first and create a pre-restore backup.
@@ -268,6 +340,12 @@ export function restoreFromBackupDir(paths: DataPaths, backupDir: string): void 
   if (!verifySqliteFile(dbSrc)) {
     throw new Error('Selected backup does not contain a valid database.');
   }
+  // F-B2/F-B3 pre-flight checks run before anything live is touched: a
+  // tampered database or a attachments tree hiding links aborts the restore
+  // with the current data intact.
+  verifyBackupDatabaseAgainstManifest(backupDir, dbSrc);
+  const attachmentsSrc = path.join(backupDir, 'attachments');
+  if (existsSync(attachmentsSrc)) assertNoLinkEntries(attachmentsSrc);
   const tmpFile = path.join(paths.databaseDir, `restore-${randomBytes(4).toString('hex')}.tmp`);
   cpSync(dbSrc, tmpFile);
   if (!verifySqliteFile(tmpFile)) {
@@ -291,11 +369,16 @@ export function restoreFromBackupDir(paths: DataPaths, backupDir: string): void 
 
   const metaSrc = path.join(backupDir, 'database', 'database-metadata.json');
   if (existsSync(metaSrc)) cpSync(metaSrc, paths.databaseMetadataFile);
+  // F-B4: never trust a restored (or pre-existing) schemaVersion. With it
+  // gone, needsPreMigrationBackup() reports "unknown" and forces a
+  // pre-migration snapshot before the next `migrate deploy`, so a crafted
+  // database-metadata.json can no longer skip that safety snapshot.
+  dropSchemaVersionFromMetadata(paths.databaseMetadataFile);
 
-  const attachmentsSrc = path.join(backupDir, 'attachments');
   if (existsSync(attachmentsSrc)) {
     rmSync(paths.attachmentsDir, { recursive: true, force: true });
-    cpSync(attachmentsSrc, paths.attachmentsDir, { recursive: true });
+    // Links were already rejected above; dereference:false is belt-and-braces.
+    cpSync(attachmentsSrc, paths.attachmentsDir, { recursive: true, dereference: false });
   }
   const aiSrc = path.join(backupDir, 'settings', 'ai-config.json');
   if (existsSync(aiSrc)) cpSync(aiSrc, paths.aiConfigFile);

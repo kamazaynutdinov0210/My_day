@@ -1,12 +1,17 @@
+import { createCipheriv, createHash, randomBytes } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import {
+  BACKUP_CODE_HASH_PREFIX,
   base32Decode,
   base32Encode,
   decryptTotpSecret,
   encryptTotpSecret,
   generateBackupCode,
   generateTotpSecret,
+  hashBackupCode,
+  hashCode,
   hotp,
+  legacyHashCode,
   normalizeCode,
   totpCode,
   verifyTotp,
@@ -68,8 +73,45 @@ describe('totp utils', () => {
 
   it('backup codes normalize dashes/spaces/case', () => {
     const code = generateBackupCode();
-    expect(code).toMatch(/^[A-Z2-7]{4}-[A-Z2-7]{6}$/);
-    expect(normalizeCode(code)).toHaveLength(10);
+    // F-T1: 80 bits = 16 base32 chars (was 10 chars / ~50 bits).
+    expect(code).toMatch(/^[A-Z2-7]{4}-[A-Z2-7]{4}-[A-Z2-7]{8}$/);
+    expect(normalizeCode(code)).toHaveLength(16);
     expect(normalizeCode(code.toLowerCase())).toBe(normalizeCode(code));
+  });
+
+  it('F-T1: backup-code hashes are keyed HMACs, not unsalted SHA-256', () => {
+    const key = 'test-two-factor-encryption-key-material';
+    const normalized = normalizeCode(generateBackupCode());
+    const stored = hashBackupCode(normalized, key);
+    expect(stored.startsWith(BACKUP_CODE_HASH_PREFIX)).toBe(true);
+    // Not the offline-brute-forceable legacy digest.
+    expect(stored).not.toBe(legacyHashCode(normalized));
+    expect(stored).not.toBe(hashCode(normalized));
+    expect(stored).not.toContain(normalized);
+    // Deterministic (indexed lookup) but key-dependent.
+    expect(hashBackupCode(normalized, key)).toBe(stored);
+    expect(hashBackupCode(normalized, 'another-server-key-material-000000')).not.toBe(stored);
+    expect(hashBackupCode('AAAAAAAAAAAAAAAA', key)).not.toBe(stored);
+  });
+
+  it('F-T2: new secrets use the HKDF-derived v2 format and still round-trip', () => {
+    const secret = generateTotpSecret();
+    const key = 'test-two-factor-encryption-key-material';
+    const encrypted = encryptTotpSecret(secret, key);
+    expect(encrypted.startsWith('v2:')).toBe(true);
+    expect(decryptTotpSecret(encrypted, key)).toBe(secret);
+    expect(() => decryptTotpSecret(encrypted, 'wrong-key-material-000000000000')).toThrow();
+  });
+
+  it('F-T2: legacy v1 (single SHA-256) ciphertexts still decrypt', () => {
+    const secret = generateTotpSecret();
+    const key = 'test-two-factor-encryption-key-material';
+    // Build a v1 ciphertext exactly as the old code did.
+    const legacyKey = createHash('sha256').update(key).digest();
+    const iv = randomBytes(12);
+    const cipher = createCipheriv('aes-256-gcm', legacyKey, iv);
+    const ct = Buffer.concat([cipher.update(secret, 'utf8'), cipher.final()]);
+    const legacy = ['v1', iv.toString('base64url'), cipher.getAuthTag().toString('base64url'), ct.toString('base64url')].join(':');
+    expect(decryptTotpSecret(legacy, key)).toBe(secret);
   });
 });

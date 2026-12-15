@@ -20,7 +20,8 @@ import {
   encryptTotpSecret,
   generateBackupCode,
   generateTotpSecret,
-  hashCode,
+  hashBackupCode,
+  legacyHashCode,
   normalizeCode,
   otpauthUri,
   verifyTotp,
@@ -139,25 +140,37 @@ export class AuthService {
       throw new UnauthorizedException('Invalid verification code');
     }
 
-    const ops: unknown[] = [
-      this.prisma.totpLoginChallenge.update({ where: { id: challenge.id }, data: { usedAt: new Date() } }),
-    ];
-    if (verified.type === 'totp') {
-      ops.push(
-        this.prisma.user.update({
-          where: { id: user.id },
+    // Atomic consumption (F-T3): claim the challenge, redeem the backup
+    // code, or advance the TOTP counter with conditional updates inside one
+    // transaction. Two parallel requests with the same code+challenge can
+    // no longer both pass the checks above — exactly one claim wins and
+    // the loser aborts (rolling back its own partial writes).
+    await this.prisma.$transaction(async (tx) => {
+      const challengeClaim = await tx.totpLoginChallenge.updateMany({
+        where: { id: challenge.id, usedAt: null },
+        data: { usedAt: new Date() },
+      });
+      if (challengeClaim.count !== 1) {
+        throw new UnauthorizedException('Verification challenge is invalid or expired');
+      }
+      if (verified.type === 'totp') {
+        const advanced = await tx.user.updateMany({
+          where: { id: user.id, totpLastCounter: user.totpLastCounter },
           data: { totpLastCounter: verified.counter },
-        }),
-      );
-    } else {
-      ops.push(
-        this.prisma.totpBackupCode.update({
-          where: { id: verified.backupId },
+        });
+        if (advanced.count !== 1) {
+          throw new UnauthorizedException('Invalid verification code');
+        }
+      } else {
+        const redeemed = await tx.totpBackupCode.updateMany({
+          where: { id: verified.backupId, usedAt: null },
           data: { usedAt: new Date() },
-        }),
-      );
-    }
-    await this.prisma.$transaction(ops as never);
+        });
+        if (redeemed.count !== 1) {
+          throw new UnauthorizedException('Invalid verification code');
+        }
+      }
+    });
 
     await this.issueSession(user.id, response);
     return { success: true, data: { user: this.toPublicUser(user) } };
@@ -455,7 +468,8 @@ export class AuthService {
       }),
       this.prisma.totpBackupCode.deleteMany({ where: { userId } }),
       this.prisma.totpBackupCode.createMany({
-        data: backupCodes.map((code) => ({ userId, codeHash: hashCode(normalizeCode(code)) })),
+        // F-T1: HMAC-SHA-256 under the server key (see hashBackupCode).
+        data: backupCodes.map((code) => ({ userId, codeHash: hashBackupCode(normalizeCode(code), this.totpKey()) })),
       }),
     ]);
 
@@ -664,8 +678,19 @@ export class AuthService {
       const counter = verifyTotp(secret, code, { lastAcceptedCounter: user.totpLastCounter });
       if (counter !== null) return { type: 'totp', counter };
     }
+    const normalized = normalizeCode(code);
     const backup = await this.prisma.totpBackupCode.findFirst({
-      where: { userId: user.id, codeHash: hashCode(normalizeCode(code)), usedAt: null },
+      where: {
+        userId: user.id,
+        usedAt: null,
+        // F-T1: new codes are keyed HMACs; the legacy unsalted hash is
+        // accepted once so codes issued before the upgrade still redeem
+        // (and are then marked used — see loginTotp's atomic claim).
+        OR: [
+          { codeHash: hashBackupCode(normalized, this.totpKey()) },
+          { codeHash: legacyHashCode(normalized) },
+        ],
+      },
       select: { id: true },
     });
     return backup ? { type: 'backup', backupId: backup.id } : null;
@@ -675,6 +700,13 @@ export class AuthService {
     const key = process.env.TWO_FACTOR_ENCRYPTION_KEY;
     if (!key) {
       throw new ServiceUnavailableException('Two-factor authentication is not configured on this deployment');
+    }
+    // F-T2 defense-in-depth (the Joi schema also enforces this at startup):
+    // a short passphrase must never protect TOTP secrets/backup-code HMACs.
+    if (key.length < 32) {
+      throw new ServiceUnavailableException(
+        'Two-factor authentication is misconfigured on this deployment (TWO_FACTOR_ENCRYPTION_KEY must be at least 32 characters)',
+      );
     }
     return key;
   }
