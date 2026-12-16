@@ -62,7 +62,7 @@ function HelpTooltip({ text }: { text: string }) {
         ?
       </button>
       {open && (
-        <div className="absolute bottom-6 left-1/2 z-50 w-56 -translate-x-1/2 rounded-lg border border-line bg-raised p-3 text-xs text-fg shadow-xl animate-fade-in tooltip-arrow">
+        <div className="absolute bottom-6 left-1/2 z-50 w-56 -translate-x-1/2 rounded-md border border-line bg-raised p-3 text-xs text-fg animate-fade-in tooltip-arrow">
           {text}
         </div>
       )}
@@ -99,7 +99,7 @@ function Field({
       <div className="relative">
         <input
           className={cn(
-            "h-10 w-full rounded-lg border bg-raised/50 px-3 text-sm text-fg placeholder:text-muted/50",
+            "h-10 w-full rounded-md border bg-raised/50 px-3 text-sm text-fg placeholder:text-muted/50",
             "transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
             error ? "border-bad focus-visible:ring-bad" : "border-line hover:border-muted/60",
             showToggle && "pr-10",
@@ -309,9 +309,9 @@ export default function LoginPage() {
   return (
     <div className="flex min-h-screen bg-bg">
       {/* Left decorative panel — hidden on mobile */}
-      <div className="hidden flex-col justify-between border-r border-line/50 bg-surface p-12 lg:flex lg:w-[45%]">
+      <div className="hidden flex-col justify-between border-r border-line bg-surface p-12 lg:flex lg:w-[45%]">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent/15 text-accent">
+          <div className="flex h-9 w-9 items-center justify-center rounded-md bg-accent/15 text-accent">
             ◈
           </div>
           <span className="text-lg font-semibold tracking-tight">My Day</span>
@@ -327,7 +327,7 @@ export default function LoginPage() {
               { icon: "▦", label: t("auth.featureCalendar") },
               { icon: "▲", label: t("auth.featureAnalytics") },
             ].map((f) => (
-              <div key={f.label} className="rounded-xl border border-line/50 bg-raised/40 p-4 text-center">
+              <div key={f.label} className="rounded-md border border-line bg-raised/40 p-4 text-center">
                 <div className="mb-2 text-2xl text-accent">{f.icon}</div>
                 <p className="text-xs text-muted">{f.label}</p>
               </div>
@@ -350,7 +350,7 @@ export default function LoginPage() {
           {/* Title */}
           <div>
             <div className="mb-2 flex items-center gap-2 lg:hidden">
-              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent/15 text-accent text-sm">◈</div>
+              <div className="flex h-7 w-7 items-center justify-center rounded-md bg-accent/15 text-accent text-sm">◈</div>
               <span className="font-semibold">My Day</span>
             </div>
             <h1 className="text-2xl font-semibold text-fg">
@@ -380,7 +380,7 @@ export default function LoginPage() {
                 autoComplete="one-time-code"
               />
               {totpErr && (
-                <p role="alert" className="rounded-lg bg-bad/10 px-3 py-2 text-sm text-bad">
+                <p role="alert" className="rounded-md bg-bad/10 px-3 py-2 text-sm text-bad">
                   {totpErr.message}
                 </p>
               )}
@@ -409,7 +409,7 @@ export default function LoginPage() {
               <button
                 type="button"
                 disabled
-                className="flex h-11 w-full items-center justify-center gap-3 rounded-lg border border-line bg-raised/50 text-sm font-medium text-muted opacity-60"
+                className="flex h-11 w-full items-center justify-center gap-3 rounded-md border border-line bg-raised/50 text-sm font-medium text-muted opacity-60"
               >
                 <GoogleIcon />
                 {t("auth.googleUnavailable")}
@@ -431,9 +431,9 @@ export default function LoginPage() {
 
           {/* Divider */}
           <div className="relative flex items-center gap-3">
-            <div className="flex-1 border-t border-line/50" />
+            <div className="flex-1 border-t border-line" />
             <span className="text-xs text-muted">{t("auth.orEmail")}</span>
-            <div className="flex-1 border-t border-line/50" />
+            <div className="flex-1 border-t border-line" />
           </div>
 
           {/* Email form */}
@@ -511,14 +511,14 @@ export default function LoginPage() {
 
             {/* Neutral post-registration notice (§4: no email enumeration) */}
             {registeredNotice && (
-              <p role="status" className="rounded-lg bg-good/10 px-3 py-2 text-sm text-good">
+              <p role="status" className="rounded-md bg-good/10 px-3 py-2 text-sm text-good">
                 {isDesktop ? t("auth.registerDesktopNotice") : t("auth.registerCheckInbox")}
               </p>
             )}
 
             {/* Global error */}
             {err && !err.details.length && (
-              <p role="alert" className="rounded-lg bg-bad/10 px-3 py-2 text-sm text-bad">
+              <p role="alert" className="rounded-md bg-bad/10 px-3 py-2 text-sm text-bad">
                 {err.message}
               </p>
             )}

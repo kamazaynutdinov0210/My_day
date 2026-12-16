@@ -38,7 +38,7 @@ function tileKind(
       label: t("plans.kindPriority", { level: t(`task.priority.${task.priority}` as MessageKey) }),
       className: "border-bad/40 bg-bad/10 text-bad",
     };
-  return { Icon: Square, label: t("plans.kindToDo"), className: "border-line/60 bg-raised text-muted" };
+  return { Icon: Square, label: t("plans.kindToDo"), className: "border-line bg-raised text-muted" };
 }
 
 export default function PlansPage() {
@@ -63,7 +63,7 @@ export default function PlansPage() {
     { Icon: Clock, label: t("plans.kindInProgress"), className: "border-accent/40 bg-accent/20 text-accent" },
     { Icon: Flag, label: t("plans.kindHighUrgent"), className: "border-bad/40 bg-bad/10 text-bad" },
     { Icon: Hourglass, label: t("plans.kindWaiting"), className: "border-line bg-raised text-muted" },
-    { Icon: Square, label: t("plans.kindToDoOther"), className: "border-line/60 bg-raised text-muted" },
+    { Icon: Square, label: t("plans.kindToDoOther"), className: "border-line bg-raised text-muted" },
   ];
 
   return (
@@ -73,7 +73,7 @@ export default function PlansPage() {
           <h1 className="text-3xl font-semibold tracking-tight">{t("nav.plans")}</h1>
           <p className="mt-1 text-sm text-muted">{t("plans.subtitle")}</p>
         </div>
-        <div role="group" aria-label={t("plans.filterAria")} className="flex gap-1 rounded-lg border border-line bg-surface p-1 shadow-card">
+        <div role="group" aria-label={t("plans.filterAria")} className="flex gap-1 rounded-md border border-line bg-surface p-1 shadow-card">
           {(Object.keys(FILTER_KEY) as Filter[]).map((value) => (
             <button
               key={value}
@@ -94,7 +94,7 @@ export default function PlansPage() {
       {/* Square visualization */}
       <div className="mx-auto aspect-square w-full max-w-md">
         <div
-          className="grid h-full w-full grid-cols-6 gap-1.5 rounded-xl border border-line bg-surface p-3 shadow-card"
+          className="grid h-full w-full grid-cols-6 gap-1.5 rounded-md border border-line bg-surface p-3 shadow-card"
           role="img"
           aria-label={
             tasks.isPending
@@ -144,7 +144,7 @@ export default function PlansPage() {
       <div className="mx-auto w-full max-w-md">
         <div className="mb-1.5 flex items-center justify-between text-sm">
           <span className="text-muted">{t("plans.countsLine", { count: items.length, done: doneCount })}</span>
-          <span className="font-medium tabular-nums">{t("plans.percentComplete", { progress })}</span>
+          <span className="font-medium font-mono tabular-nums">{t("plans.percentComplete", { progress })}</span>
         </div>
         <Progress value={progress} label={t("plans.completionLabel")} />
       </div>
@@ -175,7 +175,7 @@ export default function PlansPage() {
       {!tasks.isPending && items.length > 0 && (
         <section aria-label={t("plans.listLabel")} className="mx-auto w-full max-w-2xl">
           <h2 className="mb-2 text-sm font-medium text-muted">{t("plans.listLabel")}</h2>
-          <ul className="divide-y divide-line/60 rounded-xl border border-line bg-surface shadow-card">
+          <ul className="divide-y divide-line rounded-md border border-line bg-surface shadow-card">
             {items.map((task) => (
               <li key={task.id} className="flex items-center gap-2.5 px-4 py-2.5 text-sm">
                 <span className="min-w-0 flex-1 truncate font-medium">{task.title}</span>

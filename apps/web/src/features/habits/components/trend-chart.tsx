@@ -19,7 +19,7 @@ export function HabitTrendChart({ daily }: { daily: HabitStatsResponse["daily"] 
   );
 
   return (
-    <section className="rounded-xl border border-line bg-surface p-4 shadow-card" aria-label={t("habits.trendTitle")}>
+    <section className="rounded-md border border-line bg-surface p-4 shadow-card" aria-label={t("habits.trendTitle")}>
       <h2 className="mb-3 text-base font-medium">{t("habits.trendTitle")}</h2>
       <div className="h-56 w-full">
         <ResponsiveContainer width="100%" height="100%">

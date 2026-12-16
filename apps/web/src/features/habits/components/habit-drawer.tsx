@@ -101,8 +101,8 @@ export function HabitDrawer() {
   return (
     <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label={isNew ? t("habits.drawerNew") : t("habits.drawerEdit")}>
       <button type="button" className="absolute inset-0 bg-black/40" aria-label={t("habits.cancel")} onClick={close} />
-      <aside className="relative flex h-full w-full max-w-md flex-col overflow-y-auto bg-surface shadow-xl">
-        <header className="flex items-center justify-between border-b border-line/50 px-5 py-4">
+      <aside className="relative flex h-full w-full max-w-md flex-col overflow-y-auto bg-surface">
+        <header className="flex items-center justify-between border-b border-line px-5 py-4">
           <h2 className="text-lg font-semibold">{isNew ? t("habits.drawerNew") : t("habits.drawerEdit")}</h2>
           <Button variant="ghost" size="sm" onClick={close} aria-label={t("habits.cancel")}>
             ✕
@@ -201,7 +201,7 @@ export function HabitDrawer() {
           </div>
 
           {editing && editing !== "new" && (
-            <div className="flex flex-col gap-2 border-t border-line/50 pt-4">
+            <div className="flex flex-col gap-2 border-t border-line pt-4">
               <div className="flex gap-2">
                 <Button
                   type="button"
@@ -228,11 +228,11 @@ export function HabitDrawer() {
         </form>
 
         {/* Manage / reorder list */}
-        <section className="border-t border-line/50 px-5 py-4" aria-label={t("habits.manage")}>
+        <section className="border-t border-line px-5 py-4" aria-label={t("habits.manage")}>
           <h3 className="mb-2 text-sm font-semibold">{t("habits.manage")}</h3>
           <ul className="space-y-1">
             {sorted.map((h: Habit) => (
-              <li key={h.id} className="flex items-center gap-2 rounded-md border border-line/50 px-2 py-1.5 text-sm">
+              <li key={h.id} className="flex items-center gap-2 rounded-md border border-line px-2 py-1.5 text-sm">
                 <span
                   className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded text-xs"
                   style={{ backgroundColor: `${h.color}22`, color: h.color }}

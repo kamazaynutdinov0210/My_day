@@ -49,7 +49,7 @@ export function ToastProvider({ children, dismissLabel = "Dismiss" }: { children
           <div
             key={t.id}
             role={t.tone === "error" ? "alert" : "status"}
-            className="animate-toast-in pointer-events-auto flex items-start gap-2.5 rounded-xl border border-line bg-raised px-3.5 py-3 shadow-pop"
+            className="animate-toast-in pointer-events-auto flex items-start gap-2.5 rounded-md border border-line bg-raised px-3 py-2.5 shadow-pop"
           >
             {TONE_ICON[t.tone]}
             <div className="min-w-0 flex-1">

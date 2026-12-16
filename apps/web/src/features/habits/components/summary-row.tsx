@@ -24,7 +24,7 @@ function RingGauge({ value, label, sub }: { value: number | null; label: string;
             className="stroke-accent transition-all duration-500"
           />
         </svg>
-        <span className="absolute inset-0 flex items-center justify-center text-sm font-semibold tabular-nums">
+        <span className="absolute inset-0 flex items-center justify-center text-sm font-semibold font-mono tabular-nums">
           {value === null ? "—" : `${pct}%`}
         </span>
       </div>
@@ -52,7 +52,7 @@ function WeeklyBars({ weekly }: { weekly: HabitStatsResponse["weekly"] }) {
                 style={{ height: `${Math.max(h, 4)}%`, minHeight: 4 }}
                 title={w.completionRate === null ? "—" : `${Math.round(w.completionRate * 100)}%`}
               />
-              <span className="text-[10px] tabular-nums text-muted">
+              <span className="text-[10px] font-mono tabular-nums text-muted">
                 {w.completionRate === null ? "—" : `${Math.round(w.completionRate * 100)}%`}
               </span>
             </div>
@@ -74,18 +74,18 @@ export function HabitSummaryRow({ stats }: { stats: HabitStatsResponse }) {
 
   return (
     <section className="grid gap-4 md:grid-cols-3" aria-label={t("habits.monthOverall")}>
-      <div className="rounded-lg border border-line bg-surface p-4">
+      <div className="rounded-md border border-line bg-surface p-4">
         <RingGauge
           value={stats.overallCompletionRate}
           label={t("habits.monthOverall")}
           sub={t("habits.completedCount", { completed: completedTotal, scheduled: scheduledTotal })}
         />
       </div>
-      <div className="rounded-lg border border-line bg-surface p-4">
+      <div className="rounded-md border border-line bg-surface p-4">
         <p className="mb-2 text-sm font-medium">{t("habits.weekBars")}</p>
         <WeeklyBars weekly={stats.weekly} />
       </div>
-      <div className="rounded-lg border border-line bg-surface p-4">
+      <div className="rounded-md border border-line bg-surface p-4">
         <RingGauge
           value={todayRate}
           label={t("habits.bestStreak")}

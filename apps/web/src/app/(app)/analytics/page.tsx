@@ -71,7 +71,7 @@ export default function AnalyticsPage() {
               : t("analytics.subtitleEmpty")}
           </p>
         </div>
-        <div role="group" aria-label={t("analytics.timeRangeLabel")} className="flex flex-wrap gap-1 rounded-lg border border-line bg-surface p-1 shadow-card">
+        <div role="group" aria-label={t("analytics.timeRangeLabel")} className="flex flex-wrap gap-1 rounded-md border border-line bg-surface p-1 shadow-card">
           {PRESETS.map((value) => (
             <button
               key={value}
@@ -120,7 +120,7 @@ export default function AnalyticsPage() {
                     <p className="text-xs font-medium tracking-wide text-muted uppercase">{s.label}</p>
                     <s.icon className={cn("h-4 w-4 shrink-0", s.tone)} aria-hidden />
                   </div>
-                  <p className="mt-1.5 text-2xl font-semibold tabular-nums">{s.value}</p>
+                  <p className="mt-1.5 text-2xl font-semibold font-mono tabular-nums">{s.value}</p>
                 </CardContent>
               </Card>
             ))}
@@ -201,10 +201,10 @@ export default function AnalyticsPage() {
                         </thead>
                         <tbody>
                           {trend.map((d) => (
-                            <tr key={d.date} className="border-b border-line/50">
-                              <td className="px-2 py-1.5 tabular-nums">{d.date}</td>
-                              <td className="px-2 py-1.5 tabular-nums">{d.completedTasks}</td>
-                              <td className="px-2 py-1.5 tabular-nums">{d.focusMinutes}</td>
+                            <tr key={d.date} className="border-b border-line">
+                              <td className="px-2 py-1.5 font-mono tabular-nums">{d.date}</td>
+                              <td className="px-2 py-1.5 font-mono tabular-nums">{d.completedTasks}</td>
+                              <td className="px-2 py-1.5 font-mono tabular-nums">{d.focusMinutes}</td>
                             </tr>
                           ))}
                         </tbody>
@@ -231,9 +231,9 @@ export default function AnalyticsPage() {
                       data.habitCompletionRate === null ? "—" : `${Math.round(data.habitCompletionRate * 100)}%`,
                     ],
                   ].map(([label, value]) => (
-                    <div key={label} className="flex items-center justify-between gap-3 border-b border-line/50 pb-2 last:border-0 last:pb-0">
+                    <div key={label} className="flex items-center justify-between gap-3 border-b border-line pb-2 last:border-0 last:pb-0">
                       <dt className="text-muted">{label}</dt>
-                      <dd className="font-medium tabular-nums">{value}</dd>
+                      <dd className="font-medium font-mono tabular-nums">{value}</dd>
                     </div>
                   ))}
                 </dl>
@@ -251,7 +251,7 @@ export default function AnalyticsPage() {
                       <div key={p.projectId}>
                         <div className="mb-1 flex items-center justify-between gap-2 text-xs">
                           <span className="truncate text-muted">{p.name}</span>
-                          <span className="shrink-0 font-medium tabular-nums">{p.progressPercent}%</span>
+                          <span className="shrink-0 font-medium font-mono tabular-nums">{p.progressPercent}%</span>
                         </div>
                         <Progress value={p.progressPercent} label={t("projects.progressOf", { name: p.name })} />
                       </div>

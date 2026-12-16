@@ -15,10 +15,10 @@ export function LegalPage({ kind }: { kind: LegalKind }) {
 
   return (
     <main className="min-h-screen bg-bg text-fg">
-      <header className="border-b border-line/50 bg-surface">
+      <header className="border-b border-line bg-surface">
         <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-4 px-5 py-4 md:px-8">
           <Link href="/" className="flex items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
-            <span aria-hidden className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent/15 text-sm text-accent">◈</span>
+            <span aria-hidden className="flex h-8 w-8 items-center justify-center rounded-md bg-accent/15 text-sm text-accent">◈</span>
             <span className="font-semibold tracking-tight">My Day</span>
           </Link>
           <LanguageSwitcher />
@@ -50,7 +50,7 @@ export function LegalPage({ kind }: { kind: LegalKind }) {
           ))}
         </div>
 
-        <nav className="mt-10 flex flex-wrap items-center gap-3 border-t border-line/50 pt-6 text-sm">
+        <nav className="mt-10 flex flex-wrap items-center gap-3 border-t border-line pt-6 text-sm">
           <Link
             href={kind === "privacy" ? "/terms" : "/privacy"}
             className="rounded-md text-accent underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"

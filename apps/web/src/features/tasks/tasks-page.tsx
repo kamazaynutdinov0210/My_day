@@ -63,7 +63,7 @@ export function TasksPage() {
         </Button>
       </header>
 
-      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-surface p-3 shadow-card">
+      <div className="flex flex-wrap items-center gap-3 rounded-md border border-line bg-surface p-3 shadow-card">
         <div role="group" aria-label={t("tasks.tabGroup")} className="flex rounded-md border border-line p-0.5">
           {TABS.map((tabKey) => (
             <button key={tabKey} type="button" aria-pressed={tab === tabKey} onClick={() => { setTab(tabKey); setPage(1); }}
@@ -83,7 +83,7 @@ export function TasksPage() {
           onChange={(e) => { setSearchInput(e.target.value); setPage(1); }} />
       </div>
 
-      <section aria-label={t("tasks.listLabel")} aria-busy={tasks.isFetching} className="rounded-xl border border-line bg-surface p-5 shadow-card">
+      <section aria-label={t("tasks.listLabel")} aria-busy={tasks.isFetching} className="rounded-md border border-line bg-surface p-4 shadow-card">
         {tasks.isPending && (
           <div className="space-y-3"><Skeleton className="h-6" /><Skeleton className="h-6" /><Skeleton className="h-6 w-2/3" /></div>
         )}
@@ -143,7 +143,7 @@ function TaskRow({ task, tz, dateLocale, onOpen }: { task: Task; tz: string; dat
         </Badge>
       )}
       {task.dueDate && (
-        <span className={cn("shrink-0 tabular-nums", overdue ? "text-bad" : "text-muted")}>
+        <span className={cn("shrink-0 font-mono tabular-nums", overdue ? "text-bad" : "text-muted")}>
           {overdue && <span className="sr-only">{t("tasks.overduePrefix")}</span>}
           {formatDueDate(task.dueDate, tz, dateLocale)}
         </span>
@@ -167,7 +167,7 @@ function TaskDialog({ target, tz, onClose }: { target: Task | "new" | null; tz: 
   return (
     <dialog ref={ref} aria-labelledby="task-dialog-title" onClose={onClose}
       onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
-      className="animate-pop-in m-auto w-[min(32rem,calc(100vw-2rem))] rounded-xl border border-line bg-surface p-0 text-fg shadow-dialog backdrop:bg-black/60">
+      className="animate-pop-in m-auto w-[min(32rem,calc(100vw-2rem))] rounded-md border border-line bg-surface p-0 text-fg shadow-dialog backdrop:bg-black/60">
       {target && <TaskForm key={target === "new" ? "new" : target.id} task={target === "new" ? null : target} tz={tz} onDone={onClose} />}
     </dialog>
   );

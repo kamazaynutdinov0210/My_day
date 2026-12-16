@@ -1,4 +1,4 @@
-# Design System Master File
+# Design System Master File — My Day
 
 > **LOGIC:** When building a specific page, first check `design-system/pages/[page-name].md`.
 > If that file exists, its rules **override** this Master file.
@@ -7,71 +7,125 @@
 ---
 
 **Project:** My Day
-**Generated:** 2026-12-13 00:17:30
-**Category:** Productivity Tool
-**Design Dials:** Variance 3/10 (Centered / Minimal) | Motion 3/10 (Subtle) | Density 6/10 (Standard)
+**Aesthetic:** RustyFiles / Zed (GPUI) — near-black flat surfaces, 1 px hairlines, dense rows, ~5 px radii, monospace metadata, cool + warm amber accent
+**Design Dials:** Variance 3/10 (Calm / Tool-like) | Motion 3/10 (Subtle) | Density 8/10 (Dense)
 
 ---
 
 ## Global Rules
 
+### Aesthetic Principles
+
+1. **Flat, not glassy.** Solid `surface` / `raised` backgrounds. No `.glass` utility, no backdrop blur panels, no soft drop shadows.
+2. **Hairlines everywhere.** Panels, rows, headers, and dividers use 1 px `border-line` (`--line`) borders. Elevation is expressed as a 1 px ring, not a blur.
+3. **Dense by default.** Navigation items ~27 px, list rows 32–34 px, card headers ~33 px. Tight padding (`p-4`), compact gaps (`gap-1`–`gap-3`).
+4. **Small radii.** Base radius `--radius: 5px` (Tailwind `rounded-md`, 6 px, is the practical ceiling). Never `rounded-xl` / `rounded-lg` for surfaces.
+5. **Monospace metadata.** Numbers, times, counts, streaks, percentages, badges, and KPIs use the system monospace stack with `tabular-nums` (`font-mono tabular-nums`, utility `.num`). Prose, labels, and headings stay system sans.
+6. **Two accents, one switch.** Cool blue (default) and warm amber are user-switchable via `[data-accent="amber"]` on `<html>`, persisted in `localStorage` (`my-day:accent`). Nothing else changes.
+7. **Fully offline.** System font stacks only, zero downloaded fonts, zero external CDN/network requests. The Electron desktop client loads this same UI.
+
 ### Color Palette
 
-| Role | Hex | CSS Variable |
-|------|-----|--------------|
-| Primary | `#0D9488` | `--color-primary` |
-| On Primary | `#000000` | `--color-on-primary` |
-| Secondary | `#14B8A6` | `--color-secondary` |
-| On Secondary | `#0F172A` | `--color-on-secondary` |
-| Accent/CTA | `#EA580C` | `--color-accent` |
-| On Accent/CTA | `#000000` | `--color-on-accent` |
-| Background | `#F0FDFA` | `--color-background` |
-| Foreground | `#134E4A` | `--color-foreground` |
-| Card | `#FFFFFF` | `--color-card` |
-| Card Foreground | `#134E4A` | `--color-card-foreground` |
-| Muted | `#E8F1F4` | `--color-muted` |
-| Muted Foreground | `#475569` | `--color-muted-foreground` |
-| Border | `#99F6E4` | `--color-border` |
-| Destructive | `#DC2626` | `--color-destructive` |
-| On Destructive | `#FFFFFF` | `--color-on-destructive` |
-| Ring | `#0D9488` | `--color-ring` |
+Tokens are CSS custom properties with `R G B` channels so Tailwind can apply opacity modifiers (`rgb(var(--token) / <alpha-value>)`).
 
-**Color Notes:** Teal focus + action orange [Accent adjusted from #F97316]
+#### Dark theme (default) — `:root, [data-theme="dark"]`
+
+| Role | CSS Variable | Channels (R G B) | Hex |
+|------|--------------|------------------|-----|
+| Background | `--bg` | `11 11 13` | `#0B0B0D` |
+| Surface | `--surface` | `17 17 20` | `#111114` |
+| Raised | `--raised` | `23 23 26` | `#17171A` |
+| Line (hairline) | `--line` | `34 47 68` | `#222F44` |
+| Foreground | `--fg` | `226 234 247` | `#E2EAF7` |
+| Muted foreground | `--muted` | `131 151 182` | `#8397B6` |
+| Accent (cool, default) | `--accent` | `96 165 250` | `#60A5FA` |
+| Accent foreground | `--accent-fg` | `255 255 255` | `#FFFFFF` |
+| Accent (amber override) | `--accent` | `214 171 96` | `#D6AB60` |
+| Accent foreground (amber) | `--accent-fg` | `24 16 4` | `#181004` |
+| Good | `--good` | `92 200 145` | `#5CC891` |
+| Bad | `--bad` | `237 107 101` | `#ED6B65` |
+| Warn | `--warn` | `242 184 78` | `#F2B84E` |
+
+#### Light theme — `[data-theme="light"]`
+
+| Role | CSS Variable | Channels (R G B) | Hex |
+|------|--------------|------------------|-----|
+| Background | `--bg` | `244 247 251` | `#F4F7FB` |
+| Surface | `--surface` | `255 255 255` | `#FFFFFF` |
+| Raised | `--raised` | `232 239 248` | `#E8EFF8` |
+| Line (hairline) | `--line` | `209 219 234` | `#D1DBEA` |
+| Foreground | `--fg` | `13 23 42` | `#0D172A` |
+| Muted foreground | `--muted` | `76 93 122` | `#4C5D7A` |
+| Accent (cool, default) | `--accent` | `37 99 235` | `#2563EB` |
+| Accent foreground | `--accent-fg` | `255 255 255` | `#FFFFFF` |
+| Accent (amber override) | `--accent` | `146 96 20` | `#926014` |
+| Accent foreground (amber) | `--accent-fg` | `255 255 255` | `#FFFFFF` |
+| Good | `--good` | `22 122 82` | `#167A52` |
+| Bad | `--bad` | `190 45 41` | `#BE2D29` |
+| Warn | `--warn` | `168 108 14` | `#A86C0E` |
+
+#### Accent switching
+
+```css
+/* Default (cool) lives in :root / [data-theme="dark"] / [data-theme="light"] */
+[data-accent="amber"] {
+  --accent: 214 171 96;
+  --accent-fg: 24 16 4;
+}
+[data-accent="amber"][data-theme="light"] {
+  --accent: 146 96 20;
+  --accent-fg: 255 255 255;
+}
+```
+
+- Default cool state: attribute unset (or empty) — no override.
+- Amber state: `document.documentElement.dataset.accent = "amber"`.
+- Persistence: `localStorage["my-day:accent"]` (`"cool"` | `"amber"`).
+- Controls: Settings → Profile → Accent select, and the top-bar palette toggle button.
 
 ### Typography
 
-- **Heading Font:** Plus Jakarta Sans
-- **Body Font:** Plus Jakarta Sans
-- **Mood:** friendly, modern, saas, clean, approachable, professional
-- **Google Fonts:** [Plus Jakarta Sans + Plus Jakarta Sans](https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap)
-
-**CSS Import:**
-```css
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
-```
+- **Heading / Body / UI Font:** Inter, locally bundled as woff2 via `next/font/local` (`--font-sans`, weights 400 & 600), with system fallbacks `system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`.
+- **Metadata / Code Font:** System monospace stack — `"SFMono-Regular", Menlo, Consolas, monospace` (`fontFamily.mono` in `tailwind.config.ts`).
+- **No external fonts.** No Google Fonts import, no CDN fetches — the Inter woff2 files ship locally so the Electron desktop build stays fully offline.
+- **Metadata class:** `.num` / `font-mono tabular-nums` — apply to numbers, times, counts, streaks, percentages, badges, KPIs.
+- **Prose class:** inherited sans — headings, labels, body copy.
 
 ### Spacing Variables
 
-*Density: 6/10 — Standard*
+*Density: 8/10 — Dense*
 
 | Token | Value | Usage |
 |-------|-------|-------|
-| `--space-xs` | `4px` / `0.25rem` | Tight gaps |
-| `--space-sm` | `8px` / `0.5rem` | Icon gaps, inline spacing |
-| `--space-md` | `16px` / `1rem` | Standard padding |
-| `--space-lg` | `24px` / `1.5rem` | Section padding |
-| `--space-xl` | `32px` / `2rem` | Large gaps |
-| `--space-2xl` | `48px` / `3rem` | Section margins |
-| `--space-3xl` | `64px` / `4rem` | Hero padding |
+| `--space-xs` | `4px` / `0.25rem` | Tight gaps, icon gaps |
+| `--space-sm` | `8px` / `0.5rem` | Row gaps, inline spacing |
+| `--space-md` | `12–16px` | Standard panel/card padding (`p-3`–`p-4`) |
+| `--space-lg` | `20–24px` | Section padding |
+| `--space-xl` | `32px` / `2rem` | Page section gaps |
 
-### Shadow Depths
+**Density targets:** nav item ≈ 27 px; list row 32–34 px; card header ≈ 33 px.
 
-| Level | Value | Usage |
+### Radii
+
+| Token | Value | Usage |
 |-------|-------|-------|
-| `--shadow-sm` | `0 1px 2px rgba(0,0,0,0.05)` | Subtle lift |
-| `--shadow-md` | `0 4px 6px rgba(0,0,0,0.1)` | Cards, buttons |
-| `--shadow-lg` | `0 10px 15px rgba(0,0,0,0.1)` | Modals, dropdowns |
-| `--shadow-xl` | `0 20px 25px rgba(0,0,0,0.15)` | Hero images, featured cards |
+| `--radius` | `5px` | Base radius for surfaces and controls |
+| `rounded-md` | `6px` | Cards, panels, dialogs, inputs, buttons, menu items |
+| `rounded-full` | `9999px` | Status dots, progress bars, avatars, small pills |
+
+Never use `rounded-xl` (12 px) or `rounded-lg` (8 px) on panels/cards.
+
+### Shadow Depths (Flattened)
+
+Elevation is a 1 px hairline ring, not a blur:
+
+| Token | Value | Usage |
+|-------|-------|-------|
+| `--shadow-card` | `0 0 0 1px rgb(255 255 255 / 0.02)` | Card hairline reinforcement |
+| `--shadow-pop` | `0 0 0 1px rgb(255 255 255 / 0.03)` | Popovers / menus |
+| `--shadow-dialog` | `0 0 0 1px rgb(255 255 255 / 0.04)` | Dialogs / drawers |
+
+Light theme equivalents use `rgb(15 23 42 / 0.06–0.10)`. No `shadow-xl`, no blurred drop shadows.
 
 ---
 
@@ -82,152 +136,180 @@
 ```css
 /* Primary Button */
 .btn-primary {
-  background: #EA580C;
-  color: white;
-  padding: 12px 24px;
-  border-radius: 8px;
-  font-weight: 600;
-  transition: all 200ms ease;
+  background: rgb(var(--accent));
+  color: rgb(var(--accent-fg));
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 6px;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  transition: background-color 150ms ease;
   cursor: pointer;
 }
 
-.btn-primary:hover {
-  opacity: 0.9;
-  transform: translateY(-1px);
-}
+.btn-primary:hover { opacity: 0.9; }
 
-/* Secondary Button */
-.btn-secondary {
+/* Outline / Secondary Button */
+.btn-outline {
   background: transparent;
-  color: #0D9488;
-  border: 2px solid #0D9488;
-  padding: 12px 24px;
-  border-radius: 8px;
-  font-weight: 600;
-  transition: all 200ms ease;
+  color: rgb(var(--fg));
+  border: 1px solid rgb(var(--line));
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 6px;
+  transition: background-color 150ms ease;
   cursor: pointer;
 }
+
+.btn-outline:hover { background: rgb(var(--raised)); }
 ```
+
+Sizes: sm `h-8 px-3 text-xs`, md `h-10 px-4`, lg `h-11 px-5`, icon `h-9 w-9`.
+Focus: `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`.
 
 ### Cards
 
 ```css
 .card {
-  background: #F0FDFA;
-  border-radius: 12px;
-  padding: 24px;
-  box-shadow: var(--shadow-md);
-  transition: all 200ms ease;
-  cursor: pointer;
-}
-
-.card:hover {
-  box-shadow: var(--shadow-lg);
-  transform: translateY(-2px);
+  background: rgb(var(--surface));
+  border: 1px solid rgb(var(--line));
+  border-radius: 6px;
+  padding: 16px;
+  box-shadow: var(--shadow-card); /* 1px hairline, not a blur */
 }
 ```
+
+No hover lift/transform. Card headers: `flex flex-col gap-1 p-4 pb-2.5` (~33 px tall).
 
 ### Inputs
 
 ```css
 .input {
-  padding: 12px 16px;
-  border: 1px solid #E2E8F0;
-  border-radius: 8px;
-  font-size: 16px;
-  transition: border-color 200ms ease;
+  height: 40px;
+  width: 100%;
+  background: rgb(var(--bg));
+  color: rgb(var(--fg));
+  border: 1px solid rgb(var(--line));
+  border-radius: 6px;
+  padding: 0 12px;
+  font-size: 14px;
+  transition: border-color 150ms ease;
 }
 
-.input:focus {
-  border-color: #0D9488;
-  outline: none;
-  box-shadow: 0 0 0 3px #0D948820;
+.input:focus-visible {
+  outline: 2px solid rgb(var(--accent));
+  outline-offset: 2px;
 }
+
+.input[aria-invalid="true"] { border-color: rgb(var(--bad)); }
 ```
 
-### Modals
+### Modals / Dialogs
 
 ```css
-.modal-overlay {
-  background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(4px);
+.modal {
+  background: rgb(var(--surface));
+  border: 1px solid rgb(var(--line));
+  border-radius: 6px;
+  padding: 16px;
+  box-shadow: var(--shadow-dialog); /* 1px hairline */
 }
 
-.modal {
-  background: white;
-  border-radius: 16px;
-  padding: 32px;
-  box-shadow: var(--shadow-xl);
-  max-width: 500px;
-  width: 90%;
+.modal-overlay {
+  background: rgb(0 0 0 / 0.62); /* no blur */
 }
 ```
+
+### Badges
+
+```css
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+```
+
+Tones: accent / good / bad / warn / muted / outline — color is never the only signal.
 
 ---
 
 ## Style Guidelines
 
-**Style:** Minimalism & Swiss Style
+**Style:** RustyFiles / Zed (GPUI) — flat, dense, hairline-driven productivity tool
 
-**Keywords:** Clean, simple, spacious, functional, white space, high contrast, geometric, sans-serif, grid-based, essential
+**Keywords:** Near-black, flat, 1px hairline, dense, compact, monospace metadata, tiny radii, high contrast, tool-like, no glass, no blur
 
-**Best For:** Enterprise apps, dashboards, documentation sites, SaaS platforms, professional tools
+**Best For:** Personal productivity apps, desktop-class tool UIs, offline local-first applications
 
-**Key Effects:** Subtle hover (200-250ms), smooth transitions, sharp shadows if any, clear type hierarchy, fast loading
+**Key Effects:** 150 ms color transitions, subtle 180–250 ms fade/pop entrance animations, 2 px accent focus ring, `prefers-reduced-motion` respected
 
 ### Page Pattern
 
-**Pattern Name:** Product Demo + Features
+**Pattern Name:** Tool-first workspace
 
-- **Conversion Strategy:** Use an interactive demo only when it explains value better than static media. Provide captions, transcript, visible play/pause controls, and a non-video fallback; do not autoplay under reduced motion. Pause media when offscreen or hidden and keep the final product state available as static content.
-- **CTA Placement:** Video center + CTA right/bottom
-- **Section Order:** Hero > Product video/mockup (center) > Feature breakdown per section > Comparison (optional) > CTA
+- **Layout:** Fixed dense sidebar (`w-64`, collapsible to icon rail), sticky 48 px top bar with breadcrumbs, ⌘K palette trigger, theme toggle, accent toggle, notifications, account menu.
+- **Content:** Max-width content column with `gap-5`/`gap-6`, dense cards and lists separated by 1 px hairlines.
+- **Navigation:** Grouped sidebar (Workspace / Insights), active item uses `bg-raised` + `font-medium`, icons tinted `text-accent` when active.
 
 ---
 
 ## Motion
 
-**Scroll Reveal** (Subtle) — Trigger: scroll (viewport enter) | Duration: 300-400ms | Easing: `power1.out`
+**Style tier:** Subtle (3/10)
 
-```js
-gsap.from(el, { opacity: 0, y: 12, duration: 0.35, ease: 'power1.out', scrollTrigger: { trigger: el, start: 'top 90%', toggleActions: 'play none none reverse' } });
-```
+- Entrance animations: `fade-in` (250 ms), `pop-in` (180 ms), `drawer-in` (220 ms), `toast-in` (200 ms).
+- No scroll-jacking, no parallax, no hover lifts/scales.
+- `@media (prefers-reduced-motion: reduce)` collapses all animation/transition durations to `0.01 ms`.
+- Tailwind `motion-reduce:animate-none` on skeletons, `motion-reduce:transition-none` on animated transitions.
 
-**Framework notes:** Requires the ScrollTrigger plugin registered once via gsap.registerPlugin(ScrollTrigger); Use matchMedia('(prefers-reduced-motion: reduce)') to skip non-essential motion and render the final state immediately
+---
 
-- ✅ Keep the y offset small (8-16px) so it reads as a fade, not a slide
-- ❌ Don't reveal below-the-fold content needed for SEO/crawlers as invisible-by-default without a no-JS fallback
-- ⚡ toggleActions 'play none none reverse' avoids re-triggering on every scroll direction change
+## Accessibility
+
+- **WCAG AA contrast per theme** (verified in both dark and light palettes, for both cool and amber accents).
+- **Focus rings:** global `*:focus-visible { outline: 2px solid rgb(var(--accent)); outline-offset: 2px; }`; component-level `focus-visible:outline-accent`.
+- **Scroll padding:** `html { scroll-padding-top: 5.5rem; }` so focus is not obscured by the sticky top bar.
+- **Semantic HTML:** native `<dialog>` modals, `role="menu"` / `menuitem`, `role="progressbar"`, `aria-current="page"`, `aria-pressed`.
+- **Reduced motion:** respected globally.
+- **Status:** text labels paired with color (badges carry text; color never the only signal).
 
 ---
 
 ## Anti-Patterns (Do NOT Use)
 
-- ❌ Complex onboarding
-- ❌ Slow performance
-
-### Additional Forbidden Patterns
-
-- ❌ **Emojis as icons** — Use SVG icons (Heroicons, Lucide, Simple Icons)
-- ❌ **Missing cursor:pointer** — All clickable elements must have cursor:pointer
-- ❌ **Layout-shifting hovers** — Avoid scale transforms that shift layout
-- ❌ **Low contrast text** — Maintain 4.5:1 minimum contrast ratio
-- ❌ **Instant state changes** — Always use transitions (150-300ms)
-- ❌ **Invisible focus states** — Focus states must be visible for a11y
+- ❌ Glassmorphism / `.glass` / backdrop-blur panels
+- ❌ Soft drop shadows (`shadow-xl`, blurred elevation)
+- ❌ Large radii (`rounded-xl`, `rounded-lg`) on surfaces
+- ❌ External font CDNs or any new network dependency
+- ❌ Emojis as icons — use SVG (Lucide)
+- ❌ Missing `cursor-pointer` on clickable elements
+- ❌ Layout-shifting hover transforms
+- ❌ Low contrast text — maintain 4.5:1 minimum
+- ❌ Invisible focus states
+- ❌ Ignoring `prefers-reduced-motion`
 
 ---
 
 ## Pre-Delivery Checklist
 
-Before delivering any UI code, verify:
-
-- [ ] No emojis used as icons (use SVG instead)
-- [ ] All icons from consistent icon set (Heroicons/Lucide)
-- [ ] `cursor-pointer` on all clickable elements
-- [ ] Hover states with smooth transitions (150-300ms)
-- [ ] Light mode: text contrast 4.5:1 minimum
-- [ ] Focus states visible for keyboard navigation
+- [ ] Flat surfaces: `bg-surface` + `1px border-line`, no glass/blur/drop-shadow
+- [ ] Hairline borders on rows, cards, panels, headers
+- [ ] Dense spacing: nav ≈ 27 px, rows 32–34 px, card header ≈ 33 px
+- [ ] Radii ≤ 6 px on surfaces/controls
+- [ ] Numbers/times/counts/streaks/badges/KPIs use `font-mono tabular-nums`
+- [ ] Cool (default) + amber accent both verified; toggle persists in `localStorage`
+- [ ] Zero new network requests / external fonts (offline Electron safe)
+- [ ] WCAG AA contrast in dark + light, cool + amber
+- [ ] Visible accent-colored `:focus-visible` rings
 - [ ] `prefers-reduced-motion` respected
-- [ ] Responsive: 375px, 768px, 1024px, 1440px
-- [ ] No content hidden behind fixed navbars
-- [ ] No horizontal scroll on mobile
+- [ ] ⌘K palette, theme switching, i18n, and all existing flows intact
+- [ ] No emojis used as icons (Lucide SVG only)
+- [ ] `cursor-pointer` on all clickable elements
+- [ ] Responsive at 375 / 768 / 1024 / 1440 px; no horizontal scroll on mobile

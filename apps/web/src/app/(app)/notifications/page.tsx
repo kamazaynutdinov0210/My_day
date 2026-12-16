@@ -70,7 +70,7 @@ export default function NotificationsPage() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <div role="group" aria-label={t("notifications.filterLabel")} className="flex rounded-lg border border-line bg-surface p-1 shadow-card">
+          <div role="group" aria-label={t("notifications.filterLabel")} className="flex rounded-md border border-line bg-surface p-1 shadow-card">
             {(["all", "unread"] as const).map((f) => (
               <button
                 key={f}

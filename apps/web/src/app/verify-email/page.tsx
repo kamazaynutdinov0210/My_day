@@ -53,7 +53,7 @@ function VerifyEmailForm() {
 
   return (
     <div className="space-y-4 animate-fade-in text-center">
-      <div className={`rounded-xl border p-6 ${status === "success" ? "border-good/30 bg-good/10" : "border-bad/30 bg-bad/10"}`}>
+      <div className={`rounded-md border p-6 ${status === "success" ? "border-good/30 bg-good/10" : "border-bad/30 bg-bad/10"}`}>
         <p className="font-semibold text-fg">{status === "success" ? t("auth.verifySuccessTitle") : t("auth.verifyFailedTitle")}</p>
         <p className="mt-1.5 text-sm text-muted">{message}</p>
       </div>

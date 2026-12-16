@@ -94,7 +94,7 @@ export default function IntegrationsPage() {
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-2.5">
                     <span
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-raised text-xs font-bold text-accent"
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-raised text-xs font-bold text-accent"
                       aria-hidden
                     >
                       {c.displayName.slice(0, 2).toUpperCase()}

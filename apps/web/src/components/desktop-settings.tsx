@@ -19,7 +19,7 @@ type PendingAction =
   | { type: "remove-key" };
 
 const inputClass = "mt-1 h-10 w-full rounded-md border border-line bg-bg px-3 text-sm";
-const sectionClass = "rounded-xl border border-line/50 bg-surface p-4 space-y-3";
+const sectionClass = "rounded-md border border-line bg-surface p-4 space-y-3";
 
 function formatBytes(bytes: number, locale: string): string {
   if (!Number.isFinite(bytes) || bytes < 0) return "—";
@@ -310,7 +310,7 @@ export function DesktopSettings() {
           </Button>
         </div>
 
-        <div className="space-y-2 border-t border-line/50 pt-3">
+        <div className="space-y-2 border-t border-line pt-3">
           <h3 className="text-sm font-medium">{t("settings.backupConfigTitle")}</h3>
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" checked={autoEnabled} onChange={(e) => setAutoEnabled(e.target.checked)} />
@@ -345,7 +345,7 @@ export function DesktopSettings() {
           </Button>
         </div>
 
-        <div className="space-y-2 border-t border-line/50 pt-3">
+        <div className="space-y-2 border-t border-line pt-3">
           <h3 className="text-sm font-medium">{t("settings.backupsTitle")}</h3>
           {(backups.data ?? []).length === 0 ? (
             <p className="text-sm text-muted">{t("settings.noBackups")}</p>
@@ -354,7 +354,7 @@ export function DesktopSettings() {
               {(backups.data ?? []).map((backup) => (
                 <li
                   key={backup.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-line/50 px-3 py-2 text-sm"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-line px-3 py-2 text-sm"
                 >
                   <span>
                     {dateFmt(backup.createdAt)} · {formatBytes(backup.sizeBytes, dateLocale)}
@@ -500,7 +500,7 @@ export function DesktopSettings() {
       </section>
 
       {pending && (
-        <section className="rounded-xl border border-line/50 bg-surface p-4 space-y-3" role="alertdialog" aria-label={t("settings.confirmTitle")}>
+        <section className="rounded-md border border-line bg-surface p-4 space-y-3" role="alertdialog" aria-label={t("settings.confirmTitle")}>
           <h2 className="font-medium">{t("settings.confirmTitle")}</h2>
           <p className="text-sm text-muted">{pendingBody}</p>
           {pendingDetail && <p className="break-all text-sm">{pendingDetail}</p>}

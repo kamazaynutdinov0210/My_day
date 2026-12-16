@@ -24,7 +24,7 @@ export function StateMessage({ title, hint, action, tone = "empty", icon, align 
     <div role={tone === "error" ? "alert" : "status"}
       className={cn("flex flex-col gap-1 py-4", align === "center" ? "items-center text-center" : "items-start")}>
       {icon && (
-        <div className={cn("mb-2 flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-raised", tone === "error" ? "text-bad" : "text-accent")}>
+        <div className={cn("mb-2 flex h-10 w-10 items-center justify-center rounded-md border border-line bg-raised", tone === "error" ? "text-bad" : "text-accent")}>
           {icon}
         </div>
       )}

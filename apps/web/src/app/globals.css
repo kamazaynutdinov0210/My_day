@@ -3,68 +3,92 @@
 @tailwind utilities;
 
 /* ═══════════════════════════════════════════════════════════════════
-   MY DAY — DESIGN TOKENS
-   Source of truth: design-system/my-day/MASTER.md (UI UX Pro Max,
-   Minimalism & Swiss Style, variance 3 / motion 3 / density 6),
-   adapted to the existing brand identity (deep navy neutrals +
-   amber-gold accent) with contrast verified per theme.
-   Channels are "R G B" so Tailwind can apply opacity modifiers.
+   MY DAY — DESIGN TOKENS (RustyFiles / Zed GPUI aesthetic)
+   Near-black flat surfaces, 1px hairlines, dense rows, ~5px radii,
+   cool + warm amber accent (user-switchable), monospace metadata.
+   System fonts only — zero network deps for Electron desktop.
    ═══════════════════════════════════════════════════════════════════ */
 
+/* ───────────────────────── Base color variables ───────────────────────── */
+:root {
+  /* Base radius for all rounded elements (~5px) */
+  --radius: 5px;
+
+  /* Font stacks — system monospace only (--font-sans is provided by the locally bundled Inter via next/font) */
+  --font-mono: "SFMono-Regular", Menlo, Consolas, monospace;
+}
+
+/* ───────────────────────── Dark theme (default) ───────────────────────── */
 :root,
 [data-theme="dark"] {
-  /* Backgrounds — subtle 3-step surface ladder */
-  --bg:      9 13 22;
-  --surface: 13 19 30;
-  --raised:  20 28 43;
-  --line:    34 47 68;
+  /* Backgrounds — near-black 3-step surface ladder */
+  --bg:       11 11 13;
+  --surface:  17 17 20;
+  --raised:   23 23 26;
+  --line:     34 47 68;
 
-  /* Text — muted brightened for WCAG AA on raised surfaces */
-  --fg:    226 234 247;
-  --muted: 131 151 182;
+  /* Text — WCAG AA on near-black */
+  --fg:       226 234 247;
+  --muted:    131 151 182;
 
-  /* Accent (amber-gold) */
-  --accent:    214 171 96;
-  --accent-fg: 24 16 4;
+  /* Cool accent (default) — muted cyan/blue */
+  --accent:    96 165 250;
+  --accent-fg: 255 255 255;
 
   /* Semantic */
-  --good: 92 200 145;
-  --bad:  237 107 101;
-  --warn: 242 184 78;
+  --good:  92 200 145;
+  --bad:   237 107 101;
+  --warn:  242 184 78;
 
-  --shadow-card:   0 1px 2px rgb(0 0 0 / 0.35);
-  --shadow-pop:    0 12px 32px rgb(0 0 0 / 0.45);
-  --shadow-dialog: 0 24px 64px rgb(0 0 0 / 0.55);
+  /* Flattened shadows — hairline only, near-zero opacity */
+  --shadow-card:   0 0 0 1px rgb(255 255 255 / 0.02);
+  --shadow-pop:    0 0 0 1px rgb(255 255 255 / 0.03);
+  --shadow-dialog: 0 0 0 1px rgb(255 255 255 / 0.04);
 
   color-scheme: dark;
 }
 
+/* ───────────────────────── Light theme ───────────────────────── */
 [data-theme="light"] {
-  --bg:      244 247 251;
-  --surface: 255 255 255;
-  --raised:  232 239 248;
-  --line:    209 219 234;
+  --bg:       244 247 251;
+  --surface:  255 255 255;
+  --raised:   232 239 248;
+  --line:     209 219 234;
 
-  --fg:    13 23 42;
-  --muted: 76 93 122;
+  --fg:       13 23 42;
+  --muted:    76 93 122;
 
-  --accent:    146 96 20;
+  /* Cool accent for light — same hue, adjusted for light bg */
+  --accent:    37 99 235;
   --accent-fg: 255 255 255;
 
-  --good: 22 122 82;
-  --bad:  190 45 41;
-  --warn: 168 108 14;
+  --good:  22 122 82;
+  --bad:   190 45 41;
+  --warn:  168 108 14;
 
-  --shadow-card:   0 1px 2px rgb(15 23 42 / 0.06), 0 1px 3px rgb(15 23 42 / 0.05);
-  --shadow-pop:    0 12px 32px rgb(15 23 42 / 0.13);
-  --shadow-dialog: 0 24px 64px rgb(15 23 42 / 0.18);
+  --shadow-card:   0 0 0 1px rgb(15 23 42 / 0.06);
+  --shadow-pop:    0 0 0 1px rgb(15 23 42 / 0.08);
+  --shadow-dialog: 0 0 0 1px rgb(15 23 42 / 0.1);
 
   color-scheme: light;
 }
 
-/* ───────────────────────── Base ───────────────────────── */
+/* ───────────────────────── Amber accent override ─────────────────────────
+   Applied via [data-accent="amber"] on <html> — persists in localStorage. */
+[data-accent="amber"] {
+  --accent:    214 171 96;
+  --accent-fg: 24 16 4;
+}
+
+/* Light amber variant — better contrast on light surfaces */
+[data-accent="amber"][data-theme="light"] {
+  --accent:    146 96 20;
+  --accent-fg: 255 255 255;
+}
+
+/* ───────────────────────── Base styles ───────────────────────── */
 html {
-  /* Keyboard focus must never hide under the sticky topbar (WCAG 2.2 focus-not-obscured). */
+  /* Keyboard focus must never hide under sticky topbar (WCAG 2.2 focus-not-obscured). */
   scroll-padding-top: 5.5rem;
 }
 
@@ -73,20 +97,25 @@ body {
   font-feature-settings: "tnum";
 }
 
-::selection {
-  background: rgb(var(--accent) / 0.35);
+/* Monospace metadata: numbers, times, counts, streaks, badges, KPIs */
+.num,
+.font-num,
+[data-mono] {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
-/* Smooth focus rings — every interactive control, including inside dialogs */
+/* Prose labels stay sans — nothing else needed (inherits font-sans) */
+
+/* Smooth focus rings — accent-colored, 2px solid, offset 2px */
 *:focus-visible {
   outline: 2px solid rgb(var(--accent));
   outline-offset: 2px;
 }
 
-/* Native <dialog> backdrop (shared by task dialog, palette, dropdowns rendered in dialogs) */
+/* Native <dialog> backdrop — subtle, no blur (flat) */
 dialog::backdrop {
   background: rgb(3 6 12 / 0.62);
-  backdrop-filter: blur(2px);
 }
 
 /* ───────────────────── Scrollbar ───────────────────────── */
@@ -95,21 +124,10 @@ dialog::backdrop {
 ::-webkit-scrollbar-thumb { background: rgb(var(--line)); border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: rgb(var(--muted) / 0.6); }
 
-/* ───────────────────── Utilities ───────────────────────── */
-.glass {
-  background: rgb(var(--surface) / 0.85);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-}
-
-.glow-accent {
-  box-shadow: 0 0 24px rgb(var(--accent) / 0.15);
-}
-
 /* ───────────────────── Animations ─────────────────────────
-   Subtle tier only (UI UX Pro Max motion dial 3): short fades/small
-   offsets, exits faster than entrances, all disabled under
-   prefers-reduced-motion below. No scroll-jacking, no parallax. */
+   Subtle tier only (motion dial 3): short fades/small offsets,
+   exits faster than entrances, all disabled under prefers-reduced-motion.
+   No scroll-jacking, no parallax. */
 @keyframes fade-in {
   from { opacity: 0; transform: translateY(6px); }
   to   { opacity: 1; transform: translateY(0); }
@@ -151,6 +169,7 @@ dialog::backdrop {
   border-top-color: rgb(var(--raised));
 }
 
+/* Respect reduced motion */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -159,7 +178,7 @@ dialog::backdrop {
   }
 }
 
-/* ───────────────────── Badge variants ───────────────────────── */
+/* ───────────────────── Badge variants (legacy — use Badge component) ───────────────────────── */
 .badge {
   @apply inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium;
 }

@@ -12,7 +12,7 @@ import { useUi } from "@/stores/ui";
 import { NAV } from "./nav";
 
 const ITEM_CLASS =
-  "flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-left text-sm text-fg transition-colors hover:bg-raised focus:bg-raised focus-visible:outline-none";
+  "flex w-full cursor-pointer items-center gap-3 rounded-md px-3 py-2 text-left text-sm text-fg transition-colors hover:bg-raised focus:bg-raised focus-visible:outline-none";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -99,7 +99,7 @@ export function CommandPalette() {
         <div
           ref={panelRef}
           onKeyDown={onKeyDown}
-          className="animate-pop-in w-[min(36rem,100%)] overflow-hidden rounded-xl border border-line bg-surface shadow-dialog"
+          className="animate-pop-in w-[min(36rem,100%)] overflow-hidden rounded-md border border-line bg-surface shadow-dialog"
         >
           <div className="flex items-center gap-2.5 border-b border-line px-4">
             <Search className="h-4 w-4 shrink-0 text-muted" aria-hidden />

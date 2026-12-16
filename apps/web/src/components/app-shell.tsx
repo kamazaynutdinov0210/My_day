@@ -4,7 +4,7 @@ import { ApiError } from "@my-day/api-client";
 import { Button, DropdownMenu, Skeleton, StateMessage, Tooltip, cn, menuItemClass } from "@my-day/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  Bell, ChevronRight, ChevronsLeft, ChevronsRight, LogOut, Menu, Moon, Search, Settings, Sun, Sunrise, X,
+  Bell, ChevronRight, ChevronsLeft, ChevronsRight, LogOut, Menu, Moon, Palette, Search, Settings, Sun, Sunrise, X,
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
@@ -20,7 +20,7 @@ import { NAV } from "./nav";
 function Logo({ collapsed = false }: { collapsed?: boolean }) {
   return (
     <span className="flex items-center gap-2.5">
-      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent text-accent-fg shadow-card">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-accent text-accent-fg shadow-card">
         <Sunrise className="h-[18px] w-[18px]" aria-hidden />
       </span>
       {!collapsed && <span className="text-[15px] font-semibold tracking-tight text-fg">My Day</span>}
@@ -42,7 +42,7 @@ function NavList({
       {NAV.map((group, gi) => (
         <div key={group.section} className={cn(gi > 0 && "mt-5")}>
           {collapsed ? (
-            gi > 0 && <div className="mx-3 mb-2 border-t border-line/60" aria-hidden />
+            gi > 0 && <div className="mx-3 mb-2 border-t border-line" aria-hidden />
           ) : (
             <p className="mb-1.5 px-2.5 text-[10px] font-semibold tracking-widest text-muted uppercase">
               {t(group.section)}
@@ -61,7 +61,7 @@ function NavList({
                   aria-label={collapsed ? t(item.label) : undefined}
                   title={collapsed ? t(item.label) : undefined}
                   className={cn(
-                    "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm transition-colors duration-150",
+                    "flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm transition-colors duration-150",
                     collapsed && "justify-center px-0",
                     "hover:bg-raised hover:text-fg",
                     active ? "bg-raised font-medium text-fg shadow-card" : "text-muted",
@@ -84,7 +84,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const qc = useQueryClient();
   const { t } = useI18n();
-  const { navOpen, setNavOpen, sidebarCollapsed, toggleSidebar, setPaletteOpen } = useUi();
+  const { navOpen, setNavOpen, sidebarCollapsed, toggleSidebar, setPaletteOpen, accent, setAccent, hydrateAccent } = useUi();
+  useEffect(() => {
+    hydrateAccent();
+  }, [hydrateAccent]);
   const me = useQuery({ queryKey: ["me"], queryFn: api.auth.me, retry: false });
   const unread = useQuery({ queryKey: ["notifications-unread"], queryFn: api.notifications.unreadCount });
 
@@ -231,13 +234,13 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Desktop sidebar */}
       <aside
         className={cn(
-          "sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-line/70 bg-surface transition-[width] duration-200 motion-reduce:transition-none md:flex",
+          "sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-line bg-surface transition-[width] duration-200 motion-reduce:transition-none md:flex",
           sidebarCollapsed ? "w-[4.25rem]" : "w-64",
         )}
       >
         <div
           className={cn(
-            "flex items-center border-b border-line/60 px-4 py-4",
+            "flex items-center border-b border-line px-4 py-3.5",
             sidebarCollapsed ? "flex-col gap-3" : "justify-between",
           )}
         >
@@ -256,7 +259,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Tooltip>
         </div>
         <NavList collapsed={sidebarCollapsed} />
-        <div className="border-t border-line/60 px-3 py-3">{userFooter(sidebarCollapsed)}</div>
+        <div className="border-t border-line px-3 py-3">{userFooter(sidebarCollapsed)}</div>
       </aside>
 
       {/* Mobile drawer */}
@@ -274,22 +277,22 @@ export function AppShell({ children }: { children: ReactNode }) {
             aria-label={t("nav.mainLabel")}
             className="animate-drawer-in absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col border-r border-line bg-surface shadow-dialog"
           >
-            <div className="flex items-center justify-between border-b border-line/60 px-4 py-3.5">
+            <div className="flex items-center justify-between border-b border-line px-4 py-3">
               <Logo />
               <Button variant="ghost" size="icon" autoFocus aria-label={t("shell.closeNav")} onClick={() => setNavOpen(false)}>
                 <X className="h-5 w-5" aria-hidden />
               </Button>
             </div>
             <NavList />
-            <div className="border-t border-line/60 px-4 py-3">{userFooter(false)}</div>
+            <div className="border-t border-line px-4 py-3">{userFooter(false)}</div>
           </aside>
         </div>
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Topbar */}
-        <header className="sticky top-0 z-30 border-b border-line/60 bg-bg/85 backdrop-blur">
-          <div className="flex h-14 items-center gap-2 px-4 sm:px-6">
+        <header className="sticky top-0 z-30 border-b border-line bg-surface">
+          <div className="flex h-12 items-center gap-2 px-4 sm:px-6">
             <Button
               variant="ghost"
               size="icon"
@@ -323,7 +326,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <button
                 type="button"
                 onClick={() => setPaletteOpen(true)}
-                className="hidden h-9 w-72 max-w-[40vw] cursor-pointer items-center gap-2.5 rounded-md border border-line bg-surface px-3 text-sm text-muted transition-colors hover:border-accent/60 hover:text-fg md:flex"
+                className="hidden h-8 w-72 max-w-[40vw] cursor-pointer items-center gap-2.5 rounded-md border border-line bg-bg px-3 text-sm text-muted transition-colors hover:border-accent/60 hover:text-fg md:flex"
               >
                 <Search className="h-4 w-4 shrink-0" aria-hidden />
                 <span className="flex-1 truncate text-left">{t("shell.searchPlaceholder")}</span>
@@ -345,6 +348,18 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </Button>
               </Tooltip>
 
+              <Tooltip label={t(accent === "amber" ? "shell.accentToCool" : "shell.accentToAmber")}>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={t(accent === "amber" ? "shell.accentToCool" : "shell.accentToAmber")}
+                  aria-pressed={accent === "amber"}
+                  onClick={() => setAccent(accent === "amber" ? "cool" : "amber")}
+                >
+                  <Palette className={cn("h-5 w-5", accent === "amber" && "text-accent")} aria-hidden />
+                </Button>
+              </Tooltip>
+
               <Link
                 href="/notifications"
                 aria-label={unreadCount > 0 ? t("shell.unreadCount", { count: unreadCount }) : t("shell.notificationsLabel")}
@@ -352,7 +367,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               >
                 <Bell className="h-5 w-5" aria-hidden />
                 {unreadCount > 0 && (
-                  <span className="absolute top-1 right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-bad px-1 text-[10px] font-semibold text-white" aria-hidden>
+                  <span className="absolute top-1 right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-bad px-1 font-mono text-[10px] font-semibold font-mono tabular-nums text-white" aria-hidden>
                     {unreadCount > 9 ? "9+" : unreadCount}
                   </span>
                 )}
@@ -366,7 +381,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   </span>
                 }
               >
-                <div className="border-b border-line/60 px-2.5 py-2">
+                <div className="border-b border-line px-2.5 py-2">
                   <p className="truncate text-sm font-medium text-fg">{me.data?.name}</p>
                   <p className="truncate text-xs text-muted">{me.data?.email}</p>
                 </div>

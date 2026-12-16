@@ -56,7 +56,7 @@ function ProposedActionCard({
   if (typeof input.description === "string" && input.description) details.push([t("ai.detailDescription"), input.description]);
 
   return (
-    <div className="mt-3 rounded-lg border border-line bg-bg/60 p-3">
+    <div className="mt-3 rounded-md border border-line bg-bg/60 p-3">
       <div className="flex flex-wrap items-center gap-2">
         <Sparkles className="h-3.5 w-3.5 text-accent" aria-hidden />
         <span className="text-xs font-semibold tracking-wide text-muted uppercase">{t(ACTION_LABEL_KEY[action.type])}</span>
@@ -192,7 +192,7 @@ export default function AiPage() {
           <div ref={scrollRef} className="flex max-h-[52dvh] min-h-40 flex-col gap-3 overflow-y-auto pr-1" aria-live="polite">
             {entries.length === 0 && (
               <div className="flex flex-1 flex-col items-center justify-center gap-3 py-6 text-center">
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent/15 text-accent">
+                <span className="flex h-11 w-11 items-center justify-center rounded-md bg-accent/15 text-accent">
                   <Bot className="h-5 w-5" aria-hidden />
                 </span>
                 <p className="max-w-sm text-sm text-muted">{t("ai.emptyHint")}</p>

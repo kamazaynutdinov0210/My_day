@@ -151,7 +151,7 @@ export function HabitsPage() {
       {!isLoading && !isError && habitRows.length > 0 && (
         <>
           {/* Matrix */}
-          <section className="overflow-hidden rounded-xl border border-line bg-surface shadow-card" aria-label={t("habits.calendarLabel", { month: monthLabel(month, dateLocale) })}>
+          <section className="overflow-hidden rounded-md border border-line bg-surface shadow-card" aria-label={t("habits.calendarLabel", { month: monthLabel(month, dateLocale) })}>
             <div className="overflow-x-auto">
               <table className="min-w-full border-collapse text-xs" role="grid">
                 <thead>
@@ -180,7 +180,7 @@ export function HabitsPage() {
                     const habitDays = days.map((d) => d.date);
                     const dailyCompleted = habitDays.filter((date) => completedByKey.get(`${habit.id}|${date}`)).length;
                     return (
-                      <tr key={habit.id} className="border-t border-line/50">
+                      <tr key={habit.id} className="border-t border-line">
                         <th scope="row" className="sticky left-0 z-10 bg-surface px-3 py-1.5 text-left">
                           <span className="flex items-center gap-2">
                             <span
@@ -229,18 +229,18 @@ export function HabitsPage() {
                             </td>
                           );
                         })}
-                        <td className="px-1 py-1 text-center tabular-nums text-muted">{dailyCompleted}</td>
+                        <td className="px-1 py-1 text-center font-mono tabular-nums text-muted">{dailyCompleted}</td>
                       </tr>
                     );
                   })}
                 </tbody>
                 <tfoot>
-                  <tr className="border-t border-line/50">
+                  <tr className="border-t border-line">
                     <th scope="row" className="sticky left-0 z-10 bg-surface px-3 py-1.5 text-left font-medium text-muted">
                       {t("habits.day")} %
                     </th>
                     {days.map((day) => (
-                      <td key={day.date} className="px-0.5 py-1 text-center tabular-nums text-muted">
+                      <td key={day.date} className="px-0.5 py-1 text-center font-mono tabular-nums text-muted">
                         {day.completionRate === null ? "—" : `${Math.round(day.completionRate * 100)}`}
                       </td>
                     ))}

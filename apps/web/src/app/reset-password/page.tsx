@@ -88,7 +88,7 @@ function ResetPasswordForm() {
   if (tokenStatus === "invalid") {
     return (
       <div className="space-y-4 animate-fade-in text-center">
-        <div className="rounded-xl border border-bad/30 bg-bad/10 p-6">
+        <div className="rounded-md border border-bad/30 bg-bad/10 p-6">
           <CircleX className="mx-auto mb-3 h-8 w-8 text-bad" aria-hidden />
           <p className="font-semibold text-fg">{t("auth.resetInvalidTitle")}</p>
           <p className="mt-1.5 text-sm text-muted">{t("auth.resetInvalidBody")}</p>
@@ -106,7 +106,7 @@ function ResetPasswordForm() {
   if (status === "done") {
     return (
       <div className="space-y-4 animate-fade-in text-center">
-        <div className="rounded-xl border border-good/30 bg-good/10 p-6">
+        <div className="rounded-md border border-good/30 bg-good/10 p-6">
           <CircleCheck className="mx-auto mb-3 h-8 w-8 text-good" aria-hidden />
           <p className="font-semibold text-fg">{t("auth.resetUpdatedTitle")}</p>
           <p className="mt-1.5 text-sm text-muted">{t("auth.resetUpdatedBody")}</p>
@@ -132,7 +132,7 @@ function ResetPasswordForm() {
             required
             minLength={8}
             aria-label={t("auth.resetNewPassword")}
-            className="h-10 w-full rounded-lg border border-line bg-raised/50 px-3 pr-14 text-sm text-fg placeholder:text-muted/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="h-10 w-full rounded-md border border-line bg-raised/50 px-3 pr-14 text-sm text-fg placeholder:text-muted/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           />
           <button
             type="button"
@@ -167,7 +167,7 @@ function ResetPasswordForm() {
           required
           aria-label={t("auth.resetConfirmLabel")}
           className={cn(
-            "h-10 w-full rounded-lg border bg-raised/50 px-3 text-sm text-fg placeholder:text-muted/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+            "h-10 w-full rounded-md border bg-raised/50 px-3 text-sm text-fg placeholder:text-muted/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
             confirm && confirm !== password ? "border-bad focus-visible:ring-bad" : "border-line",
           )}
         />
@@ -175,7 +175,7 @@ function ResetPasswordForm() {
       </label>
 
       {errorMsg && (
-        <p role="alert" className="rounded-lg bg-bad/10 px-3 py-2 text-sm text-bad">
+        <p role="alert" className="rounded-md bg-bad/10 px-3 py-2 text-sm text-bad">
           {errorMsg}
         </p>
       )}
@@ -204,7 +204,7 @@ export default function ResetPasswordPage() {
             <ArrowLeft className="h-4 w-4" aria-hidden />
             {t("auth.totpBack")}
           </Link>
-          <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-accent/15 text-accent">
+          <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-md bg-accent/15 text-accent">
             <KeyRound className="h-5 w-5" aria-hidden />
           </div>
           <h1 className="text-2xl font-semibold text-fg">{t("auth.resetTitle")}</h1>

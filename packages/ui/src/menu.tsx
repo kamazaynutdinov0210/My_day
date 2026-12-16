@@ -5,7 +5,7 @@ import { cn } from "./cn";
 
 /** Shared styling for elements rendered with role="menuitem" inside a DropdownMenu. */
 export const menuItemClass =
-  "flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-sm text-fg transition-colors hover:bg-raised focus:bg-raised focus-visible:outline-none";
+  "flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-1.5 text-left text-sm text-fg transition-colors hover:bg-raised focus:bg-raised focus-visible:outline-none";
 
 /**
  * Accessible dropdown menu: button trigger (aria-haspopup/expanded),
@@ -95,7 +95,7 @@ export function DropdownMenu({
           aria-label={triggerLabel}
           onClick={() => setOpen(false)}
           className={cn(
-            "animate-pop-in absolute top-full z-50 mt-2 min-w-52 rounded-xl border border-line bg-surface p-1.5 shadow-pop",
+            "animate-pop-in absolute top-full z-50 mt-1.5 min-w-52 rounded-md border border-line bg-surface p-1 shadow-pop",
             align === "end" ? "right-0" : "left-0",
           )}
         >

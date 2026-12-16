@@ -8,7 +8,7 @@ type RankedEntry = HabitStatsResponse["topHabits"][number];
 function RankedList({ title, entries }: { title: string; entries: RankedEntry[] }) {
   const { t } = useI18n();
   return (
-    <section className="rounded-lg border border-line bg-surface p-4" aria-label={title}>
+    <section className="rounded-md border border-line bg-surface p-4" aria-label={title}>
       <h2 className="mb-3 text-base font-medium">{title}</h2>
       {entries.length === 0 ? (
         <p className="text-sm text-muted">—</p>
@@ -29,7 +29,7 @@ function RankedList({ title, entries }: { title: string; entries: RankedEntry[] 
                     </span>
                     <span className="truncate font-medium">{habit.name}</span>
                   </span>
-                  <span className="shrink-0 tabular-nums text-muted">{pct}%</span>
+                  <span className="shrink-0 font-mono tabular-nums text-muted">{pct}%</span>
                 </div>
                 <div className="h-1.5 overflow-hidden rounded-full bg-line/40" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={habit.name}>
                   <div className="h-full rounded-full bg-accent" style={{ width: `${pct}%` }} />

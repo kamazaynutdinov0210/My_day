@@ -19,7 +19,7 @@ const RIBBON_SPAN = 18 * 60; // until 24:00
 
 function Section({ title, aside, children }: { title: string; aside?: ReactNode; children: ReactNode }) {
   return (
-    <section className="rounded-xl border border-line bg-surface p-5 shadow-card">
+    <section className="rounded-md border border-line bg-surface p-4 shadow-card">
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2 className="text-base font-medium">{title}</h2>
         {aside}
@@ -105,7 +105,7 @@ export function Dashboard() {
         </div>
         <div className="flex flex-col items-end gap-2.5">
           <div className="text-right">
-            <p className="text-3xl font-semibold tabular-nums sm:text-4xl">{formatTime(now.toISOString(), tz, dateLocale)}</p>
+            <p className="text-3xl font-semibold font-mono tabular-nums sm:text-4xl">{formatTime(now.toISOString(), tz, dateLocale)}</p>
             <p className="text-sm text-muted">{events.data ? t("dashboard.calendarToday", { duration: formatDuration(Math.round(scheduled), locale) }) : "\u00a0"}</p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -124,12 +124,12 @@ export function Dashboard() {
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {stats.map((s) => (
-          <div key={s.label} className="rounded-xl border border-line bg-surface p-4 shadow-card">
+          <div key={s.label} className="rounded-md border border-line bg-surface p-4 shadow-card">
             <div className="flex items-center justify-between gap-2">
               <p className="line-clamp-2 text-[11px] leading-tight font-medium tracking-wide text-muted uppercase sm:text-xs">{s.label}</p>
               <s.icon className={cn("h-4 w-4 shrink-0", s.tone)} aria-hidden />
             </div>
-            <p className="mt-1.5 text-2xl font-semibold tabular-nums">{s.value}</p>
+            <p className="mt-1.5 text-2xl font-semibold font-mono tabular-nums">{s.value}</p>
           </div>
         ))}
       </div>
@@ -148,7 +148,7 @@ export function Dashboard() {
           <ul className="mt-4 space-y-1.5 text-sm">
             {events.data.slice(0, 6).map((e) => (
               <li key={e.id} className="flex gap-3">
-                <span className="w-24 shrink-0 tabular-nums text-muted">{formatTime(e.startAt, tz, dateLocale)}–{formatTime(e.endAt, tz, dateLocale)}</span>
+                <span className="w-24 shrink-0 font-mono tabular-nums text-muted">{formatTime(e.startAt, tz, dateLocale)}–{formatTime(e.endAt, tz, dateLocale)}</span>
                 <span className="truncate">{e.title}</span>
               </li>
             ))}
@@ -326,7 +326,7 @@ function BriefingSection() {
             {items.map((item) => (
               <div key={item.label}>
                 <dt className="text-[11px] font-medium tracking-wide text-muted uppercase">{item.label}</dt>
-                <dd className="mt-0.5 text-lg font-semibold tabular-nums">{item.value}</dd>
+                <dd className="mt-0.5 text-lg font-semibold font-mono tabular-nums">{item.value}</dd>
               </div>
             ))}
           </dl>
@@ -442,8 +442,8 @@ function TimeTrackingSection({ tz, range }: { tz: string; range: { from: string;
               <ul className="space-y-1.5 text-sm">
                 {entries.data.items.slice(0, 8).map((e: TimeEntry) => (
                   <li key={e.id} className="flex flex-wrap gap-x-3 gap-y-1">
-                    <span className="tabular-nums text-muted">{formatTime(e.startedAt, tz, dateLocale)}</span>
-                    <span className="tabular-nums">{e.endedAt ? formatDuration(e.durationMinutes ?? 0, locale) : t("dashboard.timeRunning")}</span>
+                    <span className="font-mono tabular-nums text-muted">{formatTime(e.startedAt, tz, dateLocale)}</span>
+                    <span className="font-mono tabular-nums">{e.endedAt ? formatDuration(e.durationMinutes ?? 0, locale) : t("dashboard.timeRunning")}</span>
                     {e.note && <span className="min-w-0 truncate">{e.note}</span>}
                   </li>
                 ))}

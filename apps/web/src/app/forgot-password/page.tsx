@@ -35,7 +35,7 @@ export default function ForgotPasswordPage() {
             <ArrowLeft className="h-4 w-4" aria-hidden />
             {t("auth.totpBack")}
           </Link>
-          <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-accent/15 text-accent">
+          <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-md bg-accent/15 text-accent">
             <Mail className="h-5 w-5" aria-hidden />
           </div>
           <h1 className="text-2xl font-semibold tracking-tight text-fg">{t("auth.forgotTitle")}</h1>
@@ -44,12 +44,12 @@ export default function ForgotPasswordPage() {
 
         {status === "done" ? (
           <div className="animate-fade-in space-y-4">
-            <div className="rounded-xl border border-good/30 bg-good/10 p-5 text-center" role="status">
+            <div className="rounded-md border border-good/30 bg-good/10 p-5 text-center" role="status">
               <CircleCheck className="mx-auto mb-3 h-8 w-8 text-good" aria-hidden />
               <p className="font-medium text-fg">{t("auth.forgotCheckEmail")}</p>
               <p className="mt-1 text-sm text-muted break-words">{t("auth.forgotDone", { email })}</p>
             </div>
-            <div className="space-y-1 rounded-lg bg-raised/50 p-4 text-xs text-muted">
+            <div className="space-y-1 rounded-md bg-raised/50 p-4 text-xs text-muted">
               <p className="text-sm font-medium text-fg">{t("auth.forgotDidntReceive")}</p>
               <ul className="list-inside list-disc space-y-0.5">
                 <li>{t("auth.forgotTip1")}</li>
@@ -84,7 +84,7 @@ export default function ForgotPasswordPage() {
             </label>
 
             {errorMsg && (
-              <p role="alert" className="rounded-lg bg-bad/10 px-3 py-2 text-sm text-bad">
+              <p role="alert" className="rounded-md bg-bad/10 px-3 py-2 text-sm text-bad">
                 {errorMsg}
               </p>
             )}
@@ -93,7 +93,7 @@ export default function ForgotPasswordPage() {
               {status === "loading" ? t("auth.forgotSending") : t("auth.forgotSend")}
             </Button>
 
-            <div className="flex gap-2.5 rounded-lg bg-raised/40 p-3 text-xs text-muted">
+            <div className="flex gap-2.5 rounded-md bg-raised/40 p-3 text-xs text-muted">
               <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden />
               <p>
                 <span className="mb-1 block font-medium text-fg">{t("auth.forgotSecurityTitle")}</span>

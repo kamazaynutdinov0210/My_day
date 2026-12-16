@@ -10,6 +10,7 @@ import { disablePush, enablePush, isPushSupported } from "@/lib/push";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { GoogleSudo } from "@/components/google-sudo";
 import { DesktopSettings } from "@/components/desktop-settings";
+import { useUi } from "@/stores/ui";
 
 const TIMEZONES =
   typeof Intl !== "undefined" && "supportedValuesOf" in Intl
@@ -29,6 +30,7 @@ function applyTheme(theme: string) {
 export default function SettingsPage() {
   const qc = useQueryClient();
   const { t, dateLocale } = useI18n();
+  const { accent, setAccent } = useUi();
   const me = useQuery({ queryKey: ["me"], queryFn: api.auth.me });
   const sessions = useQuery({ queryKey: ["sessions"], queryFn: api.users.sessions });
 
@@ -192,7 +194,7 @@ export default function SettingsPage() {
       {error && <StateMessage tone="error" title={t("settings.pageSomethingWrong")} hint={error} />}
       {saved && <p className="text-sm text-good">{t("settings.pageSaved")}</p>}
 
-      <section className="rounded-xl border border-line/50 bg-surface p-4 space-y-3">
+      <section className="rounded-md border border-line bg-surface p-4 space-y-3">
         <h2 className="font-medium">{t("settings.profileTitle")}</h2>
         <label className="block text-sm">
           <span className="text-muted">{t("settings.nameLabel")}</span>
@@ -228,6 +230,17 @@ export default function SettingsPage() {
             <option value="system">{t("settings.themeSystem")}</option>
           </select>
         </label>
+        <label className="block text-sm">
+          <span className="text-muted">{t("settings.accentLabel")}</span>
+          <select
+            value={accent}
+            onChange={(e) => setAccent(e.target.value === "amber" ? "amber" : "cool")}
+            className="mt-1 h-10 w-full rounded-md border border-line bg-bg px-3 text-sm"
+          >
+            <option value="cool">{t("settings.accentCool")}</option>
+            <option value="amber">{t("settings.accentAmber")}</option>
+          </select>
+        </label>
         <div className="flex items-center justify-between gap-2">
           <LanguageSwitcher />
           <Button onClick={() => update.mutate()} disabled={update.isPending || !name.trim()}>
@@ -236,7 +249,7 @@ export default function SettingsPage() {
         </div>
       </section>
 
-      <section className="rounded-xl border border-line/50 bg-surface p-4 space-y-3">
+      <section className="rounded-md border border-line bg-surface p-4 space-y-3">
         <h2 className="font-medium">{t("settings.changePasswordTitle")}</h2>
         <input
           type="password"
@@ -266,7 +279,7 @@ export default function SettingsPage() {
 
       <GoogleSudo />
 
-      <section className="rounded-xl border border-line/50 bg-surface p-4 space-y-3">
+      <section className="rounded-md border border-line bg-surface p-4 space-y-3">
         <h2 className="font-medium">{t("settings.totpTitle")}</h2>
         {totpStatus.isPending ? (
           <p className="text-sm text-muted">{t("settings.loading")}</p>
@@ -350,7 +363,7 @@ export default function SettingsPage() {
         )}
       </section>
 
-      <section className="rounded-xl border border-line/50 bg-surface p-4 space-y-3">
+      <section className="rounded-md border border-line bg-surface p-4 space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="font-medium">{t("settings.sessionsTitle")}</h2>
           <Button variant="outline" size="sm" onClick={() => revokeOthers.mutate()} disabled={revokeOthers.isPending}>
@@ -376,7 +389,7 @@ export default function SettingsPage() {
         </ul>
       </section>
 
-      <section className="rounded-xl border border-line/50 bg-surface p-4 space-y-3">
+      <section className="rounded-md border border-line bg-surface p-4 space-y-3">
         <h2 className="font-medium">{t("settings.dataTitle")}</h2>
         <p className="text-sm text-muted">{t("settings.dataHint")}</p>
         <Button variant="outline" onClick={() => exportData.mutate()} disabled={exportData.isPending}>
@@ -386,7 +399,7 @@ export default function SettingsPage() {
 
       <DesktopSettings />
 
-      <section className="rounded-xl border border-line/50 bg-surface p-4 space-y-3">
+      <section className="rounded-md border border-line bg-surface p-4 space-y-3">
         <h2 className="font-medium">{t("settings.pushTitle")}</h2>
         {!pushSupported ? (
           <p className="text-sm text-muted">{t("settings.pushUnsupported")}</p>
@@ -412,7 +425,7 @@ export default function SettingsPage() {
         )}
       </section>
 
-      <section className="rounded-xl border border-line/50 bg-surface p-4 space-y-3">
+      <section className="rounded-md border border-line bg-surface p-4 space-y-3">
         <h2 className="font-medium">{t("settings.legalTitle")}</h2>
         <p className="text-sm text-muted">{t("settings.legalHint")}</p>
         <div className="flex flex-wrap gap-2">
@@ -431,7 +444,7 @@ export default function SettingsPage() {
         </div>
       </section>
 
-      <section className="rounded-xl border border-bad/40 bg-surface p-4 space-y-3">
+      <section className="rounded-md border border-bad/40 bg-surface p-4 space-y-3">
         <h2 className="font-medium text-bad">{t("settings.deleteTitle")}</h2>
         <p className="text-sm text-muted">{t("settings.deleteHint")}</p>
         <input

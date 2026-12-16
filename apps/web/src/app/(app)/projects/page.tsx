@@ -193,7 +193,7 @@ export default function ProjectsPage() {
               <div>
                 <div className="mb-1.5 flex items-center justify-between text-xs text-muted">
                   <span>
-                    {t("projects.progress")} · <span className="font-medium text-fg tabular-nums">{p.progressPercent}%</span>
+                    {t("projects.progress")} · <span className="font-medium text-fg font-mono tabular-nums">{p.progressPercent}%</span>
                   </span>
                   {p.deadline && (
                     <span>
