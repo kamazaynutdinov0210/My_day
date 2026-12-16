@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { envValidationSchema } from './app.module';
+import { envValidationSchema } from './env.validation';
 
 const baseEnv = {
   NODE_ENV: 'test',

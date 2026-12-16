@@ -353,7 +353,6 @@ describe('AuthService', () => {
     };
 
     function makePrisma(overrides: Record<string, unknown> = {}) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const prisma: Record<string, any> = {
         totpLoginChallenge: {
           findUnique: vi.fn().mockResolvedValue({
@@ -471,7 +470,6 @@ describe('AuthService', () => {
         // synchronously, exactly like WHERE usedAt IS NULL .. count checks
         // under real concurrency.
         const state = { challengeUsed: false, backupUsed: false };
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const prisma: Record<string, any> = {
           totpLoginChallenge: {
             findUnique: vi.fn().mockResolvedValue({
