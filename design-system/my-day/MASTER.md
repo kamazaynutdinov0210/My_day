@@ -220,6 +220,44 @@ No hover lift/transform. Card headers: `flex flex-col gap-1 p-4 pb-2.5` (~33 px 
 }
 ```
 
+### Tab strip (Zed-style)
+
+```css
+.tab-strip {
+  position: sticky;
+  top: 48px; /* below the h-12 top bar */
+  height: 32px;
+  display: flex;
+  align-items: stretch;
+  background: rgb(var(--surface));
+  border-bottom: 1px solid rgb(var(--line));
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tab {
+  display: flex;
+  align-items: center;
+  border-right: 1px solid rgb(var(--line));
+  font-family: var(--font-sans);
+  font-size: 12px;
+  color: rgb(var(--muted));
+}
+
+.tab:hover { background: rgb(var(--raised)); color: rgb(var(--fg)); }
+
+.tab[aria-current="page"] {
+  background: rgb(var(--bg));
+  color: rgb(var(--fg));
+  box-shadow: inset 0 2px 0 0 rgb(var(--accent)); /* accent top marker */
+}
+```
+
+- Shows visited routes (from the shared `NAV` registry) as dense tabs; Home (`/`) is pinned and not closable.
+- Closing the active tab navigates to its neighbor (or Home); closing others just removes them.
+- Open tab set persists in `localStorage` (`my-day:tabs`) so the offline desktop client reopens the same working set.
+- Close buttons reveal on hover/focus and are always visible on the active tab; each has an i18n `aria-label`.
+
 ### Badges
 
 ```css
@@ -254,7 +292,7 @@ Tones: accent / good / bad / warn / muted / outline — color is never the only 
 
 **Pattern Name:** Tool-first workspace
 
-- **Layout:** Fixed dense sidebar (`w-64`, collapsible to icon rail), sticky 48 px top bar with breadcrumbs, ⌘K palette trigger, theme toggle, accent toggle, notifications, account menu.
+- **Layout:** Fixed dense sidebar (`w-64`, collapsible to icon rail), sticky 48 px top bar with breadcrumbs, ⌘K palette trigger, theme toggle, accent toggle, notifications, account menu; sticky 32 px Zed-style tab strip for opened routes below it.
 - **Content:** Max-width content column with `gap-5`/`gap-6`, dense cards and lists separated by 1 px hairlines.
 - **Navigation:** Grouped sidebar (Workspace / Insights), active item uses `bg-raised` + `font-medium`, icons tinted `text-accent` when active.
 

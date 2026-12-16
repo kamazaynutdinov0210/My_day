@@ -165,7 +165,7 @@ export function HabitsPage() {
                       return (
                         <th key={day.date} scope="col" className="px-0.5 py-1 text-center" aria-label={`${t("habits.weekdayLabel")} ${WEEKDAY_LETTERS[wd]} ${t("habits.dateLabel")} ${dayNum}`}>
                           <div className="text-[10px] leading-tight text-muted">{WEEKDAY_LETTERS[wd]}</div>
-                          <div className="leading-tight">{dayNum}</div>
+                          <div className="font-mono leading-tight tabular-nums">{dayNum}</div>
                         </th>
                       );
                     })}

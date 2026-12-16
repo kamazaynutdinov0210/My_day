@@ -198,7 +198,7 @@ export default function ProjectsPage() {
                   {p.deadline && (
                     <span>
                       {t("projects.due")}{" "}
-                      <time dateTime={p.deadline}>
+                      <time dateTime={p.deadline} className="font-mono tabular-nums">
                         {new Intl.DateTimeFormat(dateLocale, { timeZone: tz, day: "numeric", month: "short", year: "numeric" }).format(
                           new Date(p.deadline),
                         )}

@@ -133,7 +133,7 @@ export default function NotificationsPage() {
                 <div className="mt-2 flex flex-wrap items-center gap-1.5">
                   <Badge tone={PRIORITY_TONE[n.priority]}>{t(`notif.priority.${n.priority}` as MessageKey)}</Badge>
                   <Badge tone="outline">{t(`notif.type.${n.type}` as MessageKey)}</Badge>
-                  <time dateTime={n.createdAt} className="text-xs text-muted">
+                  <time dateTime={n.createdAt} className="font-mono text-xs tabular-nums text-muted">
                     {new Intl.DateTimeFormat(dateLocale, { timeZone: tz, dateStyle: "medium", timeStyle: "short" }).format(
                       new Date(n.createdAt),
                     )}

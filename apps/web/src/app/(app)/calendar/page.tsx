@@ -279,10 +279,10 @@ export default function CalendarPage() {
       <article>
         <h2 className="font-medium text-fg">{e.title}</h2>
         <p className="text-xs text-muted">
-          <time dateTime={e.startAt}>{formatTime(e.startAt, tz, dateLocale)}</time>
+          <time dateTime={e.startAt} className="font-mono tabular-nums">{formatTime(e.startAt, tz, dateLocale)}</time>
           {" – "}
-          <time dateTime={e.endAt}>{formatTime(e.endAt, tz, dateLocale)}</time>
-          <span className="ml-2 text-muted">({zonedYmd(e.startAt, tz)})</span>
+          <time dateTime={e.endAt} className="font-mono tabular-nums">{formatTime(e.endAt, tz, dateLocale)}</time>
+          <span className="ml-2 font-mono tabular-nums text-muted">({zonedYmd(e.startAt, tz)})</span>
           {e.recurrenceFreq !== "NONE" && <span className="ml-2 badge-green rounded px-1.5 py-0.5">↻ {t("calendar.recurring")}</span>}
           {e.isOverride && <span className="ml-2 badge-green rounded px-1.5 py-0.5">{t("calendar.moved")}</span>}
         </p>
@@ -379,7 +379,7 @@ export default function CalendarPage() {
                     >
                       <span className="font-medium">{e.title}</span>
                       <span className="block text-muted">
-                        <time dateTime={e.startAt}>{formatTime(e.startAt, tz, dateLocale)}</time>
+                        <time dateTime={e.startAt} className="font-mono tabular-nums">{formatTime(e.startAt, tz, dateLocale)}</time>
                         {e.recurrenceFreq !== "NONE" ? " ↻" : ""}
                         {e.isOverride ? ` · ${t("calendar.moved")}` : ""}
                       </span>
@@ -439,7 +439,7 @@ export default function CalendarPage() {
                       {Number(day.slice(8))}
                     </span>
                     {dayEvents.length > 3 && (
-                      <span className="text-[10px] text-muted" aria-hidden>
+                      <span className="font-mono text-[10px] tabular-nums text-muted" aria-hidden>
                         +{dayEvents.length - 3}
                       </span>
                     )}

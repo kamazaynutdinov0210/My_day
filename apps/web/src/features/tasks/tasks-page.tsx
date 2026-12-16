@@ -109,7 +109,7 @@ export function TasksPage() {
       {totalPages > 1 && (
         <nav aria-label={t("tasks.pagination")} className="flex items-center justify-center gap-3 text-sm">
           <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>{t("tasks.prev")}</Button>
-          <span className="text-muted">{t("tasks.pageOf", { page, total: totalPages })}</span>
+          <span className="font-mono text-muted tabular-nums">{t("tasks.pageOf", { page, total: totalPages })}</span>
           <Button variant="outline" size="sm" disabled={page >= totalPages} onClick={() => setPage(page + 1)}>{t("tasks.next")}</Button>
         </nav>
       )}

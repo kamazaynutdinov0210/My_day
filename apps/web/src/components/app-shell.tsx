@@ -16,6 +16,7 @@ import { useUi } from "@/stores/ui";
 import { CommandPalette } from "./command-palette";
 import { LanguageSwitcher } from "./language-switcher";
 import { NAV } from "./nav";
+import { TabStrip } from "./tab-strip";
 
 function Logo({ collapsed = false }: { collapsed?: boolean }) {
   return (
@@ -367,7 +368,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               >
                 <Bell className="h-5 w-5" aria-hidden />
                 {unreadCount > 0 && (
-                  <span className="absolute top-1 right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-bad px-1 font-mono text-[10px] font-semibold font-mono tabular-nums text-white" aria-hidden>
+                  <span className="absolute top-1 right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-bad px-1 font-mono text-[10px] font-semibold tabular-nums text-white" aria-hidden>
                     {unreadCount > 9 ? "9+" : unreadCount}
                   </span>
                 )}
@@ -403,6 +404,8 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
           </div>
         </header>
+
+        <TabStrip />
 
         <main id="main-content" className="min-w-0 flex-1">
           {children}

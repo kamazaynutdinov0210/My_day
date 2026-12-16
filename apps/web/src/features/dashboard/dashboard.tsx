@@ -222,7 +222,7 @@ function TasksSection({ overdueBefore }: { overdueBefore: string }) {
   const retry = () => { void active.refetch(); void overdue.refetch(); };
   return (
     <Section title={t("dashboard.tasksTitle")} aside={overdue.data && overdue.data.pagination.totalItems > 0
-      ? <span className="text-sm text-bad">{t("dashboard.overdueCount", { count: overdue.data.pagination.totalItems })}</span> : null}>
+      ? <span className="font-mono text-sm tabular-nums text-bad">{t("dashboard.overdueCount", { count: overdue.data.pagination.totalItems })}</span> : null}>
       {(active.isPending || overdue.isPending) && <ListSkeleton />}
       {(active.isError || overdue.isError) && (
         <StateMessage tone="error" title={t("dashboard.tasksFailed")} hint={(active.error ?? overdue.error)?.message}
@@ -379,7 +379,7 @@ function TimeTrackingSection({ tz, range }: { tz: string; range: { from: string;
   });
 
   return (
-    <Section title={t("dashboard.timeTitle")} aside={<span className="text-sm text-muted">{t("dashboard.timeTodayTotal")}: {formatDuration(Math.round(todayMs / 60000), locale)}</span>}>
+    <Section title={t("dashboard.timeTitle")} aside={<span className="font-mono text-sm tabular-nums text-muted">{t("dashboard.timeTodayTotal")}: {formatDuration(Math.round(todayMs / 60000), locale)}</span>}>
       {entries.isPending && <ListSkeleton />}
       {entries.isError && (
         <StateMessage
