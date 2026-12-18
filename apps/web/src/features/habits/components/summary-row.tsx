@@ -1,13 +1,15 @@
 "use client";
 
 import type { HabitStatsResponse } from "@my-day/types";
+import { useCountUp } from "@/lib/use-count-up";
 import { useI18n } from "@/lib/i18n";
 
 function RingGauge({ value, label, sub }: { value: number | null; label: string; sub?: string }) {
   const pct = value === null ? 0 : Math.round(value * 100);
+  const shown = useCountUp(pct, 800);
   const r = 26;
   const circumference = 2 * Math.PI * r;
-  const dash = (pct / 100) * circumference;
+  const offset = circumference * (1 - shown / 100);
   return (
     <div className="flex items-center gap-3">
       <div className="relative h-16 w-16 shrink-0" role="img" aria-label={`${label}: ${value === null ? "—" : `${pct}%`}`}>
@@ -20,12 +22,13 @@ function RingGauge({ value, label, sub }: { value: number | null; label: string;
             fill="none"
             strokeWidth="6"
             strokeLinecap="round"
-            strokeDasharray={`${dash} ${circumference}`}
-            className="stroke-accent transition-all duration-500"
+            strokeDasharray={circumference}
+            strokeDashoffset={offset}
+            className="stroke-accent transition-[stroke-dashoffset] duration-[var(--t-base)] ease-[var(--ease)] motion-reduce:transition-none"
           />
         </svg>
         <span className="absolute inset-0 flex items-center justify-center text-sm font-semibold font-mono tabular-nums">
-          {value === null ? "—" : `${pct}%`}
+          {value === null ? "—" : `${shown}%`}
         </span>
       </div>
       <div>
@@ -48,8 +51,8 @@ function WeeklyBars({ weekly }: { weekly: HabitStatsResponse["weekly"] }) {
           return (
             <div key={`${w.from}-${i}`} className="flex flex-1 flex-col items-center gap-1">
               <div
-                className="w-full rounded-t bg-accent/80"
-                style={{ height: `${Math.max(h, 4)}%`, minHeight: 4 }}
+                className="bar-grow w-full rounded-t bg-accent/80"
+                style={{ height: `${Math.max(h, 4)}%`, minHeight: 4, animationDelay: `${Math.min(i, 8) * 40}ms` }}
                 title={w.completionRate === null ? "—" : `${Math.round(w.completionRate * 100)}%`}
               />
               <span className="text-[10px] font-mono tabular-nums text-muted">

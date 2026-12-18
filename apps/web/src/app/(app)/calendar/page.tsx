@@ -2,13 +2,98 @@
 
 import type { CalendarEvent, RecurrenceFrequency } from "@my-day/types";
 import { Button, cn } from "@my-day/ui";
+import {
+  DndContext,
+  DragOverlay,
+  KeyboardSensor,
+  PointerSensor,
+  closestCorners,
+  useDraggable,
+  useDroppable,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+  type DragStartEvent,
+} from "@dnd-kit/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useMemo, useState, type DragEvent } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { api } from "@/lib/api";
 import { useI18n, type MessageKey } from "@/lib/i18n";
 import { formatTime, minutesOfDay, zonedLocalToUtc, zonedYmd } from "@/lib/time";
 
 type View = "month" | "week" | "agenda";
+
+const eventKey = (e: CalendarEvent) => `${e.id}:${e.occurrenceStartAt ?? e.startAt}`;
+
+function DraggableEvent({
+  event,
+  className,
+  moveLabel,
+  moveOptions,
+  onMove,
+  children,
+}: {
+  event: CalendarEvent;
+  className?: string;
+  moveLabel?: string;
+  moveOptions?: { value: string; label: string }[];
+  onMove?: (day: string) => void;
+  children: ReactNode;
+}) {
+  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
+    id: eventKey(event),
+    data: { event },
+  });
+  return (
+    <li ref={setNodeRef} className={cn(className, isDragging && "opacity-40")}>
+      <div
+        {...listeners}
+        {...attributes}
+        className="cursor-grab touch-none select-none active:cursor-grabbing"
+      >
+        {children}
+      </div>
+      {onMove && moveOptions && moveOptions.length > 0 && (
+        <select
+          aria-label={`${moveLabel ?? ""} ${event.title}`}
+          value=""
+          onChange={(ev) => {
+            if (ev.target.value) onMove(ev.target.value);
+          }}
+          onPointerDown={(ev) => ev.stopPropagation()}
+          onKeyDown={(ev) => ev.stopPropagation()}
+          className="mt-1 h-6 w-full cursor-pointer rounded-[3px] border border-line bg-input px-1 text-[10.5px] text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
+        >
+          <option value="">{moveLabel}</option>
+          {moveOptions.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+      )}
+    </li>
+  );
+}
+
+function DroppableDay({
+  day,
+  ariaLabel,
+  className,
+  children,
+}: {
+  day: string;
+  ariaLabel: string;
+  className: (over: boolean) => string;
+  children: ReactNode;
+}) {
+  const { setNodeRef, isOver } = useDroppable({ id: `day:${day}`, data: { day } });
+  return (
+    <section ref={setNodeRef} aria-label={ariaLabel} className={className(isOver)}>
+      {children}
+    </section>
+  );
+}
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -67,7 +152,11 @@ export default function CalendarPage() {
   const { t, dateLocale } = useI18n();
   const [view, setView] = useState<View>("month");
   const [anchor, setAnchor] = useState(() => new Date());
-  const [dragOverDay, setDragOverDay] = useState<string | null>(null);
+  const [activeEvent, setActiveEvent] = useState<CalendarEvent | null>(null);
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(KeyboardSensor),
+  );
 
   const { data: me } = useQuery({ queryKey: ["me"], queryFn: () => api.users.me() });
   const tz = me?.timezone ?? "Asia/Tashkent";
@@ -138,7 +227,10 @@ export default function CalendarPage() {
             endAt: nextEnd,
           })
         : api.calendar.updateEvent(event.id, { startAt: nextStart, endAt: nextEnd }),
-    onSuccess: invalidate,
+    onSuccess: () => {
+      setActionError("");
+      invalidate();
+    },
     onError: (err) => setActionError(err instanceof Error ? err.message : t("calendar.create")),
   });
 
@@ -150,28 +242,8 @@ export default function CalendarPage() {
     setAnchor(next);
   };
 
-  const onDragStart = (e: DragEvent, event: CalendarEvent) => {
-    e.dataTransfer.setData(
-      "text/plain",
-      JSON.stringify({ id: event.id, occurrenceStartAt: event.occurrenceStartAt ?? event.startAt }),
-    );
-    e.dataTransfer.effectAllowed = "move";
-  };
-
-  const onDropDay = (e: DragEvent, dayYmd: string) => {
-    e.preventDefault();
-    setDragOverDay(null);
-    let payload: { id: string; occurrenceStartAt: string };
-    try {
-      payload = JSON.parse(e.dataTransfer.getData("text/plain")) as typeof payload;
-    } catch {
-      return;
-    }
-    const event = eventList.find(
-      (ev) => ev.id === payload.id && (ev.occurrenceStartAt ?? ev.startAt) === payload.occurrenceStartAt,
-    );
-    if (!event || zonedYmd(event.startAt, tz) === dayYmd) return;
-
+  const moveEventToDay = (event: CalendarEvent, dayYmd: string) => {
+    if (zonedYmd(event.startAt, tz) === dayYmd) return;
     // Keep the original wall-clock time-of-day in the user's timezone.
     const minutes = minutesOfDay(event.startAt, tz);
     const local = `${dayYmd}T${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`;
@@ -179,6 +251,19 @@ export default function CalendarPage() {
     const durationMs = new Date(event.endAt).getTime() - new Date(event.startAt).getTime();
     const nextEnd = new Date(new Date(nextStart).getTime() + durationMs).toISOString();
     moveMut.mutate({ event, startAt: nextStart, endAt: nextEnd });
+  };
+
+  const onDragStart = (e: DragStartEvent) => {
+    const event = e.active.data.current?.event as CalendarEvent | undefined;
+    setActiveEvent(event ?? null);
+  };
+
+  const onDragEnd = (e: DragEndEvent) => {
+    setActiveEvent(null);
+    const event = e.active.data.current?.event as CalendarEvent | undefined;
+    const overId = e.over?.id;
+    if (!event || typeof overId !== "string" || !overId.startsWith("day:")) return;
+    moveEventToDay(event, overId.slice(4));
   };
 
   const inputClass =
@@ -349,133 +434,150 @@ export default function CalendarPage() {
         )}
       </div>
 
-      {view === "week" ? (
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-7">
-          {weekDays.map((day) => {
-            const dayEvents = eventList.filter((e) => zonedYmd(e.startAt, tz) === day);
-            return (
-              <section
-                key={day}
-                aria-label={dayLabel(day)}
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setDragOverDay(day);
-                }}
-                onDragLeave={() => setDragOverDay(null)}
-                onDrop={(e) => onDropDay(e, day)}
-                className={`min-h-28 rounded-md border bg-card p-2 ${dragOverDay === day ? "border-accent-strong" : "border-line"}`}
-              >
-                <h2 className="mb-2 text-xs font-medium text-muted">
-                  <time dateTime={day}>{dayLabel(day)}</time>
-                </h2>
-                <ul className="space-y-1.5">
-                  {dayEvents.map((e) => (
-                    <li
-                      key={`${e.id}-${e.occurrenceStartAt ?? e.startAt}`}
-                      draggable
-                      onDragStart={(ev) => onDragStart(ev, e)}
-                      aria-label={`${e.title} — ${formatTime(e.startAt, tz, dateLocale)}`}
-                      className="cursor-grab rounded-md border border-line bg-elevated/40 px-2 py-1.5 text-xs text-fg active:cursor-grabbing"
-                    >
-                      <span className="font-medium">{e.title}</span>
-                      <span className="block text-muted">
-                        <time dateTime={e.startAt} className="font-mono tabular-nums">{formatTime(e.startAt, tz, dateLocale)}</time>
-                        {e.recurrenceFreq !== "NONE" ? " ↻" : ""}
-                        {e.isOverride ? ` · ${t("calendar.moved")}` : ""}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            );
-          })}
-        </div>
-      ) : view === "month" ? (
-        <section aria-label={rangeLabel} className="overflow-hidden rounded-lg border border-line bg-card">
-          <div className="grid grid-cols-7 border-b border-line" aria-hidden="true">
-            {weekdayHeads.map((h, i) => (
-              <div key={i} className="px-1 py-2 text-center text-[11px] font-medium tracking-wide text-muted uppercase">
-                {h}
-              </div>
-            ))}
-          </div>
-          <div className="grid grid-cols-7">
-            {monthCells.map((day, idx) => {
-              const inMonth = day.slice(0, 7) === anchorYmd.slice(0, 7);
-              const dayEvents = eventList.filter((e) => zonedYmd(e.startAt, tz) === day);
-              const isToday = day === todayYmd;
-              return (
-                <section
-                  key={day}
-                  aria-label={`${dayLabel(day)}${isToday ? ` — ${t("calendar.today")}` : ""}${
-                    dayEvents.length > 0 ? `: ${dayEvents.map((e) => e.title).join(", ")}` : ""
-                  }`}
-                  onDragOver={(e) => {
-                    e.preventDefault();
-                    setDragOverDay(day);
-                  }}
-                  onDragLeave={() => setDragOverDay(null)}
-                  onDrop={(e) => onDropDay(e, day)}
-                  className={cn(
-                    "min-h-16 border-line p-1.5 sm:min-h-24 sm:p-2",
-                    idx % 7 !== 6 && "border-r",
-                    idx >= 7 && "border-t",
-                    dragOverDay === day && "bg-accent/10 shadow-[inset_0_0_0_1px_rgb(var(--accent))]",
-                    !inMonth && "bg-bg/50",
-                  )}
-                >
-                  <div className="mb-1 flex items-center justify-between gap-1">
-                    <span
-                      aria-hidden
-                      className={cn(
-                        "text-xs font-mono tabular-nums",
-                        isToday
-                          ? "flex h-6 w-6 items-center justify-center rounded-full bg-btn font-semibold text-btn-fg"
-                          : inMonth
-                            ? "font-medium text-fg"
-                            : "text-muted/50",
-                      )}
-                    >
-                      {Number(day.slice(8))}
-                    </span>
-                    {dayEvents.length > 3 && (
-                      <span className="font-mono text-[10px] tabular-nums text-muted" aria-hidden>
-                        +{dayEvents.length - 3}
-                      </span>
-                    )}
-                  </div>
-                  <ul className="space-y-1">
-                    {dayEvents.slice(0, 3).map((e) => (
-                      <li
-                        key={`${e.id}-${e.occurrenceStartAt ?? e.startAt}`}
-                        draggable
-                        onDragStart={(ev) => onDragStart(ev, e)}
-                        title={`${e.title} — ${formatTime(e.startAt, tz, dateLocale)}`}
-                        className="hidden cursor-grab truncate rounded-md border border-accent-strong/30 bg-accent/10 px-1.5 py-0.5 text-[11px] text-fg active:cursor-grabbing sm:block"
-                      >
-                        <span className="font-mono tabular-nums text-muted">{formatTime(e.startAt, tz, dateLocale)} </span>
-                        {e.title}
-                        {e.recurrenceFreq !== "NONE" ? " ↻" : ""}
-                      </li>
-                    ))}
-                  </ul>
-                  {dayEvents.length > 0 && (
-                    <div className="mt-1 flex flex-wrap gap-1 sm:hidden" aria-hidden>
-                      {dayEvents.slice(0, 3).map((e) => (
-                        <span key={`${e.id}-${e.occurrenceStartAt ?? e.startAt}`} className="h-1.5 w-1.5 rounded-full bg-accent" />
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCorners}
+        onDragStart={onDragStart}
+        onDragEnd={onDragEnd}
+        onDragCancel={() => setActiveEvent(null)}
+      >
+        <div key={view} className="animate-view-in">
+          {view === "week" ? (
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-7">
+              {weekDays.map((day) => {
+                const dayEvents = eventList.filter((e) => zonedYmd(e.startAt, tz) === day);
+                return (
+                  <DroppableDay
+                    key={day}
+                    day={day}
+                    ariaLabel={dayLabel(day)}
+                    className={(over) =>
+                      cn(
+                        "min-h-28 rounded-md border bg-card p-2 transition-colors duration-[var(--t-fast)]",
+                        over ? "border-accent-strong bg-accent/5" : "border-line",
+                      )
+                    }
+                  >
+                    <h2 className="mb-2 text-xs font-medium text-muted">
+                      <time dateTime={day}>{dayLabel(day)}</time>
+                    </h2>
+                    <ul className="space-y-1.5">
+                      {dayEvents.map((e) => (
+                        <DraggableEvent
+                          key={eventKey(e)}
+                          event={e}
+                          moveLabel={t("calendar.moveTo")}
+                          moveOptions={weekDays.filter((d) => d !== day).map((d) => ({ value: d, label: dayLabel(d) }))}
+                          onMove={(target) => moveEventToDay(e, target)}
+                          className="rounded-md border border-line bg-elevated/40 px-2 py-1.5 text-xs text-fg"
+                        >
+                          <span className="block" title={`${e.title} — ${formatTime(e.startAt, tz, dateLocale)}`}>
+                            <span className="font-medium">{e.title}</span>
+                            <span className="block text-muted">
+                              <time dateTime={e.startAt} className="font-mono tabular-nums">{formatTime(e.startAt, tz, dateLocale)}</time>
+                              {e.recurrenceFreq !== "NONE" ? " ↻" : ""}
+                              {e.isOverride ? ` · ${t("calendar.moved")}` : ""}
+                            </span>
+                          </span>
+                        </DraggableEvent>
                       ))}
-                    </div>
-                  )}
-                </section>
-              );
-            })}
-          </div>
-        </section>
-      ) : (
-        <ul className="space-y-2" aria-label={t("calendar.title")}>
-          {eventList.map(renderItem)}
-        </ul>
-      )}
+                    </ul>
+                  </DroppableDay>
+                );
+              })}
+            </div>
+          ) : view === "month" ? (
+            <section aria-label={rangeLabel} className="overflow-hidden rounded-lg border border-line bg-card">
+              <div className="grid grid-cols-7 border-b border-line" aria-hidden="true">
+                {weekdayHeads.map((h, i) => (
+                  <div key={i} className="px-1 py-2 text-center text-[11px] font-medium tracking-wide text-muted uppercase">
+                    {h}
+                  </div>
+                ))}
+              </div>
+              <div className="grid grid-cols-7">
+                {monthCells.map((day, idx) => {
+                  const inMonth = day.slice(0, 7) === anchorYmd.slice(0, 7);
+                  const dayEvents = eventList.filter((e) => zonedYmd(e.startAt, tz) === day);
+                  const isToday = day === todayYmd;
+                  return (
+                    <DroppableDay
+                      key={day}
+                      day={day}
+                      ariaLabel={`${dayLabel(day)}${isToday ? ` — ${t("calendar.today")}` : ""}${
+                        dayEvents.length > 0 ? `: ${dayEvents.map((e) => e.title).join(", ")}` : ""
+                      }`}
+                      className={(over) =>
+                        cn(
+                          "min-h-16 border-line p-1.5 transition-colors duration-[var(--t-fast)] sm:min-h-24 sm:p-2",
+                          idx % 7 !== 6 && "border-r",
+                          idx >= 7 && "border-t",
+                          over && "bg-accent/10 shadow-[inset_0_0_0_1px_rgb(var(--accent))]",
+                          !inMonth && "bg-bg/50",
+                        )
+                      }
+                    >
+                      <div className="mb-1 flex items-center justify-between gap-1">
+                        <span
+                          aria-hidden
+                          className={cn(
+                            "text-xs font-mono tabular-nums",
+                            isToday
+                              ? "flex h-6 w-6 items-center justify-center rounded-full bg-btn font-semibold text-btn-fg"
+                              : inMonth
+                                ? "font-medium text-fg"
+                                : "text-muted/50",
+                          )}
+                        >
+                          {Number(day.slice(8))}
+                        </span>
+                        {dayEvents.length > 3 && (
+                          <span className="font-mono text-[10px] tabular-nums text-muted" aria-hidden>
+                            +{dayEvents.length - 3}
+                          </span>
+                        )}
+                      </div>
+                      <ul className="space-y-1">
+                        {dayEvents.slice(0, 3).map((e) => (
+                          <DraggableEvent
+                            key={eventKey(e)}
+                            event={e}
+                            className="hidden overflow-hidden rounded-md border border-accent-strong/30 bg-accent/10 px-1.5 py-0.5 text-[11px] text-fg sm:block"
+                          >
+                            <span className="block truncate" title={`${e.title} — ${formatTime(e.startAt, tz, dateLocale)}`}>
+                              <span className="font-mono tabular-nums text-muted">{formatTime(e.startAt, tz, dateLocale)} </span>
+                              {e.title}
+                              {e.recurrenceFreq !== "NONE" ? " ↻" : ""}
+                            </span>
+                          </DraggableEvent>
+                        ))}
+                      </ul>
+                      {dayEvents.length > 0 && (
+                        <div className="mt-1 flex flex-wrap gap-1 sm:hidden" aria-hidden>
+                          {dayEvents.slice(0, 3).map((e) => (
+                            <span key={eventKey(e)} className="h-1.5 w-1.5 rounded-full bg-accent" />
+                          ))}
+                        </div>
+                      )}
+                    </DroppableDay>
+                  );
+                })}
+              </div>
+            </section>
+          ) : (
+            <ul className="space-y-2" aria-label={t("calendar.title")}>
+              {eventList.map(renderItem)}
+            </ul>
+          )}
+        </div>
+        <DragOverlay dropAnimation={null}>
+          {activeEvent ? (
+            <div className="rounded-md border border-accent-strong/60 bg-elevated px-2 py-1 text-xs text-fg shadow-pop">
+              {activeEvent.title}
+            </div>
+          ) : null}
+        </DragOverlay>
+      </DndContext>
 
       <form
         className="rounded-lg border border-line bg-card p-4 space-y-3"

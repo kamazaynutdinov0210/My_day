@@ -1,5 +1,6 @@
 export { cn } from "./cn";
 export { metaClass } from "./meta";
+export { TaskCheckbox } from "./checkbox";
 export { Button, type ButtonProps } from "./button";
 export { Skeleton, Progress, StateMessage } from "./feedback";
 export { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "./card";

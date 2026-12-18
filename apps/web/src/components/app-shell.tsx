@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { api } from "@/lib/api";
 import { useI18n, type MessageKey } from "@/lib/i18n";
 import { ACCENTS, useUi, type Accent } from "@/stores/ui";
@@ -42,8 +42,55 @@ function NavList({
 }) {
   const pathname = usePathname();
   const { t } = useI18n();
+  const navRef = useRef<HTMLElement>(null);
+  const activeRef = useRef<HTMLAnchorElement>(null);
+  const [indicator, setIndicator] = useState<{ top: number; height: number } | null>(null);
+  const [indicatorReady, setIndicatorReady] = useState(false);
+
+  useLayoutEffect(() => {
+    const measure = () => {
+      const nav = navRef.current;
+      const link = activeRef.current;
+      if (!nav || !link) {
+        setIndicator(null);
+        return;
+      }
+      const navRect = nav.getBoundingClientRect();
+      const linkRect = link.getBoundingClientRect();
+      if (linkRect.height === 0) return;
+      const height = Math.min(18, Math.max(10, linkRect.height - 8));
+      setIndicator({
+        top: linkRect.top - navRect.top + nav.scrollTop + (linkRect.height - height) / 2,
+        height,
+      });
+    };
+    measure();
+    const raf = requestAnimationFrame(() => setIndicatorReady(true));
+    const ro = new ResizeObserver(measure);
+    if (navRef.current) ro.observe(navRef.current);
+    window.addEventListener("resize", measure);
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [pathname, collapsed]);
+
   return (
-    <nav aria-label={t("nav.mainLabel")} className="flex-1 overflow-y-auto px-2 py-2">
+    <nav ref={navRef} aria-label={t("nav.mainLabel")} className="relative flex-1 overflow-y-auto px-2 py-2">
+      {indicator && (
+        <span
+          aria-hidden
+          className="pointer-events-none absolute left-2 w-0.5 rounded-full bg-accent-strong"
+          style={{
+            top: indicator.top,
+            height: indicator.height,
+            transition: indicatorReady
+              ? "top var(--t-base) var(--ease), height var(--t-fast) var(--ease)"
+              : "none",
+          }}
+        />
+      )}
       {NAV.map((group, gi) => (
         <div key={group.section} className={cn(gi > 0 && "mt-3.5")}>
           {collapsed ? (
@@ -61,22 +108,20 @@ function NavList({
               return (
                 <Link
                   key={item.href}
+                  ref={active ? activeRef : undefined}
                   href={item.href}
                   onClick={onNavigate}
                   aria-current={active ? "page" : undefined}
                   aria-label={collapsed ? t(item.label) : undefined}
                   title={collapsed ? t(item.label) : undefined}
                   className={cn(
-                    "relative flex h-7 items-center gap-2.5 rounded-md px-2 text-[12.5px] transition-colors duration-150",
+                    "relative flex h-7 items-center gap-2.5 rounded-md px-2 text-[12.5px] transition-[background-color,color] duration-[var(--t-fast)] ease-[var(--ease)]",
                     collapsed && "justify-center px-0",
                     "hover:bg-hover hover:text-fg",
                     active ? "bg-active font-medium text-fg" : "text-muted",
                   )}
                 >
-                  {active && (
-                    <span aria-hidden className="absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-full bg-accent-strong" />
-                  )}
-                  <Icon className={cn("h-[15px] w-[15px] shrink-0", active ? "text-accent-strong" : "opacity-85")} aria-hidden />
+                  <Icon className={cn("h-[15px] w-[15px] shrink-0 transition-colors duration-[var(--t-fast)]", active ? "text-accent-strong" : "opacity-85")} aria-hidden />
                   {!collapsed && <span className="truncate">{t(item.label)}</span>}
                   {!collapsed && count > 0 && (
                     <span className="ml-auto font-mono text-[10.5px] tabular-nums text-muted">{count > 9 ? "9+" : count}</span>
@@ -221,7 +266,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Desktop sidebar */}
       <aside
         className={cn(
-          "sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-line bg-sidebar transition-[width] duration-200 motion-reduce:transition-none md:flex",
+          "sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-line bg-sidebar transition-[width] duration-[var(--t-base)] ease-[var(--ease)] motion-reduce:transition-none md:flex",
           sidebarCollapsed ? "w-14" : "w-[13.5rem]",
         )}
       >
@@ -255,7 +300,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <button
             type="button"
             aria-label={t("shell.closeNav")}
-            className="absolute inset-0 h-full w-full cursor-pointer bg-black/60"
+            className="animate-content-in absolute inset-0 h-full w-full cursor-pointer bg-black/60"
             onClick={() => setNavOpen(false)}
           />
           <aside

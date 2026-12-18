@@ -95,7 +95,7 @@ export function DropdownMenu({
           aria-label={triggerLabel}
           onClick={() => setOpen(false)}
           className={cn(
-            "animate-pop-in absolute top-full z-50 mt-1.5 min-w-52 rounded-md border border-line bg-elevated p-1 shadow-pop",
+            "animate-dropdown-in absolute top-full z-50 mt-1.5 min-w-52 rounded-md border border-line bg-elevated p-1 shadow-pop",
             align === "end" ? "right-0" : "left-0",
           )}
         >

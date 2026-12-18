@@ -3,7 +3,18 @@ import { cn } from "./cn";
 
 /** Flat surface card with a 1px hairline border on the theme tokens (MASTER.md). */
 export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("rounded-lg border border-line bg-card text-fg", className)} {...props} />;
+  return (
+    <div
+      className={cn(
+        "rounded-lg border border-line bg-card text-fg",
+        "transition-[transform,border-color,box-shadow] duration-[var(--t-fast)] ease-[var(--ease)]",
+        "hover:-translate-y-0.5 hover:border-muted/60 hover:shadow-card active:translate-y-0",
+        "motion-reduce:hover:translate-y-0 motion-reduce:active:translate-y-0",
+        className,
+      )}
+      {...props}
+    />
+  );
 }
 
 /** Dense ~33px card header: hairline bottom rule, tight padding, 13px title. */

@@ -4,9 +4,11 @@ import type { HabitStatsResponse } from "@my-day/types";
 import { useMemo } from "react";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useI18n } from "@/lib/i18n";
+import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
 
 export function HabitTrendChart({ daily }: { daily: HabitStatsResponse["daily"] }) {
   const { t } = useI18n();
+  const reduced = usePrefersReducedMotion();
 
   const data = useMemo(
     () =>
@@ -32,7 +34,8 @@ export function HabitTrendChart({ daily }: { daily: HabitStatsResponse["daily"] 
               labelFormatter={(_label, payload) => payload?.[0]?.payload?.fullDate ?? String(_label)}
               contentStyle={{ backgroundColor: "var(--surface)", border: "1px solid var(--line)", borderRadius: 8, fontSize: 12 }}
             />
-            <Line type="monotone" dataKey="rate" stroke="rgb(var(--accent))" strokeWidth={2} dot={false} connectNulls={false} />
+            <Line type="monotone" dataKey="rate" stroke="rgb(var(--accent))" strokeWidth={2} dot={false} connectNulls={false}
+              isAnimationActive={!reduced} animationDuration={500} animationEasing="ease-out" />
           </LineChart>
         </ResponsiveContainer>
       </div>

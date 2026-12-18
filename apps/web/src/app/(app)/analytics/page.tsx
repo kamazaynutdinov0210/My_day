@@ -8,6 +8,7 @@ import { useMemo, useState } from "react";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { api } from "@/lib/api";
 import { useI18n, type MessageKey } from "@/lib/i18n";
+import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
 
 const PRESETS: AnalyticsRangePreset[] = ["today", "yesterday", "this_week", "last_week", "this_month", "last_month"];
 
@@ -21,6 +22,7 @@ const tooltipStyle = {
 
 export default function AnalyticsPage() {
   const { t, dateLocale } = useI18n();
+  const reducedMotion = usePrefersReducedMotion();
   const [preset, setPreset] = useState<AnalyticsRangePreset>("this_week");
   const overview = useQuery({
     queryKey: ["analytics-overview", preset],
@@ -166,6 +168,9 @@ export default function AnalyticsPage() {
                           stroke="rgb(var(--accent))"
                           strokeWidth={2}
                           dot={false}
+                          isAnimationActive={!reducedMotion}
+                          animationDuration={500}
+                          animationEasing="ease-out"
                         />
                         <Line
                           yAxisId="focus"
@@ -176,6 +181,9 @@ export default function AnalyticsPage() {
                           strokeWidth={2}
                           strokeDasharray="6 3"
                           dot={false}
+                          isAnimationActive={!reducedMotion}
+                          animationDuration={500}
+                          animationEasing="ease-out"
                         />
                       </LineChart>
                     </ResponsiveContainer>

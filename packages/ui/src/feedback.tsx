@@ -1,8 +1,15 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "./cn";
 
+/** Shimmer sweep placeholder; callers reserve the final box size to avoid layout shift. */
 export function Skeleton({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div aria-hidden className={cn("animate-pulse rounded-md bg-elevated motion-reduce:animate-none", className)} {...props} />;
+  return (
+    <div
+      aria-hidden
+      className={cn("skeleton-shimmer rounded-md bg-elevated motion-reduce:animate-none", className)}
+      {...props}
+    />
+  );
 }
 
 export function Progress({ value, label, className }: { value: number; label: string; className?: string }) {
@@ -10,7 +17,10 @@ export function Progress({ value, label, className }: { value: number; label: st
   return (
     <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={v}
       className={cn("h-1.5 w-full overflow-hidden rounded-full border border-line bg-input", className)}>
-      <div className="h-full rounded-full bg-accent transition-[width] duration-300 motion-reduce:transition-none" style={{ width: `${v}%` }} />
+      <div
+        className="h-full rounded-full bg-accent transition-[width] duration-[var(--t-base)] ease-[var(--ease)] motion-reduce:transition-none"
+        style={{ width: `${v}%` }}
+      />
     </div>
   );
 }

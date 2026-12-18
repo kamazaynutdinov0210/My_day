@@ -2,7 +2,7 @@
 
 import { ApiError } from "@my-day/api-client";
 import type { Task, TaskPriority, TaskStatus } from "@my-day/types";
-import { Badge, Button, Skeleton, StateMessage, cn, fieldClass } from "@my-day/ui";
+import { Badge, Button, Skeleton, StateMessage, TaskCheckbox, cn, fieldClass } from "@my-day/ui";
 import { Plus } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { cloneElement, useEffect, useId, useRef, useState, type FormEvent, type ReactElement } from "react";
@@ -36,10 +36,48 @@ export function TasksPage() {
   const [page, setPage] = useState(1);
   const [editing, setEditing] = useState<Task | "new" | null>(null);
   const search = useDebounced(searchInput);
+  // Keep just-completed rows mounted briefly so the check/strike/collapse can play.
+  const [vanishing, setVanishing] = useState<Record<string, Task>>({});
+  const vanishingTimers = useRef(new Map<string, number>());
 
   const tasks = useTasks({ tab, priority: priority || undefined, search, page });
   const totalPages = tasks.data?.pagination.totalPages ?? 1;
   const filtered = Boolean(searchInput.trim() || priority);
+
+  useEffect(() => {
+    const timers = vanishingTimers.current;
+    return () => {
+      for (const timer of timers.values()) window.clearTimeout(timer);
+      timers.clear();
+    };
+  }, []);
+
+  const markCompleting = (task: Task) => {
+    const existing = vanishingTimers.current.get(task.id);
+    if (existing) window.clearTimeout(existing);
+    setVanishing((prev) => ({ ...prev, [task.id]: task }));
+    const timer = window.setTimeout(() => {
+      vanishingTimers.current.delete(task.id);
+      setVanishing((prev) => {
+        const next = { ...prev };
+        delete next[task.id];
+        return next;
+      });
+    }, 900);
+    vanishingTimers.current.set(task.id, timer);
+  };
+
+  const cancelCompleting = (id: string) => {
+    const timer = vanishingTimers.current.get(id);
+    if (timer) window.clearTimeout(timer);
+    vanishingTimers.current.delete(id);
+    setVanishing((prev) => {
+      if (!(id in prev)) return prev;
+      const next = { ...prev };
+      delete next[id];
+      return next;
+    });
+  };
 
   // Deleting the last task on the last page would otherwise leave an empty page.
   useEffect(() => {
@@ -47,6 +85,13 @@ export function TasksPage() {
   }, [tasks.data, page, totalPages]);
 
   const resetFilters = () => { setPriority(""); setSearchInput(""); setPage(1); };
+
+  const visibleTasks = tasks.data
+    ? [
+        ...tasks.data.items,
+        ...Object.values(vanishing).filter((v) => !tasks.data.items.some((i) => i.id === v.id)),
+      ]
+    : [];
 
   return (
     <div className="animate-fade-in mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-6 md:px-8 md:py-8">
@@ -91,16 +136,25 @@ export function TasksPage() {
           <StateMessage tone="error" title={t("tasks.loadFailed")} hint={tasks.error.message}
             action={<Button variant="outline" size="sm" onClick={() => tasks.refetch()}>{t("tasks.retry")}</Button>} />
         )}
-        {tasks.data && tasks.data.items.length === 0 && (
+        {tasks.data && visibleTasks.length === 0 && (
           filtered
             ? <StateMessage title={t("tasks.notFound")} hint={t("tasks.notFoundHint")}
                 action={<Button variant="outline" size="sm" onClick={resetFilters}>{t("tasks.resetFilters")}</Button>} />
             : <StateMessage title={t(EMPTY_TEXT[tab].title)} hint={t(EMPTY_TEXT[tab].hint)} />
         )}
-        {tasks.data && tasks.data.items.length > 0 && (
-          <ul className={cn("divide-y divide-line", tasks.isPlaceholderData && "opacity-60")}>
-            {tasks.data.items.map((item) => (
-              <TaskRow key={item.id} task={item} tz={tz} dateLocale={dateLocale} onOpen={() => setEditing(item)} />
+        {tasks.data && visibleTasks.length > 0 && (
+          <ul className={cn("animate-content-in divide-y divide-line", tasks.isPlaceholderData && "opacity-60")}>
+            {visibleTasks.map((item) => (
+              <TaskRow
+                key={item.id}
+                task={item}
+                tz={tz}
+                dateLocale={dateLocale}
+                onOpen={() => setEditing(item)}
+                exiting={Boolean(vanishing[item.id])}
+                onCompleting={tab === "active" ? markCompleting : undefined}
+                onCancelCompleting={cancelCompleting}
+              />
             ))}
           </ul>
         )}
@@ -119,21 +173,62 @@ export function TasksPage() {
   );
 }
 
-function TaskRow({ task, tz, dateLocale, onOpen }: { task: Task; tz: string; dateLocale: string; onOpen: () => void }) {
+function TaskRow({
+  task,
+  tz,
+  dateLocale,
+  onOpen,
+  exiting = false,
+  onCompleting,
+  onCancelCompleting,
+}: {
+  task: Task;
+  tz: string;
+  dateLocale: string;
+  onOpen: () => void;
+  exiting?: boolean;
+  onCompleting?: (task: Task) => void;
+  onCancelCompleting?: (id: string) => void;
+}) {
   const { t } = useI18n();
   const toggle = useToggleTask();
   const done = task.status === "COMPLETED";
-  const overdue = !done && task.status !== "CANCELLED" && task.dueDate !== null && Date.parse(task.dueDate) < Date.now();
+  const [optimistic, setOptimistic] = useState<boolean | null>(null);
+  useEffect(() => setOptimistic(null), [task.status]);
+  const effectiveDone = optimistic ?? done;
+  const overdue = !effectiveDone && task.status !== "CANCELLED" && task.dueDate !== null && Date.parse(task.dueDate) < Date.now();
   const showStatus = task.status !== "TODO" && task.status !== "COMPLETED";
 
+  const onChange = () => {
+    const next = !effectiveDone;
+    setOptimistic(next);
+    if (next) onCompleting?.(task);
+    else onCancelCompleting?.(task.id);
+    toggle.mutate(
+      { id: task.id, done: effectiveDone },
+      {
+        onError: () => {
+          setOptimistic(null);
+          onCancelCompleting?.(task.id);
+        },
+      },
+    );
+  };
+
   return (
-    <li className="flex items-center gap-3 py-3 text-sm first:pt-0 last:pb-0">
-      <input type="checkbox" className="size-4 shrink-0 accent-[rgb(var(--accent))]" checked={done} disabled={toggle.isPending}
-        aria-label={done ? t("tasks.reopenAria", { title: task.title }) : t("tasks.completeAria", { title: task.title })}
-        onChange={() => toggle.mutate({ id: task.id, done })} />
+    <li
+      data-done={effectiveDone}
+      data-exiting={exiting || undefined}
+      className="task-row flex items-center gap-3 overflow-hidden py-3 text-sm first:pt-0 last:pb-0"
+    >
+      <TaskCheckbox
+        checked={effectiveDone}
+        disabled={toggle.isPending}
+        label={effectiveDone ? t("tasks.reopenAria", { title: task.title }) : t("tasks.completeAria", { title: task.title })}
+        onChange={onChange}
+      />
       <button type="button" onClick={onOpen} aria-label={t("tasks.open", { title: task.title })}
-        className={cn("min-w-0 flex-1 truncate text-left hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-strong",
-          done && "text-muted line-through")}>
+        className="task-title min-w-0 flex-1 truncate text-left hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-strong">
         {task.title}
       </button>
       {showStatus && <Badge tone="outline" className="hidden shrink-0 sm:inline-flex">{t(STATUS_KEY[task.status])}</Badge>}
@@ -167,7 +262,7 @@ function TaskDialog({ target, tz, onClose }: { target: Task | "new" | null; tz: 
   return (
     <dialog ref={ref} aria-labelledby="task-dialog-title" onClose={onClose}
       onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
-      className="animate-pop-in m-auto w-[min(32rem,calc(100vw-2rem))] rounded-lg border border-line bg-card p-0 text-fg shadow-dialog backdrop:bg-black/60">
+      className="animate-dialog-in m-auto w-[min(32rem,calc(100vw-2rem))] rounded-lg border border-line bg-card p-0 text-fg shadow-dialog backdrop:bg-black/60">
       {target && <TaskForm key={target === "new" ? "new" : target.id} task={target === "new" ? null : target} tz={tz} onDone={onClose} />}
     </dialog>
   );

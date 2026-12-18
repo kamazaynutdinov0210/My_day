@@ -3,7 +3,7 @@
 import type { AIProposedAction } from "@my-day/types";
 import { Badge, Button, Card, CardContent, Textarea, cn } from "@my-day/ui";
 import { useMutation } from "@tanstack/react-query";
-import { Bot, CircleCheck, LoaderCircle, Send, Sparkles, Trash2 } from "lucide-react";
+import { Bot, CircleCheck, Send, Sparkles, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { api } from "@/lib/api";
 import { useI18n, type MessageKey } from "@/lib/i18n";
@@ -12,6 +12,9 @@ interface Entry {
   id: number;
   role: "user" | "assistant" | "error";
   text: string;
+  /** Revealed token chunks for client-side streaming; each span fades in on append. */
+  chunks?: string[];
+  streaming?: boolean;
   proposed?: AIProposedAction | null;
   proposedStatus?: "pending" | "applied" | "dismissed";
 }
@@ -106,11 +109,20 @@ export default function AiPage() {
   const [confirmingId, setConfirmingId] = useState<number | null>(null);
   const nextId = useRef(1);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const streamTimers = useRef(new Map<number, number>());
 
   useEffect(() => {
     const el = scrollRef.current;
     if (el) el.scrollTop = el.scrollHeight;
   }, [entries]);
+
+  useEffect(() => {
+    const timers = streamTimers.current;
+    return () => {
+      for (const timer of timers.values()) window.clearTimeout(timer);
+      timers.clear();
+    };
+  }, []);
 
   const push = (entry: Omit<Entry, "id">) => {
     const id = nextId.current++;
@@ -118,16 +130,53 @@ export default function AiPage() {
     return id;
   };
 
+  // The API returns the full reply; reveal it token-by-token so each chunk fades in.
+  const streamReply = (id: number, full: string) => {
+    const tokens = full.match(/\S+\s*/g) ?? (full ? [full] : []);
+    let index = 0;
+    const finish = () => {
+      const pending = streamTimers.current.get(id);
+      if (pending) window.clearTimeout(pending);
+      streamTimers.current.delete(id);
+      setEntries((prev) => prev.map((en) => (en.id === id ? { ...en, streaming: false } : en)));
+    };
+    if (tokens.length === 0) {
+      finish();
+      return;
+    }
+    const tick = () => {
+      if (index >= tokens.length) {
+        finish();
+        return;
+      }
+      const batch = tokens.slice(index, index + 2);
+      index += batch.length;
+      setEntries((prev) =>
+        prev.map((en) => (en.id === id ? { ...en, chunks: [...(en.chunks ?? []), ...batch] } : en)),
+      );
+      if (index >= tokens.length) {
+        finish();
+      } else {
+        const timer = window.setTimeout(tick, 24);
+        streamTimers.current.set(id, timer);
+      }
+    };
+    tick();
+  };
+
   const chatMut = useMutation({
     mutationFn: (text: string) => api.ai.chat({ message: text, conversationId }),
     onSuccess: (data) => {
       setConversationId(data.conversationId);
-      push({
+      const id = push({
         role: "assistant",
         text: data.reply,
+        chunks: [],
+        streaming: true,
         proposed: data.proposedAction,
         proposedStatus: data.proposedAction ? "pending" : undefined,
       });
+      streamReply(id, data.reply);
     },
     onError: (e) => push({ role: "error", text: e.message }),
   });
@@ -169,6 +218,8 @@ export default function AiPage() {
   };
 
   const clearConversation = () => {
+    for (const timer of streamTimers.current.values()) window.clearTimeout(timer);
+    streamTimers.current.clear();
     setEntries([]);
     setConversationId(undefined);
   };
@@ -213,7 +264,7 @@ export default function AiPage() {
 
             {entries.map((entry) =>
               entry.role === "user" ? (
-                <div key={entry.id} className="ml-auto max-w-[85%] rounded-2xl rounded-br-md bg-btn px-3.5 py-2.5 text-sm text-btn-fg">
+                <div key={entry.id} className="animate-content-in ml-auto max-w-[85%] rounded-2xl rounded-br-md bg-btn px-3.5 py-2.5 text-sm text-btn-fg">
                   {entry.text}
                 </div>
               ) : (
@@ -221,12 +272,23 @@ export default function AiPage() {
                   key={entry.id}
                   role={entry.role === "error" ? "alert" : undefined}
                   className={cn(
-                    "max-w-[92%] rounded-2xl rounded-bl-md border px-3.5 py-2.5 text-sm",
+                    "animate-content-in max-w-[92%] rounded-2xl rounded-bl-md border px-3.5 py-2.5 text-sm",
                     entry.role === "error" ? "border-bad/40 bg-bad/10 text-bad" : "border-line bg-elevated/60 text-fg",
                   )}
                 >
-                  <p className="whitespace-pre-wrap break-words">{entry.text}</p>
-                  {entry.proposed && entry.proposedStatus && (
+                  {(!entry.streaming || (entry.chunks?.length ?? 0) > 0) && (
+                    <p className="whitespace-pre-wrap break-words">
+                      {entry.chunks
+                        ? entry.chunks.map((chunk, i) => (
+                            <span key={i} className="ai-chunk">
+                              {chunk}
+                            </span>
+                          ))
+                        : entry.text}
+                      {entry.streaming && <span className="ai-caret" aria-hidden />}
+                    </p>
+                  )}
+                  {entry.proposed && entry.proposedStatus && !entry.streaming && (
                     <ProposedActionCard
                       action={entry.proposed}
                       status={entry.proposedStatus}
@@ -241,7 +303,11 @@ export default function AiPage() {
 
             {chatMut.isPending && (
               <div className="flex items-center gap-2 text-sm text-muted" role="status">
-                <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden />
+                <span className="typing-dots" aria-hidden>
+                  <span />
+                  <span />
+                  <span />
+                </span>
                 {t("ai.thinking")}
               </div>
             )}

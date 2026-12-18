@@ -1,13 +1,17 @@
 "use client";
 
 import { X } from "lucide-react";
-import { useEffect, useId, useRef, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { cn } from "./cn";
+
+const CLOSE_MS = 150;
 
 /**
  * Modal dialog on the native <dialog> element: Esc-to-close, backdrop,
  * and focus containment come from the platform; styling is token-driven.
  * Clicking the backdrop (outside the panel) closes.
+ * Entrance: backdrop fade + panel scale(.96)/y6 → 1, var(--t-base);
+ * close reverses faster (var(--t-fast), ease-in) before releasing the modal.
  */
 export function Dialog({
   open,
@@ -33,13 +37,48 @@ export function Dialog({
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const descId = useId();
+  const [closing, setClosing] = useState(false);
+  const closeTimer = useRef<number | null>(null);
+  const suppressNativeClose = useRef(false);
 
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
-    if (!open && dialog.open) dialog.close();
+    if (open) {
+      if (closeTimer.current !== null) {
+        window.clearTimeout(closeTimer.current);
+        closeTimer.current = null;
+      }
+      suppressNativeClose.current = false;
+      setClosing(false);
+      if (!dialog.open) dialog.showModal();
+      return;
+    }
+    if (!dialog.open) return;
+    // Reverse faster than the entrance, then release the native modal.
+    setClosing(true);
+    closeTimer.current = window.setTimeout(() => {
+      closeTimer.current = null;
+      setClosing(false);
+      if (dialog.open) {
+        suppressNativeClose.current = true;
+        dialog.close();
+      }
+    }, CLOSE_MS);
+    return () => {
+      if (closeTimer.current !== null) {
+        window.clearTimeout(closeTimer.current);
+        closeTimer.current = null;
+      }
+    };
   }, [open]);
+
+  useEffect(
+    () => () => {
+      if (closeTimer.current !== null) window.clearTimeout(closeTimer.current);
+    },
+    [],
+  );
 
   const onBackdropMouseDown = (e: MouseEvent<HTMLDialogElement>) => {
     if (e.target === e.currentTarget) onClose();
@@ -50,11 +89,22 @@ export function Dialog({
       ref={ref}
       aria-labelledby={title ? titleId : undefined}
       aria-describedby={description ? descId : undefined}
-      onClose={onClose}
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+      onClose={() => {
+        if (suppressNativeClose.current) {
+          suppressNativeClose.current = false;
+          return;
+        }
+        onClose();
+      }}
       onMouseDown={onBackdropMouseDown}
+      data-closing={closing || undefined}
       className={cn(
         "m-auto max-h-[calc(100dvh-2rem)] w-[min(34rem,calc(100vw-2rem))] overflow-y-auto rounded-lg border border-line bg-elevated p-0 text-fg shadow-dialog backdrop:bg-black/60",
-        "animate-pop-in",
+        closing ? "animate-dialog-out" : "animate-dialog-in",
         className,
       )}
     >
@@ -78,7 +128,7 @@ export function Dialog({
                 type="button"
                 onClick={onClose}
                 aria-label={closeLabel}
-                className="-mr-1 -mt-1 inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted transition-colors hover:bg-hover hover:text-fg"
+                className="-mr-1 -mt-1 inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted transition-colors duration-[var(--t-fast)] hover:bg-hover hover:text-fg"
               >
                 <X className="h-4 w-4" aria-hidden />
               </button>

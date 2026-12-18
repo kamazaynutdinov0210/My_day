@@ -99,7 +99,7 @@ export function CommandPalette() {
         <div
           ref={panelRef}
           onKeyDown={onKeyDown}
-          className="animate-pop-in w-[min(36rem,100%)] overflow-hidden rounded-lg border border-line bg-card shadow-dialog"
+          className="animate-dialog-in w-[min(36rem,100%)] overflow-hidden rounded-lg border border-line bg-card shadow-dialog"
         >
           <div className="flex items-center gap-2.5 border-b border-line px-4">
             <Search className="h-4 w-4 shrink-0 text-muted" aria-hidden />

@@ -186,7 +186,7 @@ Secondary cards use `bg-card-2`; no glass/blur. Card headers: `flex flex-col jus
 ### Selection & rows
 
 - Hover rows `bg-hover`; pressed `bg-active`; selected `bg-selection`.
-- Sidebar uses `bg-sidebar` separated by `border-line`; active nav item gets `bg-active`, medium weight, and a 2 px `accent-strong` left bar (Phase 2 motion animates it).
+- Sidebar uses `bg-sidebar` separated by `border-line`; active nav item gets `bg-active`, medium weight, and a 2 px `accent-strong` left bar that slides between items (`var(--t-base) var(--ease)`).
 
 ### Modals / Dialogs
 
@@ -223,7 +223,7 @@ Tones: accent / success / danger / warning / muted / outline. `font-mono tabular
 
 **Best For:** Personal productivity apps, desktop-class tool UIs, offline local-first applications
 
-**Key Effects:** 150 ms color transitions, subtle 180–340 ms fade/pop/slide entrance animations, 2 px `accent-strong` focus ring, `prefers-reduced-motion` respected
+**Key Effects:** 160–240 ms entrance motion on shared easing tokens, sliding sidebar active bar, 30 ms dashboard stagger, drawn checkbox + reversible task-row collapse, scale/fade modals (faster exit), shimmer skeletons, streaming AI caret, 2 px `accent-strong` focus ring, `prefers-reduced-motion` respected
 
 ### Page Pattern
 
@@ -237,12 +237,28 @@ Tones: accent / success / danger / warning / muted / outline. `font-mono tabular
 
 ## Motion
 
-**Style tier:** Subtle (3/10)
+**Style tier:** Subtle (3/10) — motion conveys state, never decorates.
 
-- Entrance animations: `fade-in` (250 ms), `pop-in` (180 ms), `drawer-in` (220 ms), `toast-in` (200 ms).
-- Phase 3 adds the subtle motion system (shared `--ease`, `--t-fast/base/slow`, sidebar active bar, dashboard stagger, reversible task completion, overlays, calendar transitions).
-- No scroll-jacking, no parallax, no decorative hover lifts/scales.
-- `@media (prefers-reduced-motion: reduce)` collapses all animation/transition durations to `0.01 ms`; JS-driven loops gate on `matchMedia`.
+```css
+--ease: cubic-bezier(0.22, 1, 0.36, 1); /* entrances */
+--ease-in: cubic-bezier(0.4, 0, 1, 1);  /* exits — ~30% faster */
+--t-fast: 160ms; --t-base: 240ms; --t-slow: 340ms;
+```
+
+- Animate transform/opacity only (plus the one task-row collapse via max-height); GPU-friendly, 60 fps.
+- Sidebar/nav: active 2 px `accent-strong` bar slides between items (`top`/height, `var(--t-base) var(--ease)`); hover bg/color `var(--t-fast)`; mobile drawer `drawer-in`.
+- Dashboard entrance: stable `data-enter` keys, opacity + y8→0, `var(--t-base) var(--ease)`, 30 ms stagger capped at 8, runs once on mount.
+- Card hover: `translateY(-2px)` + hairline border shift + subtle shadow, `var(--t-fast)`; press back to 0.
+- Task completion: checkbox SVG check draws via `stroke-dashoffset` (`var(--t-base)` + 60 ms), label strike/color, row collapses after ~500 ms (`var(--t-slow)`, max-height/opacity) when completed items hide; reversible.
+- Modal & dropdown: native `<dialog>` backdrop fade + panel scale(.96)/y6→1 (`var(--t-base)`); close reverses faster (`var(--t-fast)`, `--ease-in`). Dropdown `dropdown-in` scale(.98)/y-4 from top (`var(--t-fast)`).
+- Progress rings/counters: rAF count-up ~800 ms and SVG dashoffset; numeric values settle instantly under reduced motion.
+- Calendar: view change crossfade + x8 slide (`view-in`); @dnd-kit drag/drop between days with keyboard sensor and a "Move to…" select fallback (WCAG 2.5.7).
+- Toast: `toast-in` (`var(--t-base)`), `toast-out` faster fade+y (`var(--t-fast)` `--ease-in`), bottom-right stack, auto-dismiss 4 s, pause on hover/focus, `aria-live="polite"`.
+- Skeleton: shimmer sweep 1.1 s, cross-fade `.animate-content-in` to real content (`var(--t-base)`), box sizes reserved.
+- AI: streamed chunks fade in (`var(--t-fast)`), blinking pure-CSS caret while streaming, three-dot pulse before first token.
+- Charts: Recharts enter animation 500 ms, disabled under reduced motion.
+- No scroll-jacking, no parallax, no decorative ambient backgrounds.
+- `@media (prefers-reduced-motion: reduce)` collapses all animation/transition durations/delays to `0.01 ms`/`0 ms` and forces staggered/overlay elements to final state; rAF loops (`useCountUp`) gate on `matchMedia` and jump to final values.
 - Tailwind `motion-reduce:animate-none` on skeletons, `motion-reduce:transition-none` on animated transitions.
 
 ---
