@@ -79,7 +79,7 @@ function ResetPasswordForm() {
   if (tokenStatus === "verifying") {
     return (
       <div className="flex flex-col items-center gap-4 py-8" role="status">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-accent border-t-transparent" aria-hidden />
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-accent-strong border-t-transparent" aria-hidden />
         <p className="text-sm text-muted">{t("auth.resetVerifying")}</p>
       </div>
     );
@@ -132,7 +132,7 @@ function ResetPasswordForm() {
             required
             minLength={8}
             aria-label={t("auth.resetNewPassword")}
-            className="h-10 w-full rounded-md border border-line bg-raised/50 px-3 pr-14 text-sm text-fg placeholder:text-muted/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="h-10 w-full rounded-md border border-line bg-raised/50 px-3 pr-14 text-sm text-fg placeholder:text-muted/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
           />
           <button
             type="button"
@@ -167,7 +167,7 @@ function ResetPasswordForm() {
           required
           aria-label={t("auth.resetConfirmLabel")}
           className={cn(
-            "h-10 w-full rounded-md border bg-raised/50 px-3 text-sm text-fg placeholder:text-muted/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+            "h-10 w-full rounded-md border bg-raised/50 px-3 text-sm text-fg placeholder:text-muted/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong",
             confirm && confirm !== password ? "border-bad focus-visible:ring-bad" : "border-line",
           )}
         />
@@ -204,7 +204,7 @@ export default function ResetPasswordPage() {
             <ArrowLeft className="h-4 w-4" aria-hidden />
             {t("auth.totpBack")}
           </Link>
-          <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-md bg-accent/15 text-accent">
+          <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-md bg-accent/15 text-accent-strong">
             <KeyRound className="h-5 w-5" aria-hidden />
           </div>
           <h1 className="text-2xl font-semibold text-fg">{t("auth.resetTitle")}</h1>
@@ -214,7 +214,7 @@ export default function ResetPasswordPage() {
         <Suspense
           fallback={
             <div className="flex justify-center py-8" role="status">
-              <div className="h-8 w-8 animate-spin rounded-full border-2 border-accent border-t-transparent" aria-hidden />
+              <div className="h-8 w-8 animate-spin rounded-full border-2 border-accent-strong border-t-transparent" aria-hidden />
             </div>
           }
         >

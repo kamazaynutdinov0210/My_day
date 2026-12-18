@@ -4,12 +4,12 @@ import { cn } from "./cn";
 
 const button = cva(
   "inline-flex cursor-pointer items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-colors duration-150 " +
-    "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent " +
+    "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-strong " +
     "disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed",
   {
     variants: {
       variant: {
-        primary: "bg-accent text-accent-fg shadow-card hover:bg-accent/90",
+        primary: "bg-btn text-btn-fg shadow-card hover:bg-btn/90",
         secondary: "bg-raised text-fg hover:bg-raised/70",
         destructive: "bg-bad text-white hover:bg-bad/90",
         ghost: "text-muted hover:bg-raised hover:text-fg",

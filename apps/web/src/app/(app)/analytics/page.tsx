@@ -53,8 +53,8 @@ export default function AnalyticsPage() {
           icon: TriangleAlert,
           tone: data.tasksOverdue > 0 ? "text-bad" : "text-muted",
         },
-        { label: t("analytics.completionRate"), value: `${Math.round(data.completionRate * 100)}%`, icon: TrendingUp, tone: "text-accent" },
-        { label: t("analytics.focusTime"), value: t("analytics.minutesValue", { count: data.focusMinutes }), icon: Repeat, tone: "text-accent" },
+        { label: t("analytics.completionRate"), value: `${Math.round(data.completionRate * 100)}%`, icon: TrendingUp, tone: "text-accent-strong" },
+        { label: t("analytics.focusTime"), value: t("analytics.minutesValue", { count: data.focusMinutes }), icon: Repeat, tone: "text-accent-strong" },
       ]
     : [];
 
@@ -80,7 +80,7 @@ export default function AnalyticsPage() {
               onClick={() => setPreset(value)}
               className={cn(
                 "cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors",
-                preset === value ? "bg-accent text-accent-fg" : "text-muted hover:bg-raised hover:text-fg",
+                preset === value ? "bg-btn text-btn-fg" : "text-muted hover:bg-raised hover:text-fg",
               )}
             >
               {t(`analytics.preset.${value}` as MessageKey)}
@@ -189,7 +189,7 @@ export default function AnalyticsPage() {
                     </span>
                   </div>
                   <details className="mt-3">
-                    <summary className="cursor-pointer text-xs font-medium text-accent">{t("analytics.showTable")}</summary>
+                    <summary className="cursor-pointer text-xs font-medium text-accent-strong">{t("analytics.showTable")}</summary>
                     <div className="mt-2 overflow-x-auto">
                       <table className="min-w-full text-left text-xs">
                         <thead>

@@ -103,9 +103,9 @@ export function TabStrip() {
             <Link
               href={href}
               aria-current={active ? "page" : undefined}
-              className="flex h-full items-center gap-1.5 py-0 pr-1.5 pl-2.5 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset"
+              className="flex h-full items-center gap-1.5 py-0 pr-1.5 pl-2.5 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong focus-visible:ring-inset"
             >
-              <Icon className={cn("h-3.5 w-3.5 shrink-0", active ? "text-accent" : "opacity-80")} aria-hidden />
+              <Icon className={cn("h-3.5 w-3.5 shrink-0", active ? "text-accent-strong" : "opacity-80")} aria-hidden />
               <span className="max-w-36 truncate">{label}</span>
             </Link>
             {href !== HOME ? (
@@ -114,7 +114,7 @@ export function TabStrip() {
                 aria-label={t("shell.closeTab", { label })}
                 onClick={() => closeTab(href)}
                 className={cn(
-                  "-ml-0.5 mr-1 inline-flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted transition-opacity hover:bg-raised hover:text-fg focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                  "-ml-0.5 mr-1 inline-flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted transition-opacity hover:bg-raised hover:text-fg focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong",
                   active ? "opacity-100" : "opacity-0 group-hover/tab:opacity-100",
                 )}
               >

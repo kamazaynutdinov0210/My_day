@@ -57,7 +57,7 @@ function HelpTooltip({ text }: { text: string }) {
         type="button"
         aria-label={t("auth.help")}
         onClick={() => setOpen(!open)}
-        className="ml-1.5 inline-flex h-4 w-4 items-center justify-center rounded-full border border-muted/40 text-[10px] text-muted transition-colors hover:border-accent hover:text-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+        className="ml-1.5 inline-flex h-4 w-4 items-center justify-center rounded-full border border-muted/40 text-[10px] text-muted transition-colors hover:border-accent-strong hover:text-accent-strong focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-strong"
       >
         ?
       </button>
@@ -100,7 +100,7 @@ function Field({
         <input
           className={cn(
             "h-10 w-full rounded-md border bg-raised/50 px-3 text-sm text-fg placeholder:text-muted/50",
-            "transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+            "transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong",
             error ? "border-bad focus-visible:ring-bad" : "border-line hover:border-muted/60",
             showToggle && "pr-10",
           )}
@@ -311,7 +311,7 @@ export default function LoginPage() {
       {/* Left decorative panel — hidden on mobile */}
       <div className="hidden flex-col justify-between border-r border-line bg-surface p-12 lg:flex lg:w-[45%]">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-md bg-accent/15 text-accent">
+          <div className="flex h-9 w-9 items-center justify-center rounded-md bg-accent/15 text-accent-strong">
             ◈
           </div>
           <span className="text-lg font-semibold tracking-tight">My Day</span>
@@ -328,7 +328,7 @@ export default function LoginPage() {
               { icon: "▲", label: t("auth.featureAnalytics") },
             ].map((f) => (
               <div key={f.label} className="rounded-md border border-line bg-raised/40 p-4 text-center">
-                <div className="mb-2 text-2xl text-accent">{f.icon}</div>
+                <div className="mb-2 text-2xl text-accent-strong">{f.icon}</div>
                 <p className="text-xs text-muted">{f.label}</p>
               </div>
             ))}
@@ -350,7 +350,7 @@ export default function LoginPage() {
           {/* Title */}
           <div>
             <div className="mb-2 flex items-center gap-2 lg:hidden">
-              <div className="flex h-7 w-7 items-center justify-center rounded-md bg-accent/15 text-accent text-sm">◈</div>
+              <div className="flex h-7 w-7 items-center justify-center rounded-md bg-accent/15 text-accent-strong text-sm">◈</div>
               <span className="font-semibold">My Day</span>
             </div>
             <h1 className="text-2xl font-semibold text-fg">
@@ -389,7 +389,7 @@ export default function LoginPage() {
               </Button>
               <button
                 type="button"
-                className="w-full text-center text-xs text-muted transition-colors hover:text-accent"
+                className="w-full text-center text-xs text-muted transition-colors hover:text-accent-strong"
                 onClick={() => {
                   setChallenge(null);
                   setTotpCode("");
@@ -528,7 +528,7 @@ export default function LoginPage() {
               <div className="flex justify-end">
                 <Link
                   href="/forgot-password"
-                  className="text-xs text-muted transition-colors hover:text-accent"
+                  className="text-xs text-muted transition-colors hover:text-accent-strong"
                 >
                   {t("auth.forgot")}
                 </Link>
@@ -550,7 +550,7 @@ export default function LoginPage() {
                   <Link
                     href="/terms"
                     onClick={(e) => e.stopPropagation()}
-                    className="cursor-pointer text-accent hover:underline"
+                    className="cursor-pointer text-accent-strong hover:underline"
                   >
                     {t("auth.terms")}
                   </Link>
@@ -558,7 +558,7 @@ export default function LoginPage() {
                   <Link
                     href="/privacy"
                     onClick={(e) => e.stopPropagation()}
-                    className="cursor-pointer text-accent hover:underline"
+                    className="cursor-pointer text-accent-strong hover:underline"
                   >
                     {t("auth.privacy")}
                   </Link>
@@ -592,7 +592,7 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={() => switchMode("register")}
-                  className="font-medium text-accent hover:underline"
+                  className="font-medium text-accent-strong hover:underline"
                 >
                   {t("auth.signUp")}
                 </button>
@@ -603,7 +603,7 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={() => switchMode("login")}
-                  className="font-medium text-accent hover:underline"
+                  className="font-medium text-accent-strong hover:underline"
                 >
                   {t("auth.signIn")}
                 </button>
@@ -612,11 +612,11 @@ export default function LoginPage() {
           </p>
 
           <div className="flex items-center justify-center gap-3 text-xs text-muted">
-            <Link href="/privacy" className="transition-colors hover:text-accent hover:underline">
+            <Link href="/privacy" className="transition-colors hover:text-accent-strong hover:underline">
               {t("settings.privacyPolicy")}
             </Link>
             <span aria-hidden>·</span>
-            <Link href="/terms" className="transition-colors hover:text-accent hover:underline">
+            <Link href="/terms" className="transition-colors hover:text-accent-strong hover:underline">
               {t("settings.termsOfUse")}
             </Link>
           </div>

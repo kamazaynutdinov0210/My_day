@@ -67,7 +67,7 @@ export function TasksPage() {
         <div role="group" aria-label={t("tasks.tabGroup")} className="flex rounded-md border border-line p-0.5">
           {TABS.map((tabKey) => (
             <button key={tabKey} type="button" aria-pressed={tab === tabKey} onClick={() => { setTab(tabKey); setPage(1); }}
-              className={cn("rounded px-3 py-1.5 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent",
+              className={cn("rounded px-3 py-1.5 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-strong",
                 tab === tabKey ? "bg-raised font-medium text-fg" : "text-muted hover:text-fg")}>
               {t(TAB_KEY[tabKey])}
             </button>
@@ -132,7 +132,7 @@ function TaskRow({ task, tz, dateLocale, onOpen }: { task: Task; tz: string; dat
         aria-label={done ? t("tasks.reopenAria", { title: task.title }) : t("tasks.completeAria", { title: task.title })}
         onChange={() => toggle.mutate({ id: task.id, done })} />
       <button type="button" onClick={onOpen} aria-label={t("tasks.open", { title: task.title })}
-        className={cn("min-w-0 flex-1 truncate text-left hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent",
+        className={cn("min-w-0 flex-1 truncate text-left hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-strong",
           done && "text-muted line-through")}>
         {task.title}
       </button>

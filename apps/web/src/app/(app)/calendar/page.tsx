@@ -182,9 +182,9 @@ export default function CalendarPage() {
   };
 
   const inputClass =
-    "mt-1 h-9 w-full rounded-md border border-line bg-raised/40 px-3 text-sm text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
+    "mt-1 h-9 w-full rounded-md border border-line bg-raised/40 px-3 text-sm text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong";
   const smallButtonClass =
-    "shrink-0 rounded px-2 py-1 text-xs text-muted hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
+    "shrink-0 rounded px-2 py-1 text-xs text-muted hover:text-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong";
 
   const dayLabel = (ymd: string) =>
     new Intl.DateTimeFormat(dateLocale, { timeZone: tz, weekday: "short", day: "numeric", month: "short" }).format(
@@ -302,8 +302,8 @@ export default function CalendarPage() {
               type="button"
               aria-pressed={view === v}
               onClick={() => setView(v)}
-              className={`rounded-md px-3 py-1.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                view === v ? "bg-accent text-accent-fg" : "border border-line text-muted hover:text-fg"
+              className={`rounded-md px-3 py-1.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong ${
+                view === v ? "bg-btn text-btn-fg" : "border border-line text-muted hover:text-fg"
               }`}
             >
               {t(v === "month" ? "calendar.viewMonth" : v === "week" ? "calendar.viewWeek" : "calendar.viewAgenda")}
@@ -363,7 +363,7 @@ export default function CalendarPage() {
                 }}
                 onDragLeave={() => setDragOverDay(null)}
                 onDrop={(e) => onDropDay(e, day)}
-                className={`min-h-28 rounded-md border bg-surface p-2 ${dragOverDay === day ? "border-accent" : "border-line"}`}
+                className={`min-h-28 rounded-md border bg-surface p-2 ${dragOverDay === day ? "border-accent-strong" : "border-line"}`}
               >
                 <h2 className="mb-2 text-xs font-medium text-muted">
                   <time dateTime={day}>{dayLabel(day)}</time>
@@ -430,7 +430,7 @@ export default function CalendarPage() {
                       className={cn(
                         "text-xs font-mono tabular-nums",
                         isToday
-                          ? "flex h-6 w-6 items-center justify-center rounded-full bg-accent font-semibold text-accent-fg"
+                          ? "flex h-6 w-6 items-center justify-center rounded-full bg-btn font-semibold text-btn-fg"
                           : inMonth
                             ? "font-medium text-fg"
                             : "text-muted/50",
@@ -451,7 +451,7 @@ export default function CalendarPage() {
                         draggable
                         onDragStart={(ev) => onDragStart(ev, e)}
                         title={`${e.title} — ${formatTime(e.startAt, tz, dateLocale)}`}
-                        className="hidden cursor-grab truncate rounded-md border border-accent/30 bg-accent/10 px-1.5 py-0.5 text-[11px] text-fg active:cursor-grabbing sm:block"
+                        className="hidden cursor-grab truncate rounded-md border border-accent-strong/30 bg-accent/10 px-1.5 py-0.5 text-[11px] text-fg active:cursor-grabbing sm:block"
                       >
                         <span className="font-mono tabular-nums text-muted">{formatTime(e.startAt, tz, dateLocale)} </span>
                         {e.title}

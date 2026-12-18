@@ -79,7 +79,7 @@ export default function NotificationsPage() {
                 onClick={() => setFilter(f)}
                 className={cn(
                   "cursor-pointer rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
-                  filter === f ? "bg-accent text-accent-fg" : "text-muted hover:bg-raised hover:text-fg",
+                  filter === f ? "bg-btn text-btn-fg" : "text-muted hover:bg-raised hover:text-fg",
                 )}
               >
                 {t(FILTER_KEY[f])}
@@ -141,7 +141,7 @@ export default function NotificationsPage() {
                   {n.read ? (
                     <span className="text-xs text-muted">{t("notifications.readTag")}</span>
                   ) : (
-                    <span className="text-xs font-medium text-accent">{t("notifications.unreadTag")}</span>
+                    <span className="text-xs font-medium text-accent-strong">{t("notifications.unreadTag")}</span>
                   )}
                 </div>
               </div>
@@ -149,7 +149,7 @@ export default function NotificationsPage() {
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="shrink-0 text-xs text-accent hover:text-accent"
+                  className="shrink-0 text-xs text-accent-strong hover:text-accent-strong"
                   disabled={markReadMut.isPending}
                   onClick={() => markReadMut.mutate(n.id)}
                   aria-label={t("notifications.markReadAria", { title: n.title })}

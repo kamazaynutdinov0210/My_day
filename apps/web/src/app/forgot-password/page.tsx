@@ -35,7 +35,7 @@ export default function ForgotPasswordPage() {
             <ArrowLeft className="h-4 w-4" aria-hidden />
             {t("auth.totpBack")}
           </Link>
-          <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-md bg-accent/15 text-accent">
+          <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-md bg-accent/15 text-accent-strong">
             <Mail className="h-5 w-5" aria-hidden />
           </div>
           <h1 className="text-2xl font-semibold tracking-tight text-fg">{t("auth.forgotTitle")}</h1>
@@ -63,7 +63,7 @@ export default function ForgotPasswordPage() {
                 setStatus("idle");
                 setEmail("");
               }}
-              className="w-full cursor-pointer text-center text-sm text-accent hover:underline"
+              className="w-full cursor-pointer text-center text-sm text-accent-strong hover:underline"
             >
               {t("auth.forgotTryDifferent")}
             </button>
@@ -94,7 +94,7 @@ export default function ForgotPasswordPage() {
             </Button>
 
             <div className="flex gap-2.5 rounded-md bg-raised/40 p-3 text-xs text-muted">
-              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden />
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-accent-strong" aria-hidden />
               <p>
                 <span className="mb-1 block font-medium text-fg">{t("auth.forgotSecurityTitle")}</span>
                 {t("auth.forgotSecurityBody")}

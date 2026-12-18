@@ -45,7 +45,7 @@ function VerifyEmailForm() {
   if (status === "verifying") {
     return (
       <div className="flex flex-col items-center gap-4 py-8" role="status">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-accent border-t-transparent" aria-hidden />
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-accent-strong border-t-transparent" aria-hidden />
         <p className="text-sm text-muted">{t("auth.verifyVerifying")}</p>
       </div>
     );
@@ -79,7 +79,7 @@ export default function VerifyEmailPage() {
         <Suspense
           fallback={
             <div className="flex justify-center py-8" role="status">
-              <div className="h-8 w-8 animate-spin rounded-full border-2 border-accent border-t-transparent" aria-hidden />
+              <div className="h-8 w-8 animate-spin rounded-full border-2 border-accent-strong border-t-transparent" aria-hidden />
             </div>
           }
         >

@@ -21,7 +21,7 @@ export const useToast = () => useContext(ToastContext);
 const TONE_ICON = {
   success: <CircleCheck className="h-[18px] w-[18px] shrink-0 text-good" aria-hidden />,
   error: <TriangleAlert className="h-[18px] w-[18px] shrink-0 text-bad" aria-hidden />,
-  info: <Info className="h-[18px] w-[18px] shrink-0 text-accent" aria-hidden />,
+  info: <Info className="h-[18px] w-[18px] shrink-0 text-accent-strong" aria-hidden />,
 };
 
 export function ToastProvider({ children, dismissLabel = "Dismiss" }: { children: ReactNode; dismissLabel?: string }) {

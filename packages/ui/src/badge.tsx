@@ -5,7 +5,7 @@ import { cn } from "./cn";
 const badge = cva("inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-xs font-medium tabular-nums", {
   variants: {
     tone: {
-      accent: "bg-accent/15 text-accent",
+      accent: "bg-accent/15 text-accent-strong",
       good: "bg-good/15 text-good",
       bad: "bg-bad/15 text-bad",
       warn: "bg-warn/15 text-warn",

@@ -1,42 +1,66 @@
 "use client";
 
-import { Button, StateMessage } from "@my-day/ui";
+import { Button, StateMessage, cn } from "@my-day/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { api } from "@/lib/api";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, type MessageKey } from "@/lib/i18n";
 import { disablePush, enablePush, isPushSupported } from "@/lib/push";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { GoogleSudo } from "@/components/google-sudo";
 import { DesktopSettings } from "@/components/desktop-settings";
-import { useUi } from "@/stores/ui";
+import { ACCENTS, THEMES, useUi, type Accent, type Theme } from "@/stores/ui";
 
 const TIMEZONES =
   typeof Intl !== "undefined" && "supportedValuesOf" in Intl
     ? Intl.supportedValuesOf("timeZone")
     : ["Asia/Tashkent", "UTC", "Europe/London", "America/New_York"];
 
-function applyTheme(theme: string) {
-  const resolved =
-    theme === "system"
-      ? window.matchMedia("(prefers-color-scheme: light)").matches
-        ? "light"
-        : "dark"
-      : theme;
-  document.documentElement.dataset.theme = resolved;
-}
+const THEME_MSG: Record<Theme, MessageKey> = {
+  cream: "settings.themeCream",
+  midnight: "settings.themeMidnight",
+  mist: "settings.themeMist",
+  porcelain: "settings.themePorcelain",
+  graphite: "settings.themeGraphite",
+};
+
+const ACCENT_MSG: Record<Accent, MessageKey> = {
+  none: "settings.accentDefault",
+  sage: "settings.accentSage",
+  lavender: "settings.accentLavender",
+  ocean: "settings.accentOcean",
+  terracotta: "settings.accentTerracotta",
+  amber: "settings.accentAmber",
+  rose: "settings.accentRose",
+};
+
+const ACCENT_HEX: Record<Exclude<Accent, "none">, string> = {
+  sage: "#89977C",
+  lavender: "#A99AB8",
+  ocean: "#6685A0",
+  terracotta: "#B98268",
+  amber: "#C3A46F",
+  rose: "#C39B91",
+};
+
+const THEME_SWATCH: Record<Theme, { bg: string; card: string }> = {
+  cream: { bg: "#F2EBDD", card: "#FFFCF5" },
+  midnight: { bg: "#090A0C", card: "#171A1E" },
+  mist: { bg: "#E9EFF0", card: "#FFFFFF" },
+  porcelain: { bg: "#F5F6F7", card: "#FFFFFF" },
+  graphite: { bg: "#17191D", card: "#22252A" },
+};
 
 export default function SettingsPage() {
   const qc = useQueryClient();
   const { t, dateLocale } = useI18n();
-  const { accent, setAccent } = useUi();
+  const { theme, setTheme, accent, setAccent } = useUi();
   const me = useQuery({ queryKey: ["me"], queryFn: api.auth.me });
   const sessions = useQuery({ queryKey: ["sessions"], queryFn: api.users.sessions });
 
   const [name, setName] = useState("");
   const [timezone, setTimezone] = useState("Asia/Tashkent");
-  const [theme, setTheme] = useState("dark");
   const [saved, setSaved] = useState(false);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -48,14 +72,12 @@ export default function SettingsPage() {
     if (!me.data) return;
     setName(me.data.name);
     setTimezone(me.data.timezone);
-    setTheme(me.data.themePreference ?? "dark");
   }, [me.data]);
 
   const update = useMutation({
-    mutationFn: () => api.users.updateMe({ name: name.trim(), timezone, themePreference: theme as never }),
+    mutationFn: () => api.users.updateMe({ name: name.trim(), timezone }),
     onSuccess: () => {
       setSaved(true);
-      applyTheme(theme);
       void qc.invalidateQueries({ queryKey: ["me"] });
       setTimeout(() => setSaved(false), 2000);
     },
@@ -218,34 +240,77 @@ export default function SettingsPage() {
             ))}
           </datalist>
         </label>
-        <label className="block text-sm">
-          <span className="text-muted">{t("settings.themeLabel")}</span>
-          <select
-            value={theme}
-            onChange={(e) => setTheme(e.target.value)}
-            className="mt-1 h-10 w-full rounded-md border border-line bg-bg px-3 text-sm"
-          >
-            <option value="dark">{t("settings.themeDark")}</option>
-            <option value="light">{t("settings.themeLight")}</option>
-            <option value="system">{t("settings.themeSystem")}</option>
-          </select>
-        </label>
-        <label className="block text-sm">
-          <span className="text-muted">{t("settings.accentLabel")}</span>
-          <select
-            value={accent}
-            onChange={(e) => setAccent(e.target.value === "amber" ? "amber" : "cool")}
-            className="mt-1 h-10 w-full rounded-md border border-line bg-bg px-3 text-sm"
-          >
-            <option value="cool">{t("settings.accentCool")}</option>
-            <option value="amber">{t("settings.accentAmber")}</option>
-          </select>
-        </label>
         <div className="flex items-center justify-between gap-2">
           <LanguageSwitcher />
           <Button onClick={() => update.mutate()} disabled={update.isPending || !name.trim()}>
             {update.isPending ? t("settings.saving") : t("settings.saveProfile")}
           </Button>
+        </div>
+      </section>
+
+      <section className="rounded-md border border-line bg-surface p-4 space-y-4">
+        <h2 className="font-medium">{t("settings.appearanceTitle")}</h2>
+        <div>
+          <p id="theme-picker-label" className="text-sm text-muted">{t("settings.themeLabel")}</p>
+          <div role="group" aria-labelledby="theme-picker-label" className="mt-2 flex flex-wrap gap-1.5">
+            {THEMES.map((option) => {
+              const selected = theme === option;
+              const sw = THEME_SWATCH[option];
+              return (
+                <button
+                  key={option}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => setTheme(option)}
+                  className={cn(
+                    "inline-flex h-8 cursor-pointer items-center gap-2 rounded-md border px-2.5 text-xs transition-colors",
+                    selected
+                      ? "border-accent-strong bg-card text-fg shadow-[inset_0_0_0_1px_rgb(var(--accent-strong))]"
+                      : "border-line bg-card text-fg-2 hover:bg-hover hover:text-fg",
+                  )}
+                >
+                  <span
+                    aria-hidden
+                    className="h-3.5 w-3.5 shrink-0 rounded-full border border-line"
+                    style={{ background: `linear-gradient(135deg, ${sw.bg} 0 50%, ${sw.card} 50% 100%)` }}
+                  />
+                  {t(THEME_MSG[option])}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+        <div>
+          <p id="accent-picker-label" className="text-sm text-muted">{t("settings.accentLabel")}</p>
+          <div role="group" aria-labelledby="accent-picker-label" className="mt-2 flex flex-wrap gap-1.5">
+            {(["none", ...ACCENTS] as Accent[]).map((option) => {
+              const selected = accent === option;
+              const label = t(ACCENT_MSG[option]);
+              return (
+                <button
+                  key={option}
+                  type="button"
+                  aria-pressed={selected}
+                  aria-label={label}
+                  title={label}
+                  onClick={() => setAccent(option)}
+                  className={cn(
+                    "inline-flex h-8 cursor-pointer items-center gap-2 rounded-full border px-2.5 text-xs transition-colors",
+                    selected
+                      ? "border-fg bg-card text-fg shadow-[inset_0_0_0_1px_rgb(var(--fg))]"
+                      : "border-line bg-card text-fg-2 hover:bg-hover hover:text-fg",
+                  )}
+                >
+                  <span
+                    aria-hidden
+                    className="h-4 w-4 shrink-0 rounded-full border border-line"
+                    style={{ background: option === "none" ? "rgb(var(--accent))" : ACCENT_HEX[option] }}
+                  />
+                  {label}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </section>
 
@@ -431,13 +496,13 @@ export default function SettingsPage() {
         <div className="flex flex-wrap gap-2">
           <Link
             href="/privacy"
-            className="inline-flex h-9 items-center rounded-md border border-line px-3 text-sm transition-colors hover:border-accent hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="inline-flex h-9 items-center rounded-md border border-line px-3 text-sm transition-colors hover:border-accent-strong hover:text-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
           >
             {t("settings.privacyPolicy")}
           </Link>
           <Link
             href="/terms"
-            className="inline-flex h-9 items-center rounded-md border border-line px-3 text-sm transition-colors hover:border-accent hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="inline-flex h-9 items-center rounded-md border border-line px-3 text-sm transition-colors hover:border-accent-strong hover:text-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
           >
             {t("settings.termsOfUse")}
           </Link>

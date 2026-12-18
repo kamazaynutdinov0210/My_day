@@ -215,12 +215,12 @@ export function HabitsPage() {
                                 aria-pressed={completed}
                                 className={cn(
                                   "inline-flex h-6 w-6 items-center justify-center rounded-md border text-[11px] transition-colors",
-                                  status === "COMPLETED" && "border-transparent bg-accent text-accent-fg",
+                                  status === "COMPLETED" && "border-transparent bg-btn text-btn-fg",
                                   status === "MISSED" && "border-bad/40 bg-bad/10 text-bad",
-                                  status === "DUE_TODAY" && "border-accent border-2 bg-accent/10 text-accent",
+                                  status === "DUE_TODAY" && "border-accent-strong border-2 bg-accent/10 text-accent-strong",
                                   status === "UPCOMING" && "border-line/40 bg-raised/40 text-muted/40",
                                   status === "NOT_SCHEDULED" && "border-transparent text-muted/30",
-                                  clickable && "cursor-pointer hover:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent",
+                                  clickable && "cursor-pointer hover:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-strong",
                                   !clickable && "cursor-default",
                                 )}
                               >
@@ -254,7 +254,7 @@ export function HabitsPage() {
           {/* Legend */}
           <div className="flex flex-wrap items-center gap-4 text-xs text-muted" aria-label={t("habits.title")}>
             <span className="flex items-center gap-1.5">
-              <span className="inline-flex h-4 w-4 items-center justify-center rounded border border-transparent bg-accent text-accent-fg"><Check className="h-3 w-3" aria-hidden /></span>
+              <span className="inline-flex h-4 w-4 items-center justify-center rounded border border-transparent bg-btn text-btn-fg"><Check className="h-3 w-3" aria-hidden /></span>
               {t("habits.legendCompleted")}
             </span>
             <span className="flex items-center gap-1.5">
@@ -262,7 +262,7 @@ export function HabitsPage() {
               {t("habits.legendMissed")}
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="inline-flex h-4 w-4 rounded border-2 border-accent bg-accent/10" />
+              <span className="inline-flex h-4 w-4 rounded border-2 border-accent-strong bg-accent/10" />
               {t("habits.legendDue")}
             </span>
             <span className="flex items-center gap-1.5">

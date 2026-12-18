@@ -12,16 +12,18 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { api } from "@/lib/api";
 import { useI18n, type MessageKey } from "@/lib/i18n";
-import { useUi } from "@/stores/ui";
+import { ACCENTS, useUi, type Accent } from "@/stores/ui";
 import { CommandPalette } from "./command-palette";
 import { LanguageSwitcher } from "./language-switcher";
 import { NAV } from "./nav";
 import { TabStrip } from "./tab-strip";
 
+const ACCENT_CYCLE: Accent[] = ["none", ...ACCENTS];
+
 function Logo({ collapsed = false }: { collapsed?: boolean }) {
   return (
     <span className="flex items-center gap-2.5">
-      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-accent text-accent-fg shadow-card">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-btn text-btn-fg shadow-card">
         <Sunrise className="h-[18px] w-[18px]" aria-hidden />
       </span>
       {!collapsed && <span className="text-[15px] font-semibold tracking-tight text-fg">My Day</span>}
@@ -68,7 +70,7 @@ function NavList({
                     active ? "bg-raised font-medium text-fg shadow-card" : "text-muted",
                   )}
                 >
-                  <Icon className={cn("h-[18px] w-[18px] shrink-0", active ? "text-accent" : "opacity-80")} aria-hidden />
+                  <Icon className={cn("h-[18px] w-[18px] shrink-0", active ? "text-accent-strong" : "opacity-80")} aria-hidden />
                   {!collapsed && <span className="truncate">{t(item.label)}</span>}
                 </Link>
               );
@@ -85,10 +87,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const qc = useQueryClient();
   const { t } = useI18n();
-  const { navOpen, setNavOpen, sidebarCollapsed, toggleSidebar, setPaletteOpen, accent, setAccent, hydrateAccent } = useUi();
-  useEffect(() => {
-    hydrateAccent();
-  }, [hydrateAccent]);
+  const { navOpen, setNavOpen, sidebarCollapsed, toggleSidebar, setPaletteOpen, theme, setTheme, accent, setAccent } = useUi();
   const me = useQuery({ queryKey: ["me"], queryFn: api.auth.me, retry: false });
   const unread = useQuery({ queryKey: ["notifications-unread"], queryFn: api.notifications.unreadCount });
 
@@ -123,30 +122,8 @@ export function AppShell({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [navOpen, setNavOpen]);
 
-  const pref = me.data?.themePreference;
-  useEffect(() => {
-    if (!pref) return;
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    const apply = () => {
-      document.documentElement.dataset.theme = pref === "system" ? (mq.matches ? "dark" : "light") : pref;
-    };
-    apply();
-    mq.addEventListener("change", apply);
-    return () => mq.removeEventListener("change", apply);
-  }, [pref]);
-
-  const resolvedDark =
-    pref === "system"
-      ? typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: dark)").matches
-      : pref !== "light";
-
-  const themeMut = useMutation({
-    mutationFn: (next: "dark" | "light") => api.users.updateMe({ themePreference: next as never }),
-    onSuccess: (_data, next) => {
-      document.documentElement.dataset.theme = next;
-      void qc.invalidateQueries({ queryKey: ["me"] });
-    },
-  });
+  const resolvedDark = theme === "midnight" || theme === "graphite";
+  const nextAccent = ACCENT_CYCLE[(ACCENT_CYCLE.indexOf(accent) + 1) % ACCENT_CYCLE.length] ?? "none";
 
   const logout = useMutation({
     mutationFn: api.auth.logout,
@@ -184,7 +161,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const userFooter = (collapsed: boolean) => (
     <div className={cn("flex flex-col gap-2.5", collapsed ? "items-center" : "")}>
       <div className={cn("flex items-center gap-2.5", collapsed && "flex-col")}>
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent/20 text-xs font-semibold text-accent" aria-hidden>
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent/20 text-xs font-semibold text-accent-strong" aria-hidden>
           {initial}
         </span>
         {!collapsed && (
@@ -227,7 +204,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="min-h-screen md:flex">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-[110] focus:rounded-md focus:bg-accent focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-accent-fg"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-[110] focus:rounded-md focus:bg-btn focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-btn-fg"
       >
         {t("shell.skipToContent")}
       </a>
@@ -327,7 +304,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <button
                 type="button"
                 onClick={() => setPaletteOpen(true)}
-                className="hidden h-8 w-72 max-w-[40vw] cursor-pointer items-center gap-2.5 rounded-md border border-line bg-bg px-3 text-sm text-muted transition-colors hover:border-accent/60 hover:text-fg md:flex"
+                className="hidden h-8 w-72 max-w-[40vw] cursor-pointer items-center gap-2.5 rounded-md border border-line bg-bg px-3 text-sm text-muted transition-colors hover:border-accent-strong/60 hover:text-fg md:flex"
               >
                 <Search className="h-4 w-4 shrink-0" aria-hidden />
                 <span className="flex-1 truncate text-left">{t("shell.searchPlaceholder")}</span>
@@ -342,22 +319,21 @@ export function AppShell({ children }: { children: ReactNode }) {
                   variant="ghost"
                   size="icon"
                   aria-label={t(resolvedDark ? "shell.themeToLight" : "shell.themeToDark")}
-                  disabled={themeMut.isPending}
-                  onClick={() => themeMut.mutate(resolvedDark ? "light" : "dark")}
+                  onClick={() => setTheme(resolvedDark ? "porcelain" : "graphite")}
                 >
                   {resolvedDark ? <Sun className="h-5 w-5" aria-hidden /> : <Moon className="h-5 w-5" aria-hidden />}
                 </Button>
               </Tooltip>
 
-              <Tooltip label={t(accent === "amber" ? "shell.accentToCool" : "shell.accentToAmber")}>
+              <Tooltip label={t("settings.accentLabel")}>
                 <Button
                   variant="ghost"
                   size="icon"
-                  aria-label={t(accent === "amber" ? "shell.accentToCool" : "shell.accentToAmber")}
-                  aria-pressed={accent === "amber"}
-                  onClick={() => setAccent(accent === "amber" ? "cool" : "amber")}
+                  aria-label={t("settings.accentLabel")}
+                  aria-pressed={accent !== "none"}
+                  onClick={() => setAccent(nextAccent)}
                 >
-                  <Palette className={cn("h-5 w-5", accent === "amber" && "text-accent")} aria-hidden />
+                  <Palette className={cn("h-5 w-5", accent !== "none" && "text-accent-strong")} aria-hidden />
                 </Button>
               </Tooltip>
 
@@ -377,7 +353,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <DropdownMenu
                 triggerLabel={t("shell.account")}
                 trigger={
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-accent/20 text-xs font-semibold text-accent" aria-hidden>
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-accent/20 text-xs font-semibold text-accent-strong" aria-hidden>
                     {initial}
                   </span>
                 }

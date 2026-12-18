@@ -29,7 +29,7 @@ function tileKind(
   if (task.status === "COMPLETED")
     return { Icon: Check, label: t("plans.kindCompleted"), className: "border-good/40 bg-good/20 text-good" };
   if (task.status === "IN_PROGRESS")
-    return { Icon: Clock, label: t("plans.kindInProgress"), className: "border-accent/40 bg-accent/20 text-accent" };
+    return { Icon: Clock, label: t("plans.kindInProgress"), className: "border-accent-strong/40 bg-accent/20 text-accent-strong" };
   if (task.status === "WAITING")
     return { Icon: Hourglass, label: t("plans.kindWaiting"), className: "border-line bg-raised text-muted" };
   if (task.priority === "URGENT" || task.priority === "HIGH")
@@ -60,7 +60,7 @@ export default function PlansPage() {
 
   const legend: { Icon: ComponentType<{ className?: string; "aria-hidden"?: boolean }>; label: string; className: string }[] = [
     { Icon: Check, label: t("plans.kindCompleted"), className: "border-good/40 bg-good/20 text-good" },
-    { Icon: Clock, label: t("plans.kindInProgress"), className: "border-accent/40 bg-accent/20 text-accent" },
+    { Icon: Clock, label: t("plans.kindInProgress"), className: "border-accent-strong/40 bg-accent/20 text-accent-strong" },
     { Icon: Flag, label: t("plans.kindHighUrgent"), className: "border-bad/40 bg-bad/10 text-bad" },
     { Icon: Hourglass, label: t("plans.kindWaiting"), className: "border-line bg-raised text-muted" },
     { Icon: Square, label: t("plans.kindToDoOther"), className: "border-line bg-raised text-muted" },
@@ -82,7 +82,7 @@ export default function PlansPage() {
               onClick={() => setFilter(value)}
               className={cn(
                 "cursor-pointer rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
-                filter === value ? "bg-accent text-accent-fg" : "text-muted hover:bg-raised hover:text-fg",
+                filter === value ? "bg-btn text-btn-fg" : "text-muted hover:bg-raised hover:text-fg",
               )}
             >
               {t(FILTER_KEY[value])}

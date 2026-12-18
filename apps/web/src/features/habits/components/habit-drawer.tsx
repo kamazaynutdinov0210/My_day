@@ -8,7 +8,7 @@ import { useHabitsUi } from "@/stores/habits";
 import { useCreateHabit, useDeleteHabit, useHabits, useReorderHabits, useUpdateHabit } from "../queries";
 
 const FIELD =
-  "h-10 w-full rounded-md border border-line bg-bg px-3 text-sm text-fg placeholder:text-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent";
+  "h-10 w-full rounded-md border border-line bg-bg px-3 text-sm text-fg placeholder:text-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-strong";
 
 const COLOR_PRESETS = ["#8b5cf6", "#06b6d4", "#22c55e", "#f59e0b", "#ef4444", "#3b82f6", "#ec4899", "#14b8a6"];
 const ICON_PRESETS = ["star", "✓", "♥", "☀", "◆", "●", "▲", "✿"];
@@ -125,7 +125,7 @@ export function HabitDrawer() {
                     type="button"
                     onClick={() => setIcon(ic)}
                     aria-pressed={icon === ic}
-                    className={cn("h-9 w-9 rounded-md border text-sm", icon === ic ? "border-accent bg-accent/10" : "border-line")}
+                    className={cn("h-9 w-9 rounded-md border text-sm", icon === ic ? "border-accent-strong bg-accent/10" : "border-line")}
                   >
                     {ic}
                   </button>
@@ -164,7 +164,7 @@ export function HabitDrawer() {
                   aria-label={`${t("habits.fieldSchedule")} ${WEEKDAY_LABELS[d]}`}
                   className={cn(
                     "h-9 flex-1 rounded-md border text-sm",
-                    schedule.includes(d) ? "border-accent bg-accent text-white" : "border-line text-muted",
+                    schedule.includes(d) ? "border-accent-strong bg-btn text-btn-fg" : "border-line text-muted",
                   )}
                 >
                   {WEEKDAY_LABELS[d]}

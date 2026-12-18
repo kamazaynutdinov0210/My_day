@@ -72,13 +72,13 @@ export function Dashboard() {
       label: t("dashboard.statEvents"),
       value: events.data ? String(events.data.length) : "—",
       icon: CalendarDays,
-      tone: "text-accent",
+      tone: "text-accent-strong",
     },
     {
       label: t("dashboard.statActiveTasks"),
       value: activeStat.data ? String(activeStat.data.pagination.totalItems) : "—",
       icon: ListChecks,
-      tone: "text-accent",
+      tone: "text-accent-strong",
     },
     {
       label: t("dashboard.statOverdue"),
@@ -90,7 +90,7 @@ export function Dashboard() {
       label: t("dashboard.statUnread"),
       value: unreadStat.data ? String(unreadStat.data.pagination.totalItems) : "—",
       icon: Bell,
-      tone: "text-accent",
+      tone: "text-accent-strong",
     },
   ];
 

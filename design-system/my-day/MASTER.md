@@ -7,7 +7,7 @@
 ---
 
 **Project:** My Day
-**Aesthetic:** RustyFiles / Zed (GPUI) — near-black flat surfaces, 1 px hairlines, dense rows, ~5 px radii, monospace metadata, cool + warm amber accent
+**Aesthetic:** RustyFiles / Zed (GPUI) — flat hairline tool surfaces, dense rows, monospace metadata, 5 themes × 6 accent tokens (WCAG-AA corrected)
 **Design Dials:** Variance 3/10 (Calm / Tool-like) | Motion 3/10 (Subtle) | Density 8/10 (Dense)
 
 ---
@@ -16,77 +16,74 @@
 
 ### Aesthetic Principles
 
-1. **Flat, not glassy.** Solid `surface` / `raised` backgrounds. No `.glass` utility, no backdrop blur panels, no soft drop shadows.
-2. **Hairlines everywhere.** Panels, rows, headers, and dividers use 1 px `border-line` (`--line`) borders. Elevation is expressed as a 1 px ring, not a blur.
-3. **Dense by default.** Navigation items ~27 px, list rows 32–34 px, card headers ~33 px. Tight padding (`p-4`), compact gaps (`gap-1`–`gap-3`).
-4. **Small radii.** Base radius `--radius: 5px` (Tailwind `rounded-md`, 6 px, is the practical ceiling). Never `rounded-xl` / `rounded-lg` for surfaces.
-5. **Monospace metadata.** Numbers, times, counts, streaks, percentages, badges, and KPIs use the system monospace stack with `tabular-nums` (`font-mono tabular-nums`, utility `.num`). Prose, labels, and headings stay system sans.
-6. **Two accents, one switch.** Cool blue (default) and warm amber are user-switchable via `[data-accent="amber"]` on `<html>`, persisted in `localStorage` (`my-day:accent`). Nothing else changes.
-7. **Fully offline.** System font stacks only, zero downloaded fonts, zero external CDN/network requests. The Electron desktop client loads this same UI.
+1. **Flat, not glassy.** Solid token surfaces (`bg-card` / `bg-elevated` / `bg-sidebar`). No `.glass` utility, no backdrop blur panels.
+2. **Hairlines everywhere.** Panels, rows, headers, and dividers use 1 px `border-line` (`--line`) borders. Elevation is intentionally subtle; see Shadow Depths.
+3. **Dense by default.** Navigation items ~27 px, list rows 32–34 px, card headers ~33 px. Tight padding, compact gaps (`gap-1`–`gap-3`).
+4. **Radius scale.** Cards `12px` (`--radius-card`), buttons `9–10px` (`--radius-control`), inputs `9px`, status pills `9999px`.
+5. **Monospace metadata.** Numbers, times, counts, streaks, percentages, badges, and KPIs use the system monospace stack with `tabular-nums` (`font-mono tabular-nums`, utility `.num`). Prose, labels, and headings stay sans.
+6. **5 themes × 6 accents.** Theme and accent are independent, stored in `localStorage` (`my-day:theme`, `my-day:accent`) and applied to `<html>` via `data-theme` / `data-accent` before first paint by an inline `<head>` script. Accent selectable values: Sage, Lavender, Ocean, Terracotta, Amber, Rose (plus unset = theme default).
+7. **Fully offline.** System / locally-bundled fonts only, zero downloaded fonts, zero external CDN/network requests. The Electron desktop client loads this same UI.
 
-### Color Palette
+### Color Tokens (WCAG-AA corrected)
 
-Tokens are CSS custom properties with `R G B` channels so Tailwind can apply opacity modifiers (`rgb(var(--token) / <alpha-value>)`).
+Source of truth for every hex: `MyDay-redesign/03-theme-system.html` (`THEMES` / `ACCENTS` maps). In `apps/web/src/app/globals.css` all tokens are stored as `R G B` channel triplets so Tailwind can apply opacity modifiers (`rgb(var(--token) / <alpha-value>)`). Alias tokens preserve existing component names:
 
-#### Dark theme (default) — `:root, [data-theme="dark"]`
+- `--surface` → `var(--card)`
+- `--raised` → `var(--elevated)`
+- `--accent-fg` → `var(--btn-fg)`
+- `--good` → `var(--success)`, `--bad` → `var(--danger)`, `--warn` → `var(--warning)`
 
-| Role | CSS Variable | Channels (R G B) | Hex |
-|------|--------------|------------------|-----|
-| Background | `--bg` | `11 11 13` | `#0B0B0D` |
-| Surface | `--surface` | `17 17 20` | `#111114` |
-| Raised | `--raised` | `23 23 26` | `#17171A` |
-| Line (hairline) | `--line` | `34 47 68` | `#222F44` |
-| Foreground | `--fg` | `226 234 247` | `#E2EAF7` |
-| Muted foreground | `--muted` | `131 151 182` | `#8397B6` |
-| Accent (cool, default) | `--accent` | `96 165 250` | `#60A5FA` |
-| Accent foreground | `--accent-fg` | `255 255 255` | `#FFFFFF` |
-| Accent (amber override) | `--accent` | `214 171 96` | `#D6AB60` |
-| Accent foreground (amber) | `--accent-fg` | `24 16 4` | `#181004` |
-| Good | `--good` | `92 200 145` | `#5CC891` |
-| Bad | `--bad` | `237 107 101` | `#ED6B65` |
-| Warn | `--warn` | `242 184 78` | `#F2B84E` |
+#### Themes
 
-#### Light theme — `[data-theme="light"]`
+| Token | Midnight (default dark) | Graphite (dark) | Cream (light) | Mist (light) | Porcelain (light) |
+|-------|-------------------------|-----------------|---------------|--------------|-------------------|
+| `--bg` | `#090A0C` | `#17191D` | `#F2EBDD` | `#E9EFF0` | `#F5F6F7` |
+| `--sidebar` | `#101215` | `#1E2126` | `#EAE1D1` | `#DEE7E8` | `#EBEDF0` |
+| `--card` (`--surface`) | `#171A1E` | `#22252A` | `#FFFCF5` | `#FFFFFF` | `#FFFFFF` |
+| `--card-2` | `#1C2025` | `#292D33` | `#F8F3E9` | `#F3F7F6` | `#F9FAFB` |
+| `--elevated` (`--raised`) | `#252A30` | `#30343B` | `#FFFDF8` | `#FAFCFB` | `#FFFFFF` |
+| `--input` | `#14171B` | `#1C1F24` | `#F4EEE2` | `#E4EBEC` | `#F0F1F3` |
+| `--hover` | `#22262C` | `#2B3037` | `#EDE4D5` | `#DDE7E8` | `#E9EBEE` |
+| `--active` | `#2B3037` | `#353B44` | `#E4DAC8` | `#D1DFE0` | `#DFE2E6` |
+| `--fg` | `#F1F0EC` | `#F0F0EE` | `#40392F` | `#26373A` | `#30343A` |
+| `--fg-2` | `#A2A19B` | `#A0A1A3` | `#6E6253` | `#66797C` | `#6A727C` |
+| `--muted` | `#868B92` | `#888E97` | `#776C5B` | `#5F7072` | `#6E7580` |
+| `--line` | `#30363D` | `#3A3F47` | `#E6DCCB` | `#D0DCDE` | `#DDE0E4` |
+| `--selection` | `#29372C` | `#303B49` | `#DFE5D7` | `#D7E6E4` | `#E0E8F0` |
+| `--accent` | `#91A58A` | `#8D9BAA` | `#89977C` | `#668A8C` | `#667F9E` |
+| `--accent-strong` | `#91A58A` | `#8D9BAA` | `#566348` | `#4C6D6F` | `#4F6A8A` |
+| `--btn` | `#91A58A` | `#8D9BAA` | `#566348` | `#4C6D6F` | `#4F6A8A` |
+| `--btn-fg` (`--accent-fg`) | `#101510` | `#17191D` | `#FFFFFF` | `#FFFFFF` | `#FFFFFF` |
+| `--success` (`--good`) | `#86B88C` | `#86B88C` | `#648568` | `#52816D` | `#438366` |
+| `--warning` (`--warn`) | `#E3B568` | `#E3B568` | `#AD803D` | `#A77C39` | `#A87932` |
+| `--danger` (`--bad`) | `#E18A83` | `#E18A83` | `#B7655E` | `#B65F62` | `#B94E55` |
+| `--info` | `#89ACCF` | `#89ACCF` | `#6685A0` | `#56889B` | `#527FA9` |
+| `--priority` | `#DFA477` | `#DFA477` | `#B67B4E` | `#B47753` | `#B8754A` |
 
-| Role | CSS Variable | Channels (R G B) | Hex |
-|------|--------------|------------------|-----|
-| Background | `--bg` | `244 247 251` | `#F4F7FB` |
-| Surface | `--surface` | `255 255 255` | `#FFFFFF` |
-| Raised | `--raised` | `232 239 248` | `#E8EFF8` |
-| Line (hairline) | `--line` | `209 219 234` | `#D1DBEA` |
-| Foreground | `--fg` | `13 23 42` | `#0D172A` |
-| Muted foreground | `--muted` | `76 93 122` | `#4C5D7A` |
-| Accent (cool, default) | `--accent` | `37 99 235` | `#2563EB` |
-| Accent foreground | `--accent-fg` | `255 255 255` | `#FFFFFF` |
-| Accent (amber override) | `--accent` | `146 96 20` | `#926014` |
-| Accent foreground (amber) | `--accent-fg` | `255 255 255` | `#FFFFFF` |
-| Good | `--good` | `22 122 82` | `#167A52` |
-| Bad | `--bad` | `190 45 41` | `#BE2D29` |
-| Warn | `--warn` | `168 108 14` | `#A86C0E` |
+#### Selectable accents (`[data-accent="…"]` on `<html>`)
 
-#### Accent switching
+Each accent overrides the theme's `--accent`, `--accent-strong`, and `--btn`; `--btn-fg` becomes `#1A1A1A` (AA-verified on all six; white fails AA on all of them). Unset `data-accent` uses the theme default.
 
-```css
-/* Default (cool) lives in :root / [data-theme="dark"] / [data-theme="light"] */
-[data-accent="amber"] {
-  --accent: 214 171 96;
-  --accent-fg: 24 16 4;
-}
-[data-accent="amber"][data-theme="light"] {
-  --accent: 146 96 20;
-  --accent-fg: 255 255 255;
-}
-```
+| Accent | Hex | Channels | `--btn-fg` |
+|--------|-----|----------|------------|
+| Sage | `#89977C` | `137 151 124` | `26 26 26` |
+| Lavender | `#A99AB8` | `169 154 184` | `26 26 26` |
+| Ocean | `#6685A0` | `102 133 160` | `26 26 26` |
+| Terracotta | `#B98268` | `185 130 104` | `26 26 26` |
+| Amber | `#C3A46F` | `195 164 111` | `26 26 26` |
+| Rose | `#C39B91` | `195 155 145` | `26 26 26` |
 
-- Default cool state: attribute unset (or empty) — no override.
-- Amber state: `document.documentElement.dataset.accent = "amber"`.
-- Persistence: `localStorage["my-day:accent"]` (`"cool"` | `"amber"`).
-- Controls: Settings → Profile → Accent select, and the top-bar palette toggle button.
+#### Persistence & defaults
+
+- Keys: `localStorage["my-day:theme"]` (`cream | midnight | mist | porcelain | graphite`), `localStorage["my-day:accent"]` (one of the six, or absent = theme default).
+- First run: `prefers-color-scheme: dark` → `graphite`, otherwise `porcelain`; accent unset.
+- An inline, dependency-free `<head>` script in `app/layout.tsx` applies both attributes before first paint (no flash). `Providers` hydrates the Zustand store in `stores/ui.ts` after mount.
+- Settings → Appearance has a 5-theme picker and a 6-accent picker (plus Default), independent of each other and of profile save. Topbar theme toggle jumps between dark/light families and the palette button cycles accents.
 
 ### Typography
 
 - **Heading / Body / UI Font:** Inter, locally bundled as woff2 via `next/font/local` (`--font-sans`, weights 400 & 600), with system fallbacks `system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`.
-- **Metadata / Code Font:** System monospace stack — `"SFMono-Regular", Menlo, Consolas, monospace` (`fontFamily.mono` in `tailwind.config.ts`).
+- **Metadata / Code Font:** System `ui-monospace` stack (`ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`).
 - **No external fonts.** No Google Fonts import, no CDN fetches — the Inter woff2 files ship locally so the Electron desktop build stays fully offline.
 - **Metadata class:** `.num` / `font-mono tabular-nums` — apply to numbers, times, counts, streaks, percentages, badges, KPIs.
 - **Prose class:** inherited sans — headings, labels, body copy.
@@ -109,23 +106,13 @@ Tokens are CSS custom properties with `R G B` channels so Tailwind can apply opa
 
 | Token | Value | Usage |
 |-------|-------|-------|
-| `--radius` | `5px` | Base radius for surfaces and controls |
-| `rounded-md` | `6px` | Cards, panels, dialogs, inputs, buttons, menu items |
-| `rounded-full` | `9999px` | Status dots, progress bars, avatars, small pills |
+| `--radius-card` / `rounded-lg` | `12px` | Cards, panels, dialogs |
+| `--radius-control` / `rounded-md` | `9px` | Buttons, inputs, menu items |
+| `rounded-full` / `--radius-pill` | `9999px` | Status dots, avatars, small pills, progress bars |
 
-Never use `rounded-xl` (12 px) or `rounded-lg` (8 px) on panels/cards.
+### Shadow Depths
 
-### Shadow Depths (Flattened)
-
-Elevation is a 1 px hairline ring, not a blur:
-
-| Token | Value | Usage |
-|-------|-------|-------|
-| `--shadow-card` | `0 0 0 1px rgb(255 255 255 / 0.02)` | Card hairline reinforcement |
-| `--shadow-pop` | `0 0 0 1px rgb(255 255 255 / 0.03)` | Popovers / menus |
-| `--shadow-dialog` | `0 0 0 1px rgb(255 255 255 / 0.04)` | Dialogs / drawers |
-
-Light theme equivalents use `rgb(15 23 42 / 0.06–0.10)`. No `shadow-xl`, no blurred drop shadows.
+Theme-scoped subtle shadows live in `globals.css` (`--shadow-card`, `--shadow-pop`, `--shadow-dialog`); Tailwind exposes `shadow-card`, `shadow-pop`, `shadow-dialog`. Dark themes use low-alpha black shadows, light themes low-alpha warm/cool-tinted shadows. Cards stay soft and solid; overlays use `--elevated`. No `shadow-xl`, no decorative glow.
 
 ---
 
@@ -134,52 +121,45 @@ Light theme equivalents use `rgb(15 23 42 / 0.06–0.10)`. No `shadow-xl`, no bl
 ### Buttons
 
 ```css
-/* Primary Button */
+/* Primary — always --btn + --btn-fg (NOT pastel --accent) */
 .btn-primary {
-  background: rgb(var(--accent));
-  color: rgb(var(--accent-fg));
-  height: 40px;
-  padding: 0 16px;
-  border-radius: 6px;
+  background: rgb(var(--btn));
+  color: rgb(var(--btn-fg));
+  border-radius: var(--radius-control);
   font-family: var(--font-sans);
   font-weight: 500;
-  transition: background-color 150ms ease;
+  transition: background-color 150ms ease, color 150ms ease;
   cursor: pointer;
 }
 
-.btn-primary:hover { opacity: 0.9; }
-
-/* Outline / Secondary Button */
+/* Secondary / outline */
 .btn-outline {
   background: transparent;
   color: rgb(var(--fg));
   border: 1px solid rgb(var(--line));
-  height: 40px;
-  padding: 0 16px;
-  border-radius: 6px;
+  border-radius: var(--radius-control);
   transition: background-color 150ms ease;
   cursor: pointer;
 }
-
-.btn-outline:hover { background: rgb(var(--raised)); }
+.btn-outline:hover { background: rgb(var(--hover)); }
 ```
 
 Sizes: sm `h-8 px-3 text-xs`, md `h-10 px-4`, lg `h-11 px-5`, icon `h-9 w-9`.
-Focus: `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`.
+Focus: global `*:focus-visible` ring, plus `focus-visible:outline-accent-strong` (`--accent-strong`, 2 px, 2 px offset). Never use pastel `--accent` for focus rings.
 
 ### Cards
 
 ```css
 .card {
-  background: rgb(var(--surface));
+  background: rgb(var(--card));
   border: 1px solid rgb(var(--line));
-  border-radius: 6px;
+  border-radius: var(--radius-card);
   padding: 16px;
-  box-shadow: var(--shadow-card); /* 1px hairline, not a blur */
+  box-shadow: var(--shadow-card);
 }
 ```
 
-No hover lift/transform. Card headers: `flex flex-col gap-1 p-4 pb-2.5` (~33 px tall).
+Secondary cards use `bg-card-2`; no glass/blur. Card headers: `flex flex-col gap-1 p-4 pb-2.5` (~33 px tall).
 
 ### Inputs
 
@@ -187,94 +167,51 @@ No hover lift/transform. Card headers: `flex flex-col gap-1 p-4 pb-2.5` (~33 px 
 .input {
   height: 40px;
   width: 100%;
-  background: rgb(var(--bg));
+  background: rgb(var(--input));
   color: rgb(var(--fg));
   border: 1px solid rgb(var(--line));
-  border-radius: 6px;
+  border-radius: var(--radius-control);
   padding: 0 12px;
   font-size: 14px;
   transition: border-color 150ms ease;
 }
-
+.input::placeholder { color: rgb(var(--muted)); }
 .input:focus-visible {
-  outline: 2px solid rgb(var(--accent));
-  outline-offset: 2px;
+  outline: 2px solid rgb(var(--accent-strong));
+  outline-offset: 1px;
 }
-
-.input[aria-invalid="true"] { border-color: rgb(var(--bad)); }
+.input[aria-invalid="true"] { border-color: rgb(var(--danger)); }
 ```
+
+### Selection & rows
+
+- Hover rows `bg-hover`; pressed `bg-active`; selected `bg-selection`.
+- Sidebar uses `bg-sidebar` separated by `border-line`; active nav item gets `bg-active`, medium weight, and a 2 px `accent-strong` left bar (Phase 2 motion animates it).
 
 ### Modals / Dialogs
 
 ```css
 .modal {
-  background: rgb(var(--surface));
+  background: rgb(var(--elevated));
   border: 1px solid rgb(var(--line));
-  border-radius: 6px;
+  border-radius: var(--radius-card);
   padding: 16px;
-  box-shadow: var(--shadow-dialog); /* 1px hairline */
+  box-shadow: var(--shadow-dialog);
 }
-
-.modal-overlay {
-  background: rgb(0 0 0 / 0.62); /* no blur */
-}
+.modal-overlay { background: rgb(3 6 12 / 0.62); }
 ```
 
 ### Tab strip (Zed-style)
 
-```css
-.tab-strip {
-  position: sticky;
-  top: 48px; /* below the h-12 top bar */
-  height: 32px;
-  display: flex;
-  align-items: stretch;
-  background: rgb(var(--surface));
-  border-bottom: 1px solid rgb(var(--line));
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.tab {
-  display: flex;
-  align-items: center;
-  border-right: 1px solid rgb(var(--line));
-  font-family: var(--font-sans);
-  font-size: 12px;
-  color: rgb(var(--muted));
-}
-
-.tab:hover { background: rgb(var(--raised)); color: rgb(var(--fg)); }
-
-.tab[aria-current="page"] {
-  background: rgb(var(--bg));
-  color: rgb(var(--fg));
-  box-shadow: inset 0 2px 0 0 rgb(var(--accent)); /* accent top marker */
-}
-```
-
-- Shows visited routes (from the shared `NAV` registry) as dense tabs; Home (`/`) is pinned and not closable.
+- Sticky 32 px strip below the 48 px top bar; hairline bottom border, hairline separators, dense tabs, active tab accent top marker and `bg-bg`.
+- Shows visited routes (from the shared `NAV` registry); Home (`/`) is pinned and not closable.
 - Closing the active tab navigates to its neighbor (or Home); closing others just removes them.
 - Open tab set persists in `localStorage` (`my-day:tabs`) so the offline desktop client reopens the same working set.
 - Close buttons reveal on hover/focus and are always visible on the active tab; each has an i18n `aria-label`.
 
 ### Badges
 
-```css
-.badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 8px;
-  border-radius: 9999px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-}
-```
-
-Tones: accent / good / bad / warn / muted / outline — color is never the only signal.
+Tones: accent / success / danger / warning / muted / outline. `font-mono tabular-nums`, pill radius. Accent badges use `bg-accent/15` with `text-accent-strong` (AA text); functional tones use their token text on a `/15` tint. Color is never the only signal.
 
 ---
 
@@ -282,19 +219,19 @@ Tones: accent / good / bad / warn / muted / outline — color is never the only 
 
 **Style:** RustyFiles / Zed (GPUI) — flat, dense, hairline-driven productivity tool
 
-**Keywords:** Near-black, flat, 1px hairline, dense, compact, monospace metadata, tiny radii, high contrast, tool-like, no glass, no blur
+**Keywords:** Flat token surfaces, 1 px hairline, dense, compact, monospace metadata, themeable (5 themes), 6 accents, high contrast, tool-like, no glass, no blur
 
 **Best For:** Personal productivity apps, desktop-class tool UIs, offline local-first applications
 
-**Key Effects:** 150 ms color transitions, subtle 180–250 ms fade/pop entrance animations, 2 px accent focus ring, `prefers-reduced-motion` respected
+**Key Effects:** 150 ms color transitions, subtle 180–340 ms fade/pop/slide entrance animations, 2 px `accent-strong` focus ring, `prefers-reduced-motion` respected
 
 ### Page Pattern
 
 **Pattern Name:** Tool-first workspace
 
-- **Layout:** Fixed dense sidebar (`w-64`, collapsible to icon rail), sticky 48 px top bar with breadcrumbs, ⌘K palette trigger, theme toggle, accent toggle, notifications, account menu; sticky 32 px Zed-style tab strip for opened routes below it.
+- **Layout:** Dense sidebar (`w-64`, collapsible to icon rail, `bg-sidebar`), sticky top bar with breadcrumbs, ⌘K palette trigger, theme toggle, accent cycle button, notifications, account menu; sticky 32 px Zed-style tab strip for opened routes below it.
 - **Content:** Max-width content column with `gap-5`/`gap-6`, dense cards and lists separated by 1 px hairlines.
-- **Navigation:** Grouped sidebar (Workspace / Insights), active item uses `bg-raised` + `font-medium`, icons tinted `text-accent` when active.
+- **Navigation:** Grouped sidebar (Workspace / Insights), active item uses `bg-active` + `font-medium` + left accent-strong bar; icons use `text-accent-strong` when active.
 
 ---
 
@@ -303,16 +240,17 @@ Tones: accent / good / bad / warn / muted / outline — color is never the only 
 **Style tier:** Subtle (3/10)
 
 - Entrance animations: `fade-in` (250 ms), `pop-in` (180 ms), `drawer-in` (220 ms), `toast-in` (200 ms).
-- No scroll-jacking, no parallax, no hover lifts/scales.
-- `@media (prefers-reduced-motion: reduce)` collapses all animation/transition durations to `0.01 ms`.
+- Phase 3 adds the subtle motion system (shared `--ease`, `--t-fast/base/slow`, sidebar active bar, dashboard stagger, reversible task completion, overlays, calendar transitions).
+- No scroll-jacking, no parallax, no decorative hover lifts/scales.
+- `@media (prefers-reduced-motion: reduce)` collapses all animation/transition durations to `0.01 ms`; JS-driven loops gate on `matchMedia`.
 - Tailwind `motion-reduce:animate-none` on skeletons, `motion-reduce:transition-none` on animated transitions.
 
 ---
 
 ## Accessibility
 
-- **WCAG AA contrast per theme** (verified in both dark and light palettes, for both cool and amber accents).
-- **Focus rings:** global `*:focus-visible { outline: 2px solid rgb(var(--accent)); outline-offset: 2px; }`; component-level `focus-visible:outline-accent`.
+- **WCAG AA contrast per theme:** body/secondary/muted text and `--btn-fg` on `--btn` verified ≥ 4.5:1 for all 5 themes; all 6 accents use dark `#1A1A1A` button text (≥ 4.5:1); pastel `--accent` is reserved for fills/rings/selection, and `--accent-strong` is used for focus rings and accent text/icons (≥ 3:1 UI, ≥ 4.5:1 text on cards).
+- **Focus rings:** global `*:focus-visible { outline: 2px solid rgb(var(--accent-strong)); outline-offset: 2px; }`; component-level `focus-visible:ring-accent-strong` / `outline-accent-strong`.
 - **Scroll padding:** `html { scroll-padding-top: 5.5rem; }` so focus is not obscured by the sticky top bar.
 - **Semantic HTML:** native `<dialog>` modals, `role="menu"` / `menuitem`, `role="progressbar"`, `aria-current="page"`, `aria-pressed`.
 - **Reduced motion:** respected globally.
@@ -323,8 +261,9 @@ Tones: accent / good / bad / warn / muted / outline — color is never the only 
 ## Anti-Patterns (Do NOT Use)
 
 - ❌ Glassmorphism / `.glass` / backdrop-blur panels
-- ❌ Soft drop shadows (`shadow-xl`, blurred elevation)
-- ❌ Large radii (`rounded-xl`, `rounded-lg`) on surfaces
+- ❌ Large decorative shadows or shadows that ignore theme tokens
+- ❌ Pastel `--accent` with white/dark text on solid buttons (use `--btn` + `--btn-fg`)
+- ❌ Focus rings using `--accent` instead of `--accent-strong`
 - ❌ External font CDNs or any new network dependency
 - ❌ Emojis as icons — use SVG (Lucide)
 - ❌ Missing `cursor-pointer` on clickable elements
@@ -337,15 +276,18 @@ Tones: accent / good / bad / warn / muted / outline — color is never the only 
 
 ## Pre-Delivery Checklist
 
-- [ ] Flat surfaces: `bg-surface` + `1px border-line`, no glass/blur/drop-shadow
-- [ ] Hairline borders on rows, cards, panels, headers
+- [ ] All tokens in `globals.css` use `"R G B"` channels and match the 5-theme × 6-accent AA-corrected maps
+- [ ] Solid buttons/selected chips use `bg-btn text-btn-fg`; accent text/icons use `text-accent-strong`
+- [ ] Focus rings use `--accent-strong`
+- [ ] Flat token surfaces + 1 px `border-line` hairlines
 - [ ] Dense spacing: nav ≈ 27 px, rows 32–34 px, card header ≈ 33 px
-- [ ] Radii ≤ 6 px on surfaces/controls
+- [ ] Radii: cards 12 px, controls 9–10 px, pills full
 - [ ] Numbers/times/counts/streaks/badges/KPIs use `font-mono tabular-nums`
-- [ ] Cool (default) + amber accent both verified; toggle persists in `localStorage`
+- [ ] Theme + accent persist in `localStorage`; inline head script prevents flash
+- [ ] Settings has independent 5-theme and 6-accent pickers
 - [ ] Zero new network requests / external fonts (offline Electron safe)
-- [ ] WCAG AA contrast in dark + light, cool + amber
-- [ ] Visible accent-colored `:focus-visible` rings
+- [ ] WCAG AA contrast verified across all 5 themes × 6 accents
+- [ ] Visible `accent-strong` `:focus-visible` rings
 - [ ] `prefers-reduced-motion` respected
 - [ ] ⌘K palette, theme switching, i18n, and all existing flows intact
 - [ ] No emojis used as icons (Lucide SVG only)

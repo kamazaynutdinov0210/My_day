@@ -1,40 +1,88 @@
 import { create } from "zustand";
 
-export type Accent = "cool" | "amber";
+export const THEMES = ["cream", "midnight", "mist", "porcelain", "graphite"] as const;
+export type Theme = (typeof THEMES)[number];
+export const THEME_LABELS: Record<Theme, string> = {
+  cream: "Cream",
+  midnight: "Midnight",
+  mist: "Mist",
+  porcelain: "Porcelain",
+  graphite: "Graphite",
+};
 
+export const ACCENTS = ["sage", "lavender", "ocean", "terracotta", "amber", "rose"] as const;
+export type Accent = "none" | (typeof ACCENTS)[number];
+export const ACCENT_LABELS: Record<Accent, string> = {
+  none: "Default",
+  sage: "Sage",
+  lavender: "Lavender",
+  ocean: "Ocean",
+  terracotta: "Terracotta",
+  amber: "Amber",
+  rose: "Rose",
+};
+
+const THEME_KEY = "my-day:theme";
 const ACCENT_KEY = "my-day:accent";
 
-function readAccent(): Accent {
-  if (typeof window === "undefined") return "cool";
+const isTheme = (value: unknown): value is Theme => typeof value === "string" && (THEMES as readonly string[]).includes(value);
+const isAccentChoice = (value: unknown): value is Exclude<Accent, "none"> =>
+  typeof value === "string" && (ACCENTS as readonly string[]).includes(value);
+
+function systemTheme(): Theme {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return "graphite";
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "graphite" : "porcelain";
+}
+
+function readTheme(): Theme {
+  if (typeof window === "undefined") return "graphite";
   try {
-    return window.localStorage.getItem(ACCENT_KEY) === "amber" ? "amber" : "cool";
+    const stored = window.localStorage.getItem(THEME_KEY);
+    return isTheme(stored) ? stored : systemTheme();
   } catch {
-    return "cool";
+    return systemTheme();
   }
+}
+
+function readAccent(): Accent {
+  if (typeof window === "undefined") return "none";
+  try {
+    const stored = window.localStorage.getItem(ACCENT_KEY);
+    return isAccentChoice(stored) ? stored : "none";
+  } catch {
+    return "none";
+  }
+}
+
+function applyTheme(theme: Theme) {
+  if (typeof document === "undefined") return;
+  document.documentElement.dataset.theme = theme;
 }
 
 function applyAccent(accent: Accent) {
   if (typeof document === "undefined") return;
-  // Default cool = no override attribute; amber activates [data-accent="amber"].
-  document.documentElement.dataset.accent = accent === "amber" ? "amber" : "";
+  if (accent === "none") document.documentElement.removeAttribute("data-accent");
+  else document.documentElement.dataset.accent = accent;
 }
 
-/** Purely client-side UI state. Server data lives in TanStack Query; accent preference is stored locally. */
+/** Purely client-side UI state. Server data lives in TanStack Query; theme/accent prefs are stored locally. */
 interface UiState {
   /** Mobile navigation drawer. */
   navOpen: boolean;
   setNavOpen: (open: boolean) => void;
-  /** Desktop sidebar collapsed to icon rail (session only; theme persists server-side). */
+  /** Desktop sidebar collapsed to icon rail (session only; theme persists in localStorage). */
   sidebarCollapsed: boolean;
   toggleSidebar: () => void;
   /** Command palette (⌘K) visibility. */
   paletteOpen: boolean;
   setPaletteOpen: (open: boolean) => void;
-  /** Accent palette (cool default / warm amber), persisted in localStorage for offline use. */
+  /** Theme (5 themes) and accent (6 + theme default), persisted offline in localStorage. */
+  theme: Theme;
+  setTheme: (theme: Theme) => void;
   accent: Accent;
   setAccent: (accent: Accent) => void;
-  /** Re-apply the stored accent to <html data-accent>. */
-  hydrateAccent: () => void;
+  /** Re-apply stored theme + accent to <html> after mount. */
+  hydratePreferences: () => void;
 }
 export const useUi = create<UiState>((set) => ({
   navOpen: false,
@@ -43,20 +91,34 @@ export const useUi = create<UiState>((set) => ({
   toggleSidebar: () => set((s) => ({ sidebarCollapsed: !s.sidebarCollapsed })),
   paletteOpen: false,
   setPaletteOpen: (paletteOpen) => set({ paletteOpen }),
-  // Initialized cool to keep SSR/CSR markup identical; hydrateAccent() applies the stored value after mount.
-  accent: "cool",
+  // Initialized to the SSR defaults; hydratePreferences() applies the stored
+  // values after mount. The inline <head> script already paints the right theme.
+  theme: "graphite",
+  setTheme: (theme) => {
+    try {
+      window.localStorage.setItem(THEME_KEY, theme);
+    } catch {
+      // Storage can be unavailable in hardened/private contexts — still apply in memory.
+    }
+    applyTheme(theme);
+    set({ theme });
+  },
+  accent: "none",
   setAccent: (accent) => {
     try {
-      window.localStorage.setItem(ACCENT_KEY, accent);
+      if (accent === "none") window.localStorage.removeItem(ACCENT_KEY);
+      else window.localStorage.setItem(ACCENT_KEY, accent);
     } catch {
-      // Storage can be unavailable in hardened/private contexts — the in-memory toggle still applies.
+      // Storage can be unavailable in hardened/private contexts — still apply in memory.
     }
     applyAccent(accent);
     set({ accent });
   },
-  hydrateAccent: () => {
+  hydratePreferences: () => {
+    const theme = readTheme();
     const accent = readAccent();
+    applyTheme(theme);
     applyAccent(accent);
-    set({ accent });
+    set({ theme, accent });
   },
 }));

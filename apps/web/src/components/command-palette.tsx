@@ -141,7 +141,7 @@ export function CommandPalette() {
                   <Section title={t("nav.tasks")}>
                     {results.tasks.map((task) => (
                       <button key={task.id} type="button" data-palette-item onClick={() => go("/tasks")} className={ITEM_CLASS}>
-                        <ListChecks className="h-4 w-4 shrink-0 text-accent" aria-hidden />
+                        <ListChecks className="h-4 w-4 shrink-0 text-accent-strong" aria-hidden />
                         <span className="flex-1 truncate">{task.title}</span>
                       </button>
                     ))}
@@ -151,7 +151,7 @@ export function CommandPalette() {
                   <Section title={t("nav.projects")}>
                     {results.projects.map((p) => (
                       <button key={p.id} type="button" data-palette-item onClick={() => go("/projects")} className={ITEM_CLASS}>
-                        <FolderKanban className="h-4 w-4 shrink-0 text-accent" aria-hidden />
+                        <FolderKanban className="h-4 w-4 shrink-0 text-accent-strong" aria-hidden />
                         <span className="flex-1 truncate">{p.name}</span>
                       </button>
                     ))}
@@ -161,7 +161,7 @@ export function CommandPalette() {
                   <Section title={t("nav.calendar")}>
                     {results.events.map((ev) => (
                       <button key={`${ev.id}-${ev.startAt}`} type="button" data-palette-item onClick={() => go("/calendar")} className={ITEM_CLASS}>
-                        <CalendarDays className="h-4 w-4 shrink-0 text-accent" aria-hidden />
+                        <CalendarDays className="h-4 w-4 shrink-0 text-accent-strong" aria-hidden />
                         <span className="flex-1 truncate">{ev.title}</span>
                       </button>
                     ))}
@@ -171,7 +171,7 @@ export function CommandPalette() {
                   <Section title={t("nav.notes")}>
                     {results.notes.map((n) => (
                       <button key={n.id} type="button" data-palette-item onClick={() => go("/notes")} className={ITEM_CLASS}>
-                        <FileText className="h-4 w-4 shrink-0 text-accent" aria-hidden />
+                        <FileText className="h-4 w-4 shrink-0 text-accent-strong" aria-hidden />
                         <span className="flex-1 truncate">{n.title}</span>
                       </button>
                     ))}

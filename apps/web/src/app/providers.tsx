@@ -3,12 +3,21 @@
 import { ApiError } from "@my-day/api-client";
 import { ToastProvider } from "@my-day/ui";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { I18nProvider, useI18n, type Locale } from "@/lib/i18n";
+import { useUi } from "@/stores/ui";
 
 function LocalizedToastProvider({ children }: { children: ReactNode }) {
   const { t } = useI18n();
   return <ToastProvider dismissLabel={t("shell.dismiss")}>{children}</ToastProvider>;
+}
+
+function PreferenceHydrator() {
+  const hydratePreferences = useUi((state) => state.hydratePreferences);
+  useEffect(() => {
+    hydratePreferences();
+  }, [hydratePreferences]);
+  return null;
 }
 
 export function Providers({ children, initialLocale }: { children: ReactNode; initialLocale: Locale }) {
@@ -27,6 +36,7 @@ export function Providers({ children, initialLocale }: { children: ReactNode; in
   );
   return (
     <QueryClientProvider client={client}>
+      <PreferenceHydrator />
       <I18nProvider initialLocale={initialLocale}>
         <LocalizedToastProvider>{children}</LocalizedToastProvider>
       </I18nProvider>

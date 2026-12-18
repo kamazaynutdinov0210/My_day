@@ -8,12 +8,30 @@ const config: Config = {
     extend: {
       colors: {
         bg: c("bg"),
-        surface: c("surface"),
-        raised: c("raised"),
+        sidebar: c("sidebar"),
+        card: c("card"),
+        "card-2": c("card-2"),
+        elevated: c("elevated"),
+        input: c("input"),
+        hover: c("hover"),
+        active: c("active"),
         line: c("line"),
+        selection: c("selection"),
         fg: c("fg"),
+        "fg-2": c("fg-2"),
         muted: c("muted"),
         accent: c("accent"),
+        "accent-strong": c("accent-strong"),
+        btn: c("btn"),
+        "btn-fg": c("btn-fg"),
+        success: c("success"),
+        warning: c("warning"),
+        danger: c("danger"),
+        info: c("info"),
+        priority: c("priority"),
+        // Backwards-compatible aliases (existing pages/primitives)
+        surface: c("surface"),
+        raised: c("raised"),
         "accent-fg": c("accent-fg"),
         good: c("good"),
         bad: c("bad"),
@@ -21,7 +39,14 @@ const config: Config = {
       },
       fontFamily: {
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
-        mono: ["SFMono-Regular", "Menlo", "Consolas", "monospace"],
+        mono: ["ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "monospace"],
+      },
+      borderRadius: {
+        DEFAULT: "var(--radius-control)",
+        md: "var(--radius-control)",
+        lg: "var(--radius-card)",
+        xl: "14px",
+        "2xl": "16px",
       },
       // Elevation scale tied to theme tokens in globals.css (MASTER.md shadow levels).
       boxShadow: {

@@ -119,8 +119,8 @@ export default function NotesPage() {
                       className={cn(
                         CHIP,
                         active
-                          ? "border-accent bg-accent/15 text-accent"
-                          : "border-line text-muted hover:border-accent hover:text-accent",
+                          ? "border-accent-strong bg-accent/15 text-accent-strong"
+                          : "border-line text-muted hover:border-accent-strong hover:text-accent-strong",
                       )}
                     >
                       {tag.color && (
@@ -150,7 +150,7 @@ export default function NotesPage() {
                     type="button"
                     onClick={() => createTagMut.mutate(newTag.trim())}
                     disabled={!newTag.trim() || createTagMut.isPending}
-                    className="cursor-pointer text-xs font-medium text-muted transition-colors hover:text-accent disabled:cursor-not-allowed disabled:opacity-50"
+                    className="cursor-pointer text-xs font-medium text-muted transition-colors hover:text-accent-strong disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {createTagMut.isPending ? t("notes.addingTag") : t("notes.addTag")}
                   </button>
@@ -185,8 +185,8 @@ export default function NotesPage() {
                 className={cn(
                   CHIP,
                   active
-                    ? "border-accent bg-accent text-accent-fg"
-                    : "border-line text-muted hover:border-accent hover:text-accent",
+                    ? "border-accent-strong bg-btn text-btn-fg"
+                    : "border-line text-muted hover:border-accent-strong hover:text-accent-strong",
                 )}
               >
                 {tag.color && (
@@ -201,7 +201,7 @@ export default function NotesPage() {
             <button
               type="button"
               onClick={() => setFilterTagIds([])}
-              className="cursor-pointer text-xs text-muted underline-offset-2 transition-colors hover:text-accent hover:underline"
+              className="cursor-pointer text-xs text-muted underline-offset-2 transition-colors hover:text-accent-strong hover:underline"
             >
               {t("notes.clear")}
             </button>

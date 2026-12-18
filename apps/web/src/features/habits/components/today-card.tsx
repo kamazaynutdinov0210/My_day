@@ -34,7 +34,7 @@ export function TodaysHabitsCard({ tz }: { tz: string }) {
     <section className="rounded-md border border-line bg-surface p-5" aria-label={t("habits.todayTitle")}>
       <div className="mb-3 flex items-center justify-between">
         <h2 className="text-base font-medium">{t("habits.todayTitle")}</h2>
-        <Link href="/habits" className="text-sm text-accent hover:underline">
+        <Link href="/habits" className="text-sm text-accent-strong hover:underline">
           {t("habits.title")} →
         </Link>
       </div>
@@ -68,7 +68,7 @@ export function TodaysHabitsCard({ tz }: { tz: string }) {
                 }
                 className={cn(
                   "inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border text-xs",
-                  completed ? "border-transparent bg-accent text-white" : "border-line text-transparent hover:border-accent",
+                  completed ? "border-transparent bg-btn text-btn-fg" : "border-line text-transparent hover:border-accent-strong",
                 )}
               >
                 ✓

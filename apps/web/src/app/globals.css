@@ -3,93 +3,284 @@
 @tailwind utilities;
 
 /* ═══════════════════════════════════════════════════════════════════
-   MY DAY — DESIGN TOKENS (RustyFiles / Zed GPUI aesthetic)
-   Near-black flat surfaces, 1px hairlines, dense rows, ~5px radii,
-   cool + warm amber accent (user-switchable), monospace metadata.
-   System fonts only — zero network deps for Electron desktop.
+   MY DAY — DESIGN TOKENS (5 themes × 6 accents, WCAG-AA corrected)
+   Source of truth: MyDay-redesign/03-theme-system.html
+   All colors stay in "R G B" channel format so Tailwind opacity
+   modifiers keep working. Offline — no network fonts or assets.
    ═══════════════════════════════════════════════════════════════════ */
 
-/* ───────────────────────── Base color variables ───────────────────────── */
 :root {
-  /* Base radius for all rounded elements (~5px) */
-  --radius: 5px;
+  /* Radii: cards ~12, buttons ~9–10, inputs ~9, pills 9999 */
+  --radius: 12px;
+  --radius-card: 12px;
+  --radius-control: 9px;
+  --radius-pill: 9999px;
 
-  /* Font stacks — system monospace only (--font-sans is provided by the locally bundled Inter via next/font) */
-  --font-mono: "SFMono-Regular", Menlo, Consolas, monospace;
+  /* System fonts only (--font-sans is the locally bundled Inter) */
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
-/* ───────────────────────── Dark theme (default) ───────────────────────── */
+/* ───────────────────────── Midnight (default dark) ───────────────────────── */
 :root,
-[data-theme="dark"] {
-  /* Backgrounds — near-black 3-step surface ladder */
-  --bg:       11 11 13;
-  --surface:  17 17 20;
-  --raised:   23 23 26;
-  --line:     34 47 68;
+[data-theme="midnight"] {
+  --bg:            9 10 12;
+  --sidebar:      16 18 21;
+  --card:         23 26 30;
+  --card-2:       28 32 37;
+  --elevated:     37 42 48;
+  --input:        20 23 27;
+  --hover:        34 38 44;
+  --active:       43 48 55;
 
-  /* Text — WCAG AA on near-black */
-  --fg:       226 234 247;
-  --muted:    131 151 182;
+  --fg:          241 240 236;
+  --fg-2:        162 161 155;
+  --muted:       134 139 146;
+  --line:         48 54 61;
+  --selection:    41 55 44;
 
-  /* Cool accent (default) — muted cyan/blue */
-  --accent:    96 165 250;
-  --accent-fg: 255 255 255;
+  --accent:       145 165 138;
+  --accent-strong: 145 165 138;
+  --btn:          145 165 138;
+  --btn-fg:       16 21 16;
 
-  /* Semantic */
-  --good:  92 200 145;
-  --bad:   237 107 101;
-  --warn:  242 184 78;
+  --success:      134 184 140;
+  --warning:      227 181 104;
+  --danger:       225 138 131;
+  --info:         137 172 207;
+  --priority:     223 164 119;
 
-  /* Flattened shadows — hairline only, near-zero opacity */
-  --shadow-card:   0 0 0 1px rgb(255 255 255 / 0.02);
-  --shadow-pop:    0 0 0 1px rgb(255 255 255 / 0.03);
-  --shadow-dialog: 0 0 0 1px rgb(255 255 255 / 0.04);
+  /* Aliases for existing components */
+  --surface:      var(--card);
+  --raised:       var(--elevated);
+  --accent-fg:    var(--btn-fg);
+  --good:         var(--success);
+  --bad:          var(--danger);
+  --warn:         var(--warning);
+
+  --shadow-card:   0 1px 2px rgb(0 0 0 / 0.22);
+  --shadow-pop:    0 8px 24px rgb(0 0 0 / 0.34);
+  --shadow-dialog: 0 18px 52px rgb(0 0 0 / 0.46);
 
   color-scheme: dark;
 }
 
-/* ───────────────────────── Light theme ───────────────────────── */
-[data-theme="light"] {
-  --bg:       244 247 251;
-  --surface:  255 255 255;
-  --raised:   232 239 248;
-  --line:     209 219 234;
+/* ───────────────────────── Graphite (dark) ───────────────────────── */
+[data-theme="graphite"] {
+  --bg:            23 25 29;
+  --sidebar:      30 33 38;
+  --card:         34 37 42;
+  --card-2:       41 45 51;
+  --elevated:     48 52 59;
+  --input:        28 31 36;
+  --hover:        43 48 55;
+  --active:       53 59 68;
 
-  --fg:       13 23 42;
-  --muted:    76 93 122;
+  --fg:          240 240 238;
+  --fg-2:        160 161 163;
+  --muted:       136 142 151;
+  --line:         58 63 71;
+  --selection:    48 59 73;
 
-  /* Cool accent for light — same hue, adjusted for light bg */
-  --accent:    37 99 235;
-  --accent-fg: 255 255 255;
+  --accent:       141 155 170;
+  --accent-strong: 141 155 170;
+  --btn:          141 155 170;
+  --btn-fg:       23 25 29;
 
-  --good:  22 122 82;
-  --bad:   190 45 41;
-  --warn:  168 108 14;
+  --success:      134 184 140;
+  --warning:      227 181 104;
+  --danger:       225 138 131;
+  --info:         137 172 207;
+  --priority:     223 164 119;
 
-  --shadow-card:   0 0 0 1px rgb(15 23 42 / 0.06);
-  --shadow-pop:    0 0 0 1px rgb(15 23 42 / 0.08);
-  --shadow-dialog: 0 0 0 1px rgb(15 23 42 / 0.1);
+  --surface:      var(--card);
+  --raised:       var(--elevated);
+  --accent-fg:    var(--btn-fg);
+  --good:         var(--success);
+  --bad:          var(--danger);
+  --warn:         var(--warning);
+
+  --shadow-card:   0 1px 2px rgb(0 0 0 / 0.2);
+  --shadow-pop:    0 8px 24px rgb(0 0 0 / 0.32);
+  --shadow-dialog: 0 18px 52px rgb(0 0 0 / 0.44);
+
+  color-scheme: dark;
+}
+
+/* ───────────────────────── Cream (light) ───────────────────────── */
+[data-theme="cream"] {
+  --bg:          242 235 221;
+  --sidebar:     234 225 209;
+  --card:        255 252 245;
+  --card-2:      248 243 233;
+  --elevated:    255 253 248;
+  --input:       244 238 226;
+  --hover:       237 228 213;
+  --active:      228 218 200;
+
+  --fg:           64 57 47;
+  --fg-2:        110 98 83;
+  --muted:       119 108 91;
+  --line:        230 220 203;
+  --selection:   223 229 215;
+
+  --accent:       137 151 124;
+  --accent-strong: 86 99 72;
+  --btn:           86 99 72;
+  --btn-fg:      255 255 255;
+
+  --success:      100 133 104;
+  --warning:      173 128 61;
+  --danger:       183 101 94;
+  --info:         102 133 160;
+  --priority:     182 123 78;
+
+  --surface:      var(--card);
+  --raised:       var(--elevated);
+  --accent-fg:    var(--btn-fg);
+  --good:         var(--success);
+  --bad:          var(--danger);
+  --warn:         var(--warning);
+
+  --shadow-card:   0 1px 2px rgb(64 57 47 / 0.06);
+  --shadow-pop:    0 8px 24px rgb(64 57 47 / 0.12);
+  --shadow-dialog: 0 18px 48px rgb(64 57 47 / 0.18);
 
   color-scheme: light;
 }
 
-/* ───────────────────────── Amber accent override ─────────────────────────
-   Applied via [data-accent="amber"] on <html> — persists in localStorage. */
-[data-accent="amber"] {
-  --accent:    214 171 96;
-  --accent-fg: 24 16 4;
+/* ───────────────────────── Mist (light) ───────────────────────── */
+[data-theme="mist"] {
+  --bg:          233 239 240;
+  --sidebar:     222 231 232;
+  --card:        255 255 255;
+  --card-2:      243 247 246;
+  --elevated:    250 252 251;
+  --input:       228 235 236;
+  --hover:       221 231 232;
+  --active:      209 223 224;
+
+  --fg:           38 55 58;
+  --fg-2:        102 121 124;
+  --muted:        95 112 114;
+  --line:        208 220 222;
+  --selection:   215 230 228;
+
+  --accent:       102 138 140;
+  --accent-strong: 76 109 111;
+  --btn:           76 109 111;
+  --btn-fg:      255 255 255;
+
+  --success:       82 129 109;
+  --warning:      167 124 57;
+  --danger:       182 95 98;
+  --info:          86 136 155;
+  --priority:     180 119 83;
+
+  --surface:      var(--card);
+  --raised:       var(--elevated);
+  --accent-fg:    var(--btn-fg);
+  --good:         var(--success);
+  --bad:          var(--danger);
+  --warn:         var(--warning);
+
+  --shadow-card:   0 1px 2px rgb(38 55 58 / 0.06);
+  --shadow-pop:    0 8px 24px rgb(38 55 58 / 0.12);
+  --shadow-dialog: 0 18px 48px rgb(38 55 58 / 0.18);
+
+  color-scheme: light;
 }
 
-/* Light amber variant — better contrast on light surfaces */
-[data-accent="amber"][data-theme="light"] {
-  --accent:    146 96 20;
-  --accent-fg: 255 255 255;
+/* ───────────────────────── Porcelain (light) ───────────────────────── */
+[data-theme="porcelain"] {
+  --bg:          245 246 247;
+  --sidebar:     235 237 240;
+  --card:        255 255 255;
+  --card-2:      249 250 251;
+  --elevated:    255 255 255;
+  --input:       240 241 243;
+  --hover:       233 235 238;
+  --active:      223 226 230;
+
+  --fg:           48 52 58;
+  --fg-2:        106 114 124;
+  --muted:       110 117 128;
+  --line:        221 224 228;
+  --selection:   224 232 240;
+
+  --accent:       102 127 158;
+  --accent-strong: 79 106 138;
+  --btn:           79 106 138;
+  --btn-fg:      255 255 255;
+
+  --success:       67 131 102;
+  --warning:      168 121 50;
+  --danger:       185 78 85;
+  --info:          82 127 169;
+  --priority:     184 117 74;
+
+  --surface:      var(--card);
+  --raised:       var(--elevated);
+  --accent-fg:    var(--btn-fg);
+  --good:         var(--success);
+  --bad:          var(--danger);
+  --warn:         var(--warning);
+
+  --shadow-card:   0 1px 2px rgb(48 52 58 / 0.06);
+  --shadow-pop:    0 8px 24px rgb(48 52 58 / 0.12);
+  --shadow-dialog: 0 18px 48px rgb(48 52 58 / 0.18);
+
+  color-scheme: light;
+}
+
+/* ───────────────────────── Selectable accents ─────────────────────────
+   Each accent replaces the theme accent + solid button. Dark (#1A1A1A)
+   button text is AA-verified on all six. Unset data-accent = theme default. */
+[data-accent="sage"] {
+  --accent: 137 151 124;
+  --accent-strong: 137 151 124;
+  --btn: 137 151 124;
+  --btn-fg: 26 26 26;
+}
+[data-accent="lavender"] {
+  --accent: 169 154 184;
+  --accent-strong: 169 154 184;
+  --btn: 169 154 184;
+  --btn-fg: 26 26 26;
+}
+[data-accent="ocean"] {
+  --accent: 102 133 160;
+  --accent-strong: 102 133 160;
+  --btn: 102 133 160;
+  --btn-fg: 26 26 26;
+}
+[data-accent="terracotta"] {
+  --accent: 185 130 104;
+  --accent-strong: 185 130 104;
+  --btn: 185 130 104;
+  --btn-fg: 26 26 26;
+}
+[data-accent="amber"] {
+  --accent: 195 164 111;
+  --accent-strong: 195 164 111;
+  --btn: 195 164 111;
+  --btn-fg: 26 26 26;
+}
+[data-accent="rose"] {
+  --accent: 195 155 145;
+  --accent-strong: 195 155 145;
+  --btn: 195 155 145;
+  --btn-fg: 26 26 26;
 }
 
 /* ───────────────────────── Base styles ───────────────────────── */
 html {
   /* Keyboard focus must never hide under sticky topbar (WCAG 2.2 focus-not-obscured). */
   scroll-padding-top: 5.5rem;
+}
+
+::selection {
+  background: rgb(var(--selection));
+  color: rgb(var(--fg));
 }
 
 body {
@@ -105,11 +296,9 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Prose labels stay sans — nothing else needed (inherits font-sans) */
-
-/* Smooth focus rings — accent-colored, 2px solid, offset 2px */
+/* Smooth focus rings — accent-strong, 2px solid, offset 2px */
 *:focus-visible {
-  outline: 2px solid rgb(var(--accent));
+  outline: 2px solid rgb(var(--accent-strong));
   outline-offset: 2px;
 }
 
@@ -166,7 +355,7 @@ dialog::backdrop {
   left: 50%;
   transform: translateX(-50%);
   border: 6px solid transparent;
-  border-top-color: rgb(var(--raised));
+  border-top-color: rgb(var(--elevated));
 }
 
 /* Respect reduced motion */
@@ -185,5 +374,5 @@ dialog::backdrop {
 .badge-green  { @apply bg-good/15 text-good; }
 .badge-red    { @apply bg-bad/15 text-bad; }
 .badge-amber  { @apply bg-warn/15 text-warn; }
-.badge-blue   { @apply bg-accent/15 text-accent; }
+.badge-blue   { @apply bg-accent/15 text-accent-strong; }
 .badge-muted  { @apply bg-muted/10 text-muted; }

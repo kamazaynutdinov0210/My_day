@@ -58,7 +58,7 @@ function ProposedActionCard({
   return (
     <div className="mt-3 rounded-md border border-line bg-bg/60 p-3">
       <div className="flex flex-wrap items-center gap-2">
-        <Sparkles className="h-3.5 w-3.5 text-accent" aria-hidden />
+        <Sparkles className="h-3.5 w-3.5 text-accent-strong" aria-hidden />
         <span className="text-xs font-semibold tracking-wide text-muted uppercase">{t(ACTION_LABEL_KEY[action.type])}</span>
         {status === "applied" && (
           <Badge tone="good">
@@ -192,7 +192,7 @@ export default function AiPage() {
           <div ref={scrollRef} className="flex max-h-[52dvh] min-h-40 flex-col gap-3 overflow-y-auto pr-1" aria-live="polite">
             {entries.length === 0 && (
               <div className="flex flex-1 flex-col items-center justify-center gap-3 py-6 text-center">
-                <span className="flex h-11 w-11 items-center justify-center rounded-md bg-accent/15 text-accent">
+                <span className="flex h-11 w-11 items-center justify-center rounded-md bg-accent/15 text-accent-strong">
                   <Bot className="h-5 w-5" aria-hidden />
                 </span>
                 <p className="max-w-sm text-sm text-muted">{t("ai.emptyHint")}</p>
@@ -202,7 +202,7 @@ export default function AiPage() {
                       key={key}
                       type="button"
                       onClick={() => setMessage(t(key))}
-                      className="cursor-pointer rounded-full border border-line px-3 py-1.5 text-xs text-muted transition-colors hover:border-accent hover:text-accent"
+                      className="cursor-pointer rounded-full border border-line px-3 py-1.5 text-xs text-muted transition-colors hover:border-accent-strong hover:text-accent-strong"
                     >
                       {t(key)}
                     </button>
@@ -213,7 +213,7 @@ export default function AiPage() {
 
             {entries.map((entry) =>
               entry.role === "user" ? (
-                <div key={entry.id} className="ml-auto max-w-[85%] rounded-2xl rounded-br-md bg-accent px-3.5 py-2.5 text-sm text-accent-fg">
+                <div key={entry.id} className="ml-auto max-w-[85%] rounded-2xl rounded-br-md bg-btn px-3.5 py-2.5 text-sm text-btn-fg">
                   {entry.text}
                 </div>
               ) : (
