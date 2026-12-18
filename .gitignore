@@ -23,6 +23,8 @@ apps/web/next-env.d.ts
 apps/desktop/resources-stage/
 apps/desktop/dist-installer/
 apps/desktop/dist-portable/
+apps/desktop/dist-new-installer/
+apps/desktop/dist-new-portable/
 # ...but the Electron icon sources are inputs, not outputs (the generic
 # build/ rule above would otherwise hide them from a fresh clone).
 !apps/desktop/build/

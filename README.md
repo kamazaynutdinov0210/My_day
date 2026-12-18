@@ -44,6 +44,22 @@ My Day is built around a simple idea: **productivity software should serve you, 
 
 ---
 
+## ⬇️ Download
+
+Get the latest Windows build from the **free download page** or the **GitHub Releases** page:
+
+- Download page (GitHub Pages): <https://kamazaynutdinov0210.github.io/My_day/>
+- Releases page: <https://github.com/kamazaynutdinov0210/My_day/releases/latest>
+
+Two artifacts are published for each release:
+
+- `My-Day-Setup-x64.exe` — NSIS installer (recommended).
+- `My-Day-Portable-x64.exe` — portable build, no install.
+
+The app is **unsigned**, so Windows SmartScreen shows *"Windows protected your PC"* on first launch — click **More info → Run anyway**. See [Installation](#-installation-windows) for details.
+
+---
+
 ## 🚀 Installation (Windows)
 
 > [!NOTE]
@@ -258,6 +274,22 @@ node apps/desktop/scripts/verify-packaged-e2e.mjs
 ```
 
 More: [`docs/TESTING.md`](docs/TESTING.md) · [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md)
+
+### Cutting a release
+
+1. Update the version in `apps/desktop/package.json` (and the README badge) if needed.
+2. Commit and push to `main`.
+3. Create and push a tag: `git tag v0.1.1 && git push origin v0.1.1`.
+4. The `Release` workflow (`.github/workflows/release.yml`) builds the installer and portable .exe on Windows, generates `SHA256SUMS.txt`, and publishes them to a GitHub Release with auto-generated notes.
+5. The `Pages` workflow (`.github/workflows/pages.yml`) keeps the download page at <https://kamazaynutdinov0210.github.io/My_day/> in sync with `main`.
+
+No server, database, or paid hosting is provisioned — the app runs locally on each user's machine.
+
+Out of scope for this free distribution setup (recorded as skipped):
+
+- **Code signing** — requires a paid certificate; the SmartScreen warning stays until then.
+- **Auto-update** — not set up; users re-download new versions manually.
+- **Web/API/database hosting** — the app is desktop-only and runs locally; no server is provisioned.
 
 ---
 
