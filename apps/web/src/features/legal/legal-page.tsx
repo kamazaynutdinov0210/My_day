@@ -15,7 +15,7 @@ export function LegalPage({ kind }: { kind: LegalKind }) {
 
   return (
     <main className="min-h-screen bg-bg text-fg">
-      <header className="border-b border-line bg-surface">
+      <header className="border-b border-line bg-card">
         <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-4 px-5 py-4 md:px-8">
           <Link href="/" className="flex items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong">
             <span aria-hidden className="flex h-8 w-8 items-center justify-center rounded-md bg-accent/15 text-sm text-accent-strong">◈</span>

@@ -3,25 +3,26 @@ import { cn } from "./cn";
 
 /** Flat surface card with a 1px hairline border on the theme tokens (MASTER.md). */
 export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("border border-line bg-surface text-fg shadow-card", className)} {...props} />;
+  return <div className={cn("rounded-lg border border-line bg-card text-fg", className)} {...props} />;
 }
 
+/** Dense ~33px card header: hairline bottom rule, tight padding, 13px title. */
 export function CardHeader({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("flex flex-col gap-1 p-4 pb-2.5", className)} {...props} />;
+  return <div className={cn("flex flex-col justify-center gap-0.5 border-b border-line px-3 py-2", className)} {...props} />;
 }
 
 export function CardTitle({ className, ...props }: HTMLAttributes<HTMLHeadingElement>) {
-  return <h3 className={cn("text-base font-semibold leading-none tracking-tight", className)} {...props} />;
+  return <h3 className={cn("text-[13px] font-semibold leading-tight tracking-tight", className)} {...props} />;
 }
 
 export function CardDescription({ className, ...props }: HTMLAttributes<HTMLParagraphElement>) {
-  return <p className={cn("text-sm text-muted", className)} {...props} />;
+  return <p className={cn("text-xs text-muted", className)} {...props} />;
 }
 
 export function CardContent({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("p-4 pt-0", className)} {...props} />;
+  return <div className={cn("p-3", className)} {...props} />;
 }
 
 export function CardFooter({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("flex items-center p-4 pt-0", className)} {...props} />;
+  return <div className={cn("flex items-center border-t border-line px-3 py-2", className)} {...props} />;
 }

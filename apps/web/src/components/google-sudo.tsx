@@ -97,7 +97,7 @@ export function GoogleSudo({ onDone }: { onDone?: () => void }) {
   if (!available) return null;
 
   return (
-    <section className="rounded-md border border-line bg-surface p-4 space-y-3">
+    <section className="rounded-lg border border-line bg-card p-4 space-y-3">
       <h2 className="font-medium">{t("settings.sudoGoogleTitle")}</h2>
       <p className="text-sm text-muted">{t("settings.sudoGoogleHint")}</p>
       <div ref={btnRef} className="w-full" />

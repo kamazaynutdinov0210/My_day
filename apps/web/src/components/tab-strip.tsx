@@ -83,7 +83,7 @@ export function TabStrip() {
   return (
     <nav
       aria-label={t("shell.tabsLabel")}
-      className="sticky top-12 z-20 flex h-8 items-stretch overflow-x-auto border-b border-line bg-surface [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      className="sticky top-11 z-20 flex h-8 items-stretch overflow-x-auto border-b border-line bg-card [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
     >
       {tabs.map((href) => {
         const item = ITEMS.get(href);
@@ -96,7 +96,7 @@ export function TabStrip() {
             key={href}
             className={cn(
               "group/tab relative flex h-full shrink-0 items-center border-r border-line transition-colors",
-              active ? "bg-bg text-fg" : "text-muted hover:bg-raised hover:text-fg",
+              active ? "bg-bg text-fg" : "text-muted hover:bg-hover hover:text-fg",
             )}
           >
             {active && <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 bg-accent" />}
@@ -114,7 +114,7 @@ export function TabStrip() {
                 aria-label={t("shell.closeTab", { label })}
                 onClick={() => closeTab(href)}
                 className={cn(
-                  "-ml-0.5 mr-1 inline-flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted transition-opacity hover:bg-raised hover:text-fg focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong",
+                  "-ml-0.5 mr-1 inline-flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted transition-opacity hover:bg-hover hover:text-fg focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong",
                   active ? "opacity-100" : "opacity-0 group-hover/tab:opacity-100",
                 )}
               >

@@ -22,11 +22,11 @@ const ACCENT_CYCLE: Accent[] = ["none", ...ACCENTS];
 
 function Logo({ collapsed = false }: { collapsed?: boolean }) {
   return (
-    <span className="flex items-center gap-2.5">
-      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-btn text-btn-fg shadow-card">
-        <Sunrise className="h-[18px] w-[18px]" aria-hidden />
+    <span className="flex items-center gap-2">
+      <span className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-md bg-btn text-btn-fg">
+        <Sunrise className="h-3.5 w-3.5" aria-hidden />
       </span>
-      {!collapsed && <span className="text-[15px] font-semibold tracking-tight text-fg">My Day</span>}
+      {!collapsed && <span className="text-[13px] font-semibold tracking-tight text-fg">My Day</span>}
     </span>
   );
 }
@@ -34,20 +34,22 @@ function Logo({ collapsed = false }: { collapsed?: boolean }) {
 function NavList({
   collapsed = false,
   onNavigate,
+  counts,
 }: {
   collapsed?: boolean;
   onNavigate?: () => void;
+  counts?: Record<string, number>;
 }) {
   const pathname = usePathname();
   const { t } = useI18n();
   return (
-    <nav aria-label={t("nav.mainLabel")} className="flex-1 overflow-y-auto px-2.5 py-3">
+    <nav aria-label={t("nav.mainLabel")} className="flex-1 overflow-y-auto px-2 py-2">
       {NAV.map((group, gi) => (
-        <div key={group.section} className={cn(gi > 0 && "mt-5")}>
+        <div key={group.section} className={cn(gi > 0 && "mt-3.5")}>
           {collapsed ? (
-            gi > 0 && <div className="mx-3 mb-2 border-t border-line" aria-hidden />
+            gi > 0 && <div className="mx-2 mb-1.5 border-t border-line" aria-hidden />
           ) : (
-            <p className="mb-1.5 px-2.5 text-[10px] font-semibold tracking-widest text-muted uppercase">
+            <p className="mb-1 px-2 text-[9.5px] font-semibold tracking-[0.14em] text-muted uppercase">
               {t(group.section)}
             </p>
           )}
@@ -55,6 +57,7 @@ function NavList({
             {group.items.map((item) => {
               const active = pathname === item.href;
               const Icon: LucideIcon = item.icon;
+              const count = counts?.[item.href] ?? 0;
               return (
                 <Link
                   key={item.href}
@@ -64,14 +67,20 @@ function NavList({
                   aria-label={collapsed ? t(item.label) : undefined}
                   title={collapsed ? t(item.label) : undefined}
                   className={cn(
-                    "flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm transition-colors duration-150",
+                    "relative flex h-7 items-center gap-2.5 rounded-md px-2 text-[12.5px] transition-colors duration-150",
                     collapsed && "justify-center px-0",
-                    "hover:bg-raised hover:text-fg",
-                    active ? "bg-raised font-medium text-fg shadow-card" : "text-muted",
+                    "hover:bg-hover hover:text-fg",
+                    active ? "bg-active font-medium text-fg" : "text-muted",
                   )}
                 >
-                  <Icon className={cn("h-[18px] w-[18px] shrink-0", active ? "text-accent-strong" : "opacity-80")} aria-hidden />
+                  {active && (
+                    <span aria-hidden className="absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-full bg-accent-strong" />
+                  )}
+                  <Icon className={cn("h-[15px] w-[15px] shrink-0", active ? "text-accent-strong" : "opacity-85")} aria-hidden />
                   {!collapsed && <span className="truncate">{t(item.label)}</span>}
+                  {!collapsed && count > 0 && (
+                    <span className="ml-auto font-mono text-[10.5px] tabular-nums text-muted">{count > 9 ? "9+" : count}</span>
+                  )}
                 </Link>
               );
             })}
@@ -159,15 +168,15 @@ export function AppShell({ children }: { children: ReactNode }) {
   const initial = me.data?.name?.charAt(0)?.toUpperCase() ?? "U";
 
   const userFooter = (collapsed: boolean) => (
-    <div className={cn("flex flex-col gap-2.5", collapsed ? "items-center" : "")}>
-      <div className={cn("flex items-center gap-2.5", collapsed && "flex-col")}>
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent/20 text-xs font-semibold text-accent-strong" aria-hidden>
+    <div className={cn("flex flex-col gap-2", collapsed ? "items-center" : "")}>
+      <div className={cn("flex items-center gap-2", collapsed && "flex-col")}>
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line bg-accent/20 text-[11px] font-semibold text-accent-strong" aria-hidden>
           {initial}
         </span>
         {!collapsed && (
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-sm font-medium text-fg">{me.data?.name}</span>
-            <span className="block truncate text-xs text-muted">{me.data?.email}</span>
+            <span className="block truncate text-[12.5px] font-medium text-fg">{me.data?.name}</span>
+            <span className="block truncate text-[11px] text-muted">{me.data?.email}</span>
           </span>
         )}
       </div>
@@ -189,7 +198,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Button
           variant="ghost"
           size="sm"
-          className="h-8 w-full justify-start text-xs text-muted hover:text-bad"
+          className="h-7 w-full justify-start text-xs text-muted hover:text-bad"
           disabled={logout.isPending}
           onClick={() => logout.mutate()}
         >
@@ -212,14 +221,14 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Desktop sidebar */}
       <aside
         className={cn(
-          "sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-line bg-surface transition-[width] duration-200 motion-reduce:transition-none md:flex",
-          sidebarCollapsed ? "w-[4.25rem]" : "w-64",
+          "sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-line bg-sidebar transition-[width] duration-200 motion-reduce:transition-none md:flex",
+          sidebarCollapsed ? "w-14" : "w-[13.5rem]",
         )}
       >
         <div
           className={cn(
-            "flex items-center border-b border-line px-4 py-3.5",
-            sidebarCollapsed ? "flex-col gap-3" : "justify-between",
+            "flex items-center border-b border-line",
+            sidebarCollapsed ? "flex-col gap-2 px-2 py-2.5" : "h-11 justify-between px-3.5",
           )}
         >
           <Logo collapsed={sidebarCollapsed} />
@@ -227,7 +236,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Button
               variant="ghost"
               size="icon"
-              className="h-8 w-8 text-muted"
+              className="h-7 w-7 text-muted"
               aria-label={t(sidebarCollapsed ? "shell.expandSidebar" : "shell.collapseSidebar")}
               aria-expanded={!sidebarCollapsed}
               onClick={toggleSidebar}
@@ -236,8 +245,8 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Button>
           </Tooltip>
         </div>
-        <NavList collapsed={sidebarCollapsed} />
-        <div className="border-t border-line px-3 py-3">{userFooter(sidebarCollapsed)}</div>
+        <NavList collapsed={sidebarCollapsed} counts={{ "/notifications": unreadCount }} />
+        <div className="border-t border-line px-2.5 py-2.5">{userFooter(sidebarCollapsed)}</div>
       </aside>
 
       {/* Mobile drawer */}
@@ -253,40 +262,40 @@ export function AppShell({ children }: { children: ReactNode }) {
             role="dialog"
             aria-modal="true"
             aria-label={t("nav.mainLabel")}
-            className="animate-drawer-in absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col border-r border-line bg-surface shadow-dialog"
+            className="animate-drawer-in absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col border-r border-line bg-sidebar shadow-dialog"
           >
-            <div className="flex items-center justify-between border-b border-line px-4 py-3">
+            <div className="flex h-11 items-center justify-between border-b border-line px-3.5">
               <Logo />
               <Button variant="ghost" size="icon" autoFocus aria-label={t("shell.closeNav")} onClick={() => setNavOpen(false)}>
-                <X className="h-5 w-5" aria-hidden />
+                <X className="h-4 w-4" aria-hidden />
               </Button>
             </div>
-            <NavList />
-            <div className="border-t border-line px-4 py-3">{userFooter(false)}</div>
+            <NavList counts={{ "/notifications": unreadCount }} />
+            <div className="border-t border-line px-2.5 py-2.5">{userFooter(false)}</div>
           </aside>
         </div>
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Topbar */}
-        <header className="sticky top-0 z-30 border-b border-line bg-surface">
-          <div className="flex h-12 items-center gap-2 px-4 sm:px-6">
+        <header className="sticky top-0 z-30 border-b border-line bg-card">
+          <div className="flex h-11 items-center gap-2 px-3.5 sm:px-5">
             <Button
               variant="ghost"
               size="icon"
-              className="md:hidden"
+              className="h-8 w-8 md:hidden"
               aria-expanded={navOpen}
               aria-label={t("shell.openNav")}
               onClick={() => setNavOpen(true)}
             >
-              <Menu className="h-5 w-5" aria-hidden />
+              <Menu className="h-4 w-4" aria-hidden />
             </Button>
             <span className="md:hidden">
               <Logo />
             </span>
 
             {/* Breadcrumbs (≥md) */}
-            <nav aria-label="breadcrumb" className="hidden min-w-0 items-center gap-1.5 text-sm md:flex">
+            <nav aria-label="breadcrumb" className="hidden min-w-0 items-center gap-1.5 text-[12.5px] md:flex">
               <Link href="/" className="shrink-0 text-muted transition-colors hover:text-fg">
                 {t("nav.myDay")}
               </Link>
@@ -300,28 +309,29 @@ export function AppShell({ children }: { children: ReactNode }) {
               )}
             </nav>
 
-            <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
+            <div className="ml-auto flex items-center gap-1 sm:gap-1.5">
               <button
                 type="button"
                 onClick={() => setPaletteOpen(true)}
-                className="hidden h-8 w-72 max-w-[40vw] cursor-pointer items-center gap-2.5 rounded-md border border-line bg-bg px-3 text-sm text-muted transition-colors hover:border-accent-strong/60 hover:text-fg md:flex"
+                className="hidden h-7 w-64 max-w-[40vw] cursor-pointer items-center gap-2 rounded-md border border-line bg-input px-2.5 text-[12.5px] text-muted transition-colors hover:border-accent-strong/60 hover:text-fg md:flex"
               >
-                <Search className="h-4 w-4 shrink-0" aria-hidden />
+                <Search className="h-3.5 w-3.5 shrink-0" aria-hidden />
                 <span className="flex-1 truncate text-left">{t("shell.searchPlaceholder")}</span>
-                <kbd className="shrink-0 rounded border border-line bg-raised px-1.5 py-0.5 text-[10px] font-medium">Ctrl K</kbd>
+                <kbd className="shrink-0 rounded-[3px] border border-line bg-bg px-1.5 py-0.5 font-mono text-[10px] font-medium">Ctrl K</kbd>
               </button>
-              <Button variant="ghost" size="icon" className="md:hidden" aria-label={t("shell.search")} onClick={() => setPaletteOpen(true)}>
-                <Search className="h-5 w-5" aria-hidden />
+              <Button variant="ghost" size="icon" className="h-8 w-8 md:hidden" aria-label={t("shell.search")} onClick={() => setPaletteOpen(true)}>
+                <Search className="h-4 w-4" aria-hidden />
               </Button>
 
               <Tooltip label={t(resolvedDark ? "shell.themeToLight" : "shell.themeToDark")}>
                 <Button
                   variant="ghost"
                   size="icon"
+                  className="h-8 w-8"
                   aria-label={t(resolvedDark ? "shell.themeToLight" : "shell.themeToDark")}
                   onClick={() => setTheme(resolvedDark ? "porcelain" : "graphite")}
                 >
-                  {resolvedDark ? <Sun className="h-5 w-5" aria-hidden /> : <Moon className="h-5 w-5" aria-hidden />}
+                  {resolvedDark ? <Sun className="h-4 w-4" aria-hidden /> : <Moon className="h-4 w-4" aria-hidden />}
                 </Button>
               </Tooltip>
 
@@ -329,22 +339,23 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <Button
                   variant="ghost"
                   size="icon"
+                  className="h-8 w-8"
                   aria-label={t("settings.accentLabel")}
                   aria-pressed={accent !== "none"}
                   onClick={() => setAccent(nextAccent)}
                 >
-                  <Palette className={cn("h-5 w-5", accent !== "none" && "text-accent-strong")} aria-hidden />
+                  <Palette className={cn("h-4 w-4", accent !== "none" && "text-accent-strong")} aria-hidden />
                 </Button>
               </Tooltip>
 
               <Link
                 href="/notifications"
                 aria-label={unreadCount > 0 ? t("shell.unreadCount", { count: unreadCount }) : t("shell.notificationsLabel")}
-                className="relative inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-md text-muted transition-colors hover:bg-raised hover:text-fg"
+                className="relative inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-muted transition-colors hover:bg-hover hover:text-fg"
               >
-                <Bell className="h-5 w-5" aria-hidden />
+                <Bell className="h-4 w-4" aria-hidden />
                 {unreadCount > 0 && (
-                  <span className="absolute top-1 right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-bad px-1 font-mono text-[10px] font-semibold tabular-nums text-white" aria-hidden>
+                  <span className="absolute top-0 right-0 flex h-4 min-w-4 items-center justify-center rounded-full border border-bad/60 bg-bad/15 px-1 font-mono text-[9.5px] font-semibold tabular-nums text-fg" aria-hidden>
                     {unreadCount > 9 ? "9+" : unreadCount}
                   </span>
                 )}
@@ -353,7 +364,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <DropdownMenu
                 triggerLabel={t("shell.account")}
                 trigger={
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-accent/20 text-xs font-semibold text-accent-strong" aria-hidden>
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full border border-line bg-accent/20 text-[11px] font-semibold text-accent-strong" aria-hidden>
                     {initial}
                   </span>
                 }

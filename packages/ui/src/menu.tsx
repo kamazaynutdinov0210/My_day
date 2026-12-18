@@ -5,7 +5,7 @@ import { cn } from "./cn";
 
 /** Shared styling for elements rendered with role="menuitem" inside a DropdownMenu. */
 export const menuItemClass =
-  "flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-1.5 text-left text-sm text-fg transition-colors hover:bg-raised focus:bg-raised focus-visible:outline-none";
+  "flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-[13px] text-fg transition-colors hover:bg-hover focus:bg-hover focus-visible:outline-none";
 
 /**
  * Accessible dropdown menu: button trigger (aria-haspopup/expanded),
@@ -84,7 +84,7 @@ export function DropdownMenu({
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex cursor-pointer items-center justify-center rounded-md transition-colors focus-visible:outline-2"
+        className="inline-flex cursor-pointer items-center justify-center rounded-md transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-strong"
       >
         {trigger}
       </button>
@@ -95,7 +95,7 @@ export function DropdownMenu({
           aria-label={triggerLabel}
           onClick={() => setOpen(false)}
           className={cn(
-            "animate-pop-in absolute top-full z-50 mt-1.5 min-w-52 rounded-md border border-line bg-surface p-1 shadow-pop",
+            "animate-pop-in absolute top-full z-50 mt-1.5 min-w-52 rounded-md border border-line bg-elevated p-1 shadow-pop",
             align === "end" ? "right-0" : "left-0",
           )}
         >

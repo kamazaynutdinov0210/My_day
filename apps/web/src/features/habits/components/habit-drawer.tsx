@@ -8,7 +8,7 @@ import { useHabitsUi } from "@/stores/habits";
 import { useCreateHabit, useDeleteHabit, useHabits, useReorderHabits, useUpdateHabit } from "../queries";
 
 const FIELD =
-  "h-10 w-full rounded-md border border-line bg-bg px-3 text-sm text-fg placeholder:text-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-strong";
+  "h-10 w-full rounded-md border border-line bg-input px-3 text-sm text-fg placeholder:text-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-strong";
 
 const COLOR_PRESETS = ["#8b5cf6", "#06b6d4", "#22c55e", "#f59e0b", "#ef4444", "#3b82f6", "#ec4899", "#14b8a6"];
 const ICON_PRESETS = ["star", "✓", "♥", "☀", "◆", "●", "▲", "✿"];
@@ -101,7 +101,7 @@ export function HabitDrawer() {
   return (
     <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label={isNew ? t("habits.drawerNew") : t("habits.drawerEdit")}>
       <button type="button" className="absolute inset-0 bg-black/40" aria-label={t("habits.cancel")} onClick={close} />
-      <aside className="relative flex h-full w-full max-w-md flex-col overflow-y-auto bg-surface">
+      <aside className="relative flex h-full w-full max-w-md flex-col overflow-y-auto bg-card">
         <header className="flex items-center justify-between border-b border-line px-5 py-4">
           <h2 className="text-lg font-semibold">{isNew ? t("habits.drawerNew") : t("habits.drawerEdit")}</h2>
           <Button variant="ghost" size="sm" onClick={close} aria-label={t("habits.cancel")}>

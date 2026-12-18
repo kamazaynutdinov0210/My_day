@@ -8,7 +8,7 @@ type RankedEntry = HabitStatsResponse["topHabits"][number];
 function RankedList({ title, entries }: { title: string; entries: RankedEntry[] }) {
   const { t } = useI18n();
   return (
-    <section className="rounded-md border border-line bg-surface p-4" aria-label={title}>
+    <section className="rounded-lg border border-line bg-card p-4" aria-label={title}>
       <h2 className="mb-3 text-base font-medium">{title}</h2>
       {entries.length === 0 ? (
         <p className="text-sm text-muted">—</p>

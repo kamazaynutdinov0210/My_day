@@ -151,12 +151,12 @@ export function HabitsPage() {
       {!isLoading && !isError && habitRows.length > 0 && (
         <>
           {/* Matrix */}
-          <section className="overflow-hidden rounded-md border border-line bg-surface shadow-card" aria-label={t("habits.calendarLabel", { month: monthLabel(month, dateLocale) })}>
+          <section className="overflow-hidden rounded-lg border border-line bg-card" aria-label={t("habits.calendarLabel", { month: monthLabel(month, dateLocale) })}>
             <div className="overflow-x-auto">
               <table className="min-w-full border-collapse text-xs" role="grid">
                 <thead>
                   <tr>
-                    <th className="sticky left-0 z-10 min-w-36 bg-surface px-3 py-2 text-left font-medium text-muted" scope="col">
+                    <th className="sticky left-0 z-10 min-w-36 bg-card px-3 py-2 text-left font-medium text-muted" scope="col">
                       {t("habits.title")}
                     </th>
                     {days.map((day) => {
@@ -181,7 +181,7 @@ export function HabitsPage() {
                     const dailyCompleted = habitDays.filter((date) => completedByKey.get(`${habit.id}|${date}`)).length;
                     return (
                       <tr key={habit.id} className="border-t border-line">
-                        <th scope="row" className="sticky left-0 z-10 bg-surface px-3 py-1.5 text-left">
+                        <th scope="row" className="sticky left-0 z-10 bg-card px-3 py-1.5 text-left">
                           <span className="flex items-center gap-2">
                             <span
                               className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-[11px]"
@@ -193,7 +193,7 @@ export function HabitsPage() {
                             <span className="truncate font-medium text-fg">{habit.name}</span>
                             <button
                               type="button"
-                              className="ml-auto shrink-0 cursor-pointer rounded-md p-1 text-muted transition-colors hover:bg-raised hover:text-fg"
+                              className="ml-auto shrink-0 cursor-pointer rounded-md p-1 text-muted transition-colors hover:bg-hover hover:text-fg"
                               aria-label={`${t("habits.edit")}: ${habit.name}`}
                               onClick={() => setEditing(habit)}
                             >
@@ -218,7 +218,7 @@ export function HabitsPage() {
                                   status === "COMPLETED" && "border-transparent bg-btn text-btn-fg",
                                   status === "MISSED" && "border-bad/40 bg-bad/10 text-bad",
                                   status === "DUE_TODAY" && "border-accent-strong border-2 bg-accent/10 text-accent-strong",
-                                  status === "UPCOMING" && "border-line/40 bg-raised/40 text-muted/40",
+                                  status === "UPCOMING" && "border-line/40 bg-elevated/40 text-muted/40",
                                   status === "NOT_SCHEDULED" && "border-transparent text-muted/30",
                                   clickable && "cursor-pointer hover:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-strong",
                                   !clickable && "cursor-default",
@@ -236,7 +236,7 @@ export function HabitsPage() {
                 </tbody>
                 <tfoot>
                   <tr className="border-t border-line">
-                    <th scope="row" className="sticky left-0 z-10 bg-surface px-3 py-1.5 text-left font-medium text-muted">
+                    <th scope="row" className="sticky left-0 z-10 bg-card px-3 py-1.5 text-left font-medium text-muted">
                       {t("habits.day")} %
                     </th>
                     {days.map((day) => (
@@ -266,7 +266,7 @@ export function HabitsPage() {
               {t("habits.legendDue")}
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="inline-flex h-4 w-4 rounded border border-line/40 bg-raised/40" />
+              <span className="inline-flex h-4 w-4 rounded border border-line/40 bg-elevated/40" />
               {t("habits.legendUpcoming")}
             </span>
             <span className="flex items-center gap-1.5">

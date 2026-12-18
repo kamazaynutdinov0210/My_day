@@ -12,7 +12,7 @@ export function LanguageSwitcher({ className }: { className?: string }) {
       value={locale}
       onChange={(e) => setLocale(e.target.value as Locale)}
       className={cn(
-        "h-8 rounded-md border border-line bg-raised/60 px-2 text-xs text-muted",
+        "h-8 rounded-md border border-line bg-elevated/60 px-2 text-xs text-muted",
         "transition-colors hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong",
         className,
       )}

@@ -49,7 +49,7 @@ export function ToastProvider({ children, dismissLabel = "Dismiss" }: { children
           <div
             key={t.id}
             role={t.tone === "error" ? "alert" : "status"}
-            className="animate-toast-in pointer-events-auto flex items-start gap-2.5 rounded-md border border-line bg-raised px-3 py-2.5 shadow-pop"
+            className="animate-toast-in pointer-events-auto flex items-start gap-2.5 rounded-lg border border-line bg-elevated px-3 py-2.5 shadow-pop"
           >
             {TONE_ICON[t.tone]}
             <div className="min-w-0 flex-1">
@@ -60,7 +60,7 @@ export function ToastProvider({ children, dismissLabel = "Dismiss" }: { children
               type="button"
               aria-label={dismissLabel}
               onClick={() => dismiss(t.id)}
-              className="-mr-1 -mt-0.5 inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted transition-colors hover:bg-surface hover:text-fg"
+              className="-mr-1 -mt-0.5 inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted transition-colors hover:bg-hover hover:text-fg"
             >
               <X className="h-3.5 w-3.5" aria-hidden />
             </button>

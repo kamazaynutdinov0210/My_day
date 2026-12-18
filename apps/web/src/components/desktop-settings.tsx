@@ -18,8 +18,8 @@ type PendingAction =
   | { type: "import"; candidate: ImportCandidate }
   | { type: "remove-key" };
 
-const inputClass = "mt-1 h-10 w-full rounded-md border border-line bg-bg px-3 text-sm";
-const sectionClass = "rounded-md border border-line bg-surface p-4 space-y-3";
+const inputClass = "mt-1 h-10 w-full rounded-md border border-line bg-input px-3 text-sm";
+const sectionClass = "rounded-lg border border-line bg-card p-4 space-y-3";
 
 function formatBytes(bytes: number, locale: string): string {
   if (!Number.isFinite(bytes) || bytes < 0) return "—";
@@ -500,7 +500,7 @@ export function DesktopSettings() {
       </section>
 
       {pending && (
-        <section className="rounded-md border border-line bg-surface p-4 space-y-3" role="alertdialog" aria-label={t("settings.confirmTitle")}>
+        <section className="rounded-lg border border-line bg-card p-4 space-y-3" role="alertdialog" aria-label={t("settings.confirmTitle")}>
           <h2 className="font-medium">{t("settings.confirmTitle")}</h2>
           <p className="text-sm text-muted">{pendingBody}</p>
           {pendingDetail && <p className="break-all text-sm">{pendingDetail}</p>}

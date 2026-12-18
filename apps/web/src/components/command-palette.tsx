@@ -12,7 +12,7 @@ import { useUi } from "@/stores/ui";
 import { NAV } from "./nav";
 
 const ITEM_CLASS =
-  "flex w-full cursor-pointer items-center gap-3 rounded-md px-3 py-2 text-left text-sm text-fg transition-colors hover:bg-raised focus:bg-raised focus-visible:outline-none";
+  "flex w-full cursor-pointer items-center gap-3 rounded-md px-3 py-2 text-left text-sm text-fg transition-colors hover:bg-hover focus:bg-hover focus-visible:outline-none";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -99,7 +99,7 @@ export function CommandPalette() {
         <div
           ref={panelRef}
           onKeyDown={onKeyDown}
-          className="animate-pop-in w-[min(36rem,100%)] overflow-hidden rounded-md border border-line bg-surface shadow-dialog"
+          className="animate-pop-in w-[min(36rem,100%)] overflow-hidden rounded-lg border border-line bg-card shadow-dialog"
         >
           <div className="flex items-center gap-2.5 border-b border-line px-4">
             <Search className="h-4 w-4 shrink-0 text-muted" aria-hidden />
@@ -111,7 +111,7 @@ export function CommandPalette() {
               aria-label={t("shell.search")}
               className="h-12 w-full bg-transparent text-sm text-fg outline-none placeholder:text-muted"
             />
-            <kbd className="shrink-0 rounded border border-line bg-raised px-1.5 py-0.5 text-[10px] font-medium text-muted">ESC</kbd>
+            <kbd className="shrink-0 rounded border border-line bg-elevated px-1.5 py-0.5 text-[10px] font-medium text-muted">ESC</kbd>
           </div>
 
           <div className="max-h-[55dvh] overflow-y-auto" aria-busy={search.isFetching}>

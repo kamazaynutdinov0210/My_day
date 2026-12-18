@@ -19,7 +19,7 @@ const RIBBON_SPAN = 18 * 60; // until 24:00
 
 function Section({ title, aside, children }: { title: string; aside?: ReactNode; children: ReactNode }) {
   return (
-    <section className="rounded-md border border-line bg-surface p-4 shadow-card">
+    <section className="rounded-lg border border-line bg-card p-4">
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2 className="text-base font-medium">{title}</h2>
         {aside}
@@ -124,7 +124,7 @@ export function Dashboard() {
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {stats.map((s) => (
-          <div key={s.label} className="rounded-md border border-line bg-surface p-4 shadow-card">
+          <div key={s.label} className="rounded-lg border border-line bg-card p-4">
             <div className="flex items-center justify-between gap-2">
               <p className="line-clamp-2 text-[11px] leading-tight font-medium tracking-wide text-muted uppercase sm:text-xs">{s.label}</p>
               <s.icon className={cn("h-4 w-4 shrink-0", s.tone)} aria-hidden />
@@ -173,7 +173,7 @@ function DayRibbon({ events, tz, now }: { events: CalendarEvent[]; tz: string; n
   const pct = (min: number) => Math.max(0, Math.min(100, ((min - RIBBON_START) / RIBBON_SPAN) * 100));
   const nowPct = pct(minutesOfDay(now.toISOString(), tz));
   return (
-    <div className="relative h-14 rounded-md bg-raised" role="img"
+    <div className="relative h-14 rounded-md bg-elevated" role="img"
       aria-label={t("dashboard.ribbonLabel", { count: events.length })}>
       {[6, 9, 12, 15, 18, 21].map((h) => (
         <span key={h} aria-hidden className="absolute top-full mt-1 -translate-x-1/2 text-xs text-muted" style={{ left: `${pct(h * 60)}%` }}>
@@ -185,7 +185,7 @@ function DayRibbon({ events, tz, now }: { events: CalendarEvent[]; tz: string; n
         const end = Math.max(start + 15, minutesOfDay(e.endAt, tz) || 24 * 60);
         return (
           <div key={e.id} title={`${e.title}, ${formatTime(e.startAt, tz, dateLocale)}–${formatTime(e.endAt, tz, dateLocale)}`}
-            className="absolute inset-y-2 min-w-1 overflow-hidden rounded-sm bg-accent/80 px-1.5 text-xs leading-10 text-accent-fg"
+            className="absolute inset-y-2 min-w-1 overflow-hidden rounded-[3px] bg-btn/90 px-1.5 text-xs leading-10 text-btn-fg"
             style={{ left: `${pct(start)}%`, width: `${Math.max(0.8, pct(end) - pct(start))}%` }}>
             <span className="hidden sm:inline">{e.title}</span>
           </div>
@@ -402,7 +402,7 @@ function TimeTrackingSection({ tz, range }: { tz: string; range: { from: string;
             <label className="block text-sm">
               <span className="text-muted">{t("dashboard.timeTaskLabel")}</span>
               <select
-                className="mt-1 h-10 rounded-md border border-line bg-bg px-3 text-sm"
+                className="mt-1 h-10 rounded-md border border-line bg-input px-3 text-sm"
                 value={taskId}
                 onChange={(e) => setTaskId(e.target.value)}
                 disabled={Boolean(running)}
@@ -416,7 +416,7 @@ function TimeTrackingSection({ tz, range }: { tz: string; range: { from: string;
             <label className="block min-w-48 flex-1 text-sm">
               <span className="text-muted">{t("dashboard.timeNotePlaceholder")}</span>
               <input
-                className="mt-1 h-10 w-full rounded-md border border-line bg-bg px-3 text-sm"
+                className="mt-1 h-10 w-full rounded-md border border-line bg-input px-3 text-sm"
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 placeholder={t("dashboard.timeNotePlaceholder")}

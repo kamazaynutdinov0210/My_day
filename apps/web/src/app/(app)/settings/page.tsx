@@ -216,14 +216,14 @@ export default function SettingsPage() {
       {error && <StateMessage tone="error" title={t("settings.pageSomethingWrong")} hint={error} />}
       {saved && <p className="text-sm text-good">{t("settings.pageSaved")}</p>}
 
-      <section className="rounded-md border border-line bg-surface p-4 space-y-3">
+      <section className="rounded-lg border border-line bg-card p-4 space-y-3">
         <h2 className="font-medium">{t("settings.profileTitle")}</h2>
         <label className="block text-sm">
           <span className="text-muted">{t("settings.nameLabel")}</span>
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="mt-1 h-10 w-full rounded-md border border-line bg-bg px-3 text-sm"
+            className="mt-1 h-10 w-full rounded-md border border-line bg-input px-3 text-sm"
           />
         </label>
         <label className="block text-sm">
@@ -232,7 +232,7 @@ export default function SettingsPage() {
             list="timezone-options"
             value={timezone}
             onChange={(e) => setTimezone(e.target.value)}
-            className="mt-1 h-10 w-full rounded-md border border-line bg-bg px-3 text-sm"
+            className="mt-1 h-10 w-full rounded-md border border-line bg-input px-3 text-sm"
           />
           <datalist id="timezone-options">
             {timezoneOptions.map((tz) => (
@@ -248,7 +248,7 @@ export default function SettingsPage() {
         </div>
       </section>
 
-      <section className="rounded-md border border-line bg-surface p-4 space-y-4">
+      <section className="rounded-lg border border-line bg-card p-4 space-y-4">
         <h2 className="font-medium">{t("settings.appearanceTitle")}</h2>
         <div>
           <p id="theme-picker-label" className="text-sm text-muted">{t("settings.themeLabel")}</p>
@@ -314,7 +314,7 @@ export default function SettingsPage() {
         </div>
       </section>
 
-      <section className="rounded-md border border-line bg-surface p-4 space-y-3">
+      <section className="rounded-lg border border-line bg-card p-4 space-y-3">
         <h2 className="font-medium">{t("settings.changePasswordTitle")}</h2>
         <input
           type="password"
@@ -323,7 +323,7 @@ export default function SettingsPage() {
           placeholder={t("settings.currentPassword")}
           aria-label={t("settings.currentPassword")}
           autoComplete="current-password"
-          className="h-10 w-full rounded-md border border-line bg-bg px-3 text-sm"
+          className="h-10 w-full rounded-md border border-line bg-input px-3 text-sm"
         />
         <input
           type="password"
@@ -332,7 +332,7 @@ export default function SettingsPage() {
           placeholder={t("settings.newPassword")}
           aria-label={t("settings.newPasswordAria")}
           autoComplete="new-password"
-          className="h-10 w-full rounded-md border border-line bg-bg px-3 text-sm"
+          className="h-10 w-full rounded-md border border-line bg-input px-3 text-sm"
         />
         <Button
           onClick={() => changePassword.mutate()}
@@ -344,7 +344,7 @@ export default function SettingsPage() {
 
       <GoogleSudo />
 
-      <section className="rounded-md border border-line bg-surface p-4 space-y-3">
+      <section className="rounded-lg border border-line bg-card p-4 space-y-3">
         <h2 className="font-medium">{t("settings.totpTitle")}</h2>
         {totpStatus.isPending ? (
           <p className="text-sm text-muted">{t("settings.loading")}</p>
@@ -358,7 +358,7 @@ export default function SettingsPage() {
               placeholder={t("settings.totpDisablePasswordPlaceholder")}
               aria-label={t("settings.totpDisablePasswordAria")}
               autoComplete="current-password"
-              className="h-10 w-full rounded-md border border-line bg-bg px-3 text-sm"
+              className="h-10 w-full rounded-md border border-line bg-input px-3 text-sm"
             />
             <input
               value={disableCode}
@@ -366,7 +366,7 @@ export default function SettingsPage() {
               placeholder={t("settings.totpCodePlaceholder")}
               aria-label={t("settings.totpCodeAria")}
               autoComplete="one-time-code"
-              className="h-10 w-full rounded-md border border-line bg-bg px-3 text-sm"
+              className="h-10 w-full rounded-md border border-line bg-input px-3 text-sm"
             />
             <Button
               variant="outline"
@@ -388,7 +388,7 @@ export default function SettingsPage() {
                   placeholder={t("settings.totpSetupPasswordPlaceholder")}
                   aria-label={t("settings.totpSetupPasswordAria")}
                   autoComplete="current-password"
-                  className="h-10 w-full rounded-md border border-line bg-bg px-3 text-sm"
+                  className="h-10 w-full rounded-md border border-line bg-input px-3 text-sm"
                 />
                 <Button variant="outline" onClick={() => setupTotp.mutate()} disabled={setupTotp.isPending}>
                   {setupTotp.isPending ? t("settings.preparing") : t("settings.startSetup")}
@@ -398,15 +398,15 @@ export default function SettingsPage() {
             {setupData && (
               <>
                 <p className="text-sm text-muted">{t("settings.totpSetupHint")}</p>
-                <p className="break-all rounded-md bg-bg px-3 py-2 font-mono text-xs">{setupData.secret}</p>
-                <p className="break-all rounded-md bg-bg px-3 py-2 font-mono text-[11px] text-muted">{setupData.otpauthUri}</p>
+                <p className="break-all rounded-md bg-input px-3 py-2 font-mono text-xs">{setupData.secret}</p>
+                <p className="break-all rounded-md bg-input px-3 py-2 font-mono text-[11px] text-muted">{setupData.otpauthUri}</p>
                 <input
                   value={setupCode}
                   onChange={(e) => setSetupCode(e.target.value)}
                   placeholder={t("settings.totpShortCodePlaceholder")}
                   autoComplete="one-time-code"
                   inputMode="numeric"
-                  className="h-10 w-full rounded-md border border-line bg-bg px-3 text-sm"
+                  className="h-10 w-full rounded-md border border-line bg-input px-3 text-sm"
                 />
                 <Button onClick={() => confirmTotp.mutate()} disabled={confirmTotp.isPending || setupCode.trim().length < 6}>
                   {confirmTotp.isPending ? t("settings.confirming") : t("settings.confirmEnable")}
@@ -414,7 +414,7 @@ export default function SettingsPage() {
               </>
             )}
             {backupCodes && (
-              <div className="space-y-2 rounded-md border border-warn/40 bg-bg p-3">
+              <div className="space-y-2 rounded-md border border-warn/40 bg-input p-3">
                 <p className="text-sm font-medium">{t("settings.backupCodesTitle")}</p>
                 <p className="text-xs text-muted">{t("settings.backupCodesHint")}</p>
                 <ul className="grid grid-cols-2 gap-1 font-mono text-sm">
@@ -428,7 +428,7 @@ export default function SettingsPage() {
         )}
       </section>
 
-      <section className="rounded-md border border-line bg-surface p-4 space-y-3">
+      <section className="rounded-lg border border-line bg-card p-4 space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="font-medium">{t("settings.sessionsTitle")}</h2>
           <Button variant="outline" size="sm" onClick={() => revokeOthers.mutate()} disabled={revokeOthers.isPending}>
@@ -454,7 +454,7 @@ export default function SettingsPage() {
         </ul>
       </section>
 
-      <section className="rounded-md border border-line bg-surface p-4 space-y-3">
+      <section className="rounded-lg border border-line bg-card p-4 space-y-3">
         <h2 className="font-medium">{t("settings.dataTitle")}</h2>
         <p className="text-sm text-muted">{t("settings.dataHint")}</p>
         <Button variant="outline" onClick={() => exportData.mutate()} disabled={exportData.isPending}>
@@ -464,7 +464,7 @@ export default function SettingsPage() {
 
       <DesktopSettings />
 
-      <section className="rounded-md border border-line bg-surface p-4 space-y-3">
+      <section className="rounded-lg border border-line bg-card p-4 space-y-3">
         <h2 className="font-medium">{t("settings.pushTitle")}</h2>
         {!pushSupported ? (
           <p className="text-sm text-muted">{t("settings.pushUnsupported")}</p>
@@ -490,7 +490,7 @@ export default function SettingsPage() {
         )}
       </section>
 
-      <section className="rounded-md border border-line bg-surface p-4 space-y-3">
+      <section className="rounded-lg border border-line bg-card p-4 space-y-3">
         <h2 className="font-medium">{t("settings.legalTitle")}</h2>
         <p className="text-sm text-muted">{t("settings.legalHint")}</p>
         <div className="flex flex-wrap gap-2">
@@ -509,7 +509,7 @@ export default function SettingsPage() {
         </div>
       </section>
 
-      <section className="rounded-md border border-bad/40 bg-surface p-4 space-y-3">
+      <section className="rounded-lg border border-bad/40 bg-card p-4 space-y-3">
         <h2 className="font-medium text-bad">{t("settings.deleteTitle")}</h2>
         <p className="text-sm text-muted">{t("settings.deleteHint")}</p>
         <input
@@ -518,13 +518,13 @@ export default function SettingsPage() {
           onChange={(e) => setDeletePassword(e.target.value)}
           placeholder={t("settings.deletePasswordPlaceholder")}
           aria-label={t("settings.deletePasswordAria")}
-          className="h-10 w-full rounded-md border border-line bg-bg px-3 text-sm"
+          className="h-10 w-full rounded-md border border-line bg-input px-3 text-sm"
         />
         <input
           value={deleteConfirm}
           onChange={(e) => setDeleteConfirm(e.target.value)}
           placeholder={t("settings.deleteConfirmPlaceholder")}
-          className="h-10 w-full rounded-md border border-line bg-bg px-3 text-sm"
+          className="h-10 w-full rounded-md border border-line bg-input px-3 text-sm"
         />
         <Button
           variant="outline"

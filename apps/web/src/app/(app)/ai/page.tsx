@@ -222,7 +222,7 @@ export default function AiPage() {
                   role={entry.role === "error" ? "alert" : undefined}
                   className={cn(
                     "max-w-[92%] rounded-2xl rounded-bl-md border px-3.5 py-2.5 text-sm",
-                    entry.role === "error" ? "border-bad/40 bg-bad/10 text-bad" : "border-line bg-raised/60 text-fg",
+                    entry.role === "error" ? "border-bad/40 bg-bad/10 text-bad" : "border-line bg-elevated/60 text-fg",
                   )}
                 >
                   <p className="whitespace-pre-wrap break-words">{entry.text}</p>

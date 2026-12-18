@@ -74,18 +74,18 @@ export function HabitSummaryRow({ stats }: { stats: HabitStatsResponse }) {
 
   return (
     <section className="grid gap-4 md:grid-cols-3" aria-label={t("habits.monthOverall")}>
-      <div className="rounded-md border border-line bg-surface p-4">
+      <div className="rounded-lg border border-line bg-card p-4">
         <RingGauge
           value={stats.overallCompletionRate}
           label={t("habits.monthOverall")}
           sub={t("habits.completedCount", { completed: completedTotal, scheduled: scheduledTotal })}
         />
       </div>
-      <div className="rounded-md border border-line bg-surface p-4">
+      <div className="rounded-lg border border-line bg-card p-4">
         <p className="mb-2 text-sm font-medium">{t("habits.weekBars")}</p>
         <WeeklyBars weekly={stats.weekly} />
       </div>
-      <div className="rounded-md border border-line bg-surface p-4">
+      <div className="rounded-lg border border-line bg-card p-4">
         <RingGauge
           value={todayRate}
           label={t("habits.bestStreak")}

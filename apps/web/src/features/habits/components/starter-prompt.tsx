@@ -37,7 +37,7 @@ export function StarterPrompt() {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={t("habits.starterTitle")}>
       <button type="button" className="absolute inset-0 bg-black/40" aria-label={t("habits.cancel")} onClick={() => setStarterOpen(false)} />
-      <div className="relative w-full max-w-md rounded-md border border-line bg-surface p-6">
+      <div className="relative w-full max-w-md rounded-lg border border-line bg-card p-6">
         <h2 className="mb-2 text-lg font-semibold">{t("habits.starterTitle")}</h2>
         <p className="mb-4 text-sm text-muted">{t("habits.starterHint")}</p>
         <ul className="mb-5 grid grid-cols-2 gap-2 text-sm">

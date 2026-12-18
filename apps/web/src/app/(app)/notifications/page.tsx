@@ -70,7 +70,7 @@ export default function NotificationsPage() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <div role="group" aria-label={t("notifications.filterLabel")} className="flex rounded-md border border-line bg-surface p-1 shadow-card">
+          <div role="group" aria-label={t("notifications.filterLabel")} className="flex rounded-lg border border-line bg-card p-1">
             {(["all", "unread"] as const).map((f) => (
               <button
                 key={f}
@@ -79,7 +79,7 @@ export default function NotificationsPage() {
                 onClick={() => setFilter(f)}
                 className={cn(
                   "cursor-pointer rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
-                  filter === f ? "bg-btn text-btn-fg" : "text-muted hover:bg-raised hover:text-fg",
+                  filter === f ? "bg-btn text-btn-fg" : "text-muted hover:bg-hover hover:text-fg",
                 )}
               >
                 {t(FILTER_KEY[f])}

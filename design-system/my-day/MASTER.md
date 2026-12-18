@@ -144,7 +144,7 @@ Theme-scoped subtle shadows live in `globals.css` (`--shadow-card`, `--shadow-po
 .btn-outline:hover { background: rgb(var(--hover)); }
 ```
 
-Sizes: sm `h-8 px-3 text-xs`, md `h-10 px-4`, lg `h-11 px-5`, icon `h-9 w-9`.
+Sizes: sm `h-7 px-2.5 text-xs`, md `h-9 px-3.5 text-[13px]`, lg `h-10 px-4 text-sm`, icon `h-8 w-8`. Destructive buttons use a tinted hairline (`border-bad/50 bg-bad/10 text-fg`) so text stays AA in every theme.
 Focus: global `*:focus-visible` ring, plus `focus-visible:outline-accent-strong` (`--accent-strong`, 2 px, 2 px offset). Never use pastel `--accent` for focus rings.
 
 ### Cards
@@ -159,26 +159,26 @@ Focus: global `*:focus-visible` ring, plus `focus-visible:outline-accent-strong`
 }
 ```
 
-Secondary cards use `bg-card-2`; no glass/blur. Card headers: `flex flex-col gap-1 p-4 pb-2.5` (~33 px tall).
+Secondary cards use `bg-card-2`; no glass/blur. Card headers: `flex flex-col justify-center gap-0.5 border-b border-line px-3 py-2` (~33 px tall, 13 px title); content `p-3`.
 
 ### Inputs
 
 ```css
 .input {
-  height: 40px;
+  height: 36px;
   width: 100%;
   background: rgb(var(--input));
   color: rgb(var(--fg));
   border: 1px solid rgb(var(--line));
   border-radius: var(--radius-control);
   padding: 0 12px;
-  font-size: 14px;
+  font-size: 13px;
   transition: border-color 150ms ease;
 }
 .input::placeholder { color: rgb(var(--muted)); }
 .input:focus-visible {
   outline: 2px solid rgb(var(--accent-strong));
-  outline-offset: 1px;
+  outline-offset: 2px;
 }
 .input[aria-invalid="true"] { border-color: rgb(var(--danger)); }
 ```
@@ -203,7 +203,7 @@ Secondary cards use `bg-card-2`; no glass/blur. Card headers: `flex flex-col gap
 
 ### Tab strip (Zed-style)
 
-- Sticky 32 px strip below the 48 px top bar; hairline bottom border, hairline separators, dense tabs, active tab accent top marker and `bg-bg`.
+- Sticky 32 px strip directly below the 44 px top bar (`top-11`); hairline bottom border, hairline separators, dense tabs, active tab accent top marker and `bg-bg`.
 - Shows visited routes (from the shared `NAV` registry); Home (`/`) is pinned and not closable.
 - Closing the active tab navigates to its neighbor (or Home); closing others just removes them.
 - Open tab set persists in `localStorage` (`my-day:tabs`) so the offline desktop client reopens the same working set.
@@ -211,7 +211,7 @@ Secondary cards use `bg-card-2`; no glass/blur. Card headers: `flex flex-col gap
 
 ### Badges
 
-Tones: accent / success / danger / warning / muted / outline. `font-mono tabular-nums`, pill radius. Accent badges use `bg-accent/15` with `text-accent-strong` (AA text); functional tones use their token text on a `/15` tint. Color is never the only signal.
+Tones: accent / success / danger / warning / muted / outline. `font-mono tabular-nums`, 10 px, `rounded-[3px]`, 1 px hairline border. Accent badges use `border-accent-strong/40 bg-accent/15 text-accent-strong`; functional tones use their token text on a `/15` tint. Color is never the only signal. The shared Tailwind metadata helper is exported as `metaClass` (`font-mono tabular-nums`) from `@my-day/ui`; CSS also exposes `.num`.
 
 ---
 
@@ -229,8 +229,8 @@ Tones: accent / success / danger / warning / muted / outline. `font-mono tabular
 
 **Pattern Name:** Tool-first workspace
 
-- **Layout:** Dense sidebar (`w-64`, collapsible to icon rail, `bg-sidebar`), sticky top bar with breadcrumbs, ⌘K palette trigger, theme toggle, accent cycle button, notifications, account menu; sticky 32 px Zed-style tab strip for opened routes below it.
-- **Content:** Max-width content column with `gap-5`/`gap-6`, dense cards and lists separated by 1 px hairlines.
+- **Layout:** Dense sidebar (`w-[13.5rem]` / 216 px, collapsible to `w-14` / 56 px icon rail, `bg-sidebar`), 44 px sticky top bar with breadcrumbs, ⌘K palette trigger, theme toggle, accent cycle button, notifications, account menu; sticky 32 px Zed-style tab strip for opened routes below it.
+- **Content:** Max-width content column (`max-w-6xl`) with `gap-6`, dense cards and lists separated by 1 px hairlines.
 - **Navigation:** Grouped sidebar (Workspace / Insights), active item uses `bg-active` + `font-medium` + left accent-strong bar; icons use `text-accent-strong` when active.
 
 ---
@@ -260,7 +260,7 @@ Tones: accent / success / danger / warning / muted / outline. `font-mono tabular
 
 ## Anti-Patterns (Do NOT Use)
 
-- ❌ Glassmorphism / `.glass` / backdrop-blur panels
+- ❌ Glassmorphism / `.glass` / backdrop-blur panels (legacy `.glass` is neutralized to a flat hairline card)
 - ❌ Large decorative shadows or shadows that ignore theme tokens
 - ❌ Pastel `--accent` with white/dark text on solid buttons (use `--btn` + `--btn-fg`)
 - ❌ Focus rings using `--accent` instead of `--accent-strong`

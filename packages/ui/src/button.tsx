@@ -3,19 +3,19 @@ import type { ButtonHTMLAttributes } from "react";
 import { cn } from "./cn";
 
 const button = cva(
-  "inline-flex cursor-pointer items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-colors duration-150 " +
+  "inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-md text-[13px] font-medium whitespace-nowrap transition-colors duration-150 " +
     "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-strong " +
     "disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed",
   {
     variants: {
       variant: {
-        primary: "bg-btn text-btn-fg shadow-card hover:bg-btn/90",
-        secondary: "bg-raised text-fg hover:bg-raised/70",
-        destructive: "bg-bad text-white hover:bg-bad/90",
-        ghost: "text-muted hover:bg-raised hover:text-fg",
-        outline: "border border-line bg-transparent text-fg hover:bg-raised",
+        primary: "bg-btn text-btn-fg hover:bg-btn/90",
+        secondary: "border border-line bg-card text-fg hover:bg-hover",
+        destructive: "border border-bad/50 bg-bad/10 text-fg hover:bg-bad/20",
+        ghost: "text-muted hover:bg-hover hover:text-fg",
+        outline: "border border-line bg-transparent text-fg hover:bg-hover",
       },
-      size: { sm: "h-8 px-3 text-xs", md: "h-10 px-4", lg: "h-11 px-5", icon: "h-9 w-9" },
+      size: { sm: "h-7 px-2.5 text-xs", md: "h-9 px-3.5", lg: "h-10 px-4 text-sm", icon: "h-8 w-8" },
     },
     defaultVariants: { variant: "primary", size: "md" },
   },

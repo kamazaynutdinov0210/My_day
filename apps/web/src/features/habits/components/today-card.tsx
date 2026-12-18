@@ -31,7 +31,7 @@ export function TodaysHabitsCard({ tz }: { tz: string }) {
   }, [habits.data, matrix.data, today]);
 
   return (
-    <section className="rounded-md border border-line bg-surface p-5" aria-label={t("habits.todayTitle")}>
+    <section className="rounded-lg border border-line bg-card p-5" aria-label={t("habits.todayTitle")}>
       <div className="mb-3 flex items-center justify-between">
         <h2 className="text-base font-medium">{t("habits.todayTitle")}</h2>
         <Link href="/habits" className="text-sm text-accent-strong hover:underline">
@@ -40,8 +40,8 @@ export function TodaysHabitsCard({ tz }: { tz: string }) {
       </div>
       {habits.isPending || matrix.isPending ? (
         <div className="space-y-2" aria-busy="true">
-          <div className="h-6 animate-pulse rounded bg-raised" />
-          <div className="h-6 animate-pulse rounded bg-raised" />
+          <div className="h-6 animate-pulse rounded bg-elevated" />
+          <div className="h-6 animate-pulse rounded bg-elevated" />
         </div>
       ) : habits.isError || matrix.isError ? (
         <StateMessage

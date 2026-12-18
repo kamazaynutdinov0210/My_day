@@ -49,7 +49,7 @@ export default function ForgotPasswordPage() {
               <p className="font-medium text-fg">{t("auth.forgotCheckEmail")}</p>
               <p className="mt-1 text-sm text-muted break-words">{t("auth.forgotDone", { email })}</p>
             </div>
-            <div className="space-y-1 rounded-md bg-raised/50 p-4 text-xs text-muted">
+            <div className="space-y-1 rounded-md bg-elevated/50 p-4 text-xs text-muted">
               <p className="text-sm font-medium text-fg">{t("auth.forgotDidntReceive")}</p>
               <ul className="list-inside list-disc space-y-0.5">
                 <li>{t("auth.forgotTip1")}</li>
@@ -93,7 +93,7 @@ export default function ForgotPasswordPage() {
               {status === "loading" ? t("auth.forgotSending") : t("auth.forgotSend")}
             </Button>
 
-            <div className="flex gap-2.5 rounded-md bg-raised/40 p-3 text-xs text-muted">
+            <div className="flex gap-2.5 rounded-md bg-elevated/40 p-3 text-xs text-muted">
               <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-accent-strong" aria-hidden />
               <p>
                 <span className="mb-1 block font-medium text-fg">{t("auth.forgotSecurityTitle")}</span>

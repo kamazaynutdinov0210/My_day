@@ -71,7 +71,7 @@ export default function AnalyticsPage() {
               : t("analytics.subtitleEmpty")}
           </p>
         </div>
-        <div role="group" aria-label={t("analytics.timeRangeLabel")} className="flex flex-wrap gap-1 rounded-md border border-line bg-surface p-1 shadow-card">
+        <div role="group" aria-label={t("analytics.timeRangeLabel")} className="flex flex-wrap gap-1 rounded-lg border border-line bg-card p-1">
           {PRESETS.map((value) => (
             <button
               key={value}
@@ -80,7 +80,7 @@ export default function AnalyticsPage() {
               onClick={() => setPreset(value)}
               className={cn(
                 "cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors",
-                preset === value ? "bg-btn text-btn-fg" : "text-muted hover:bg-raised hover:text-fg",
+                preset === value ? "bg-btn text-btn-fg" : "text-muted hover:bg-hover hover:text-fg",
               )}
             >
               {t(`analytics.preset.${value}` as MessageKey)}

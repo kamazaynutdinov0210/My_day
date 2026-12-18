@@ -132,7 +132,7 @@ function ResetPasswordForm() {
             required
             minLength={8}
             aria-label={t("auth.resetNewPassword")}
-            className="h-10 w-full rounded-md border border-line bg-raised/50 px-3 pr-14 text-sm text-fg placeholder:text-muted/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
+            className="h-10 w-full rounded-md border border-line bg-input px-3 pr-14 text-sm text-fg placeholder:text-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
           />
           <button
             type="button"
@@ -167,7 +167,7 @@ function ResetPasswordForm() {
           required
           aria-label={t("auth.resetConfirmLabel")}
           className={cn(
-            "h-10 w-full rounded-md border bg-raised/50 px-3 text-sm text-fg placeholder:text-muted/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong",
+            "h-10 w-full rounded-md border bg-input px-3 text-sm text-fg placeholder:text-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong",
             confirm && confirm !== password ? "border-bad focus-visible:ring-bad" : "border-line",
           )}
         />

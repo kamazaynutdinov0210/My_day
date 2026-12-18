@@ -288,6 +288,14 @@ body {
   font-feature-settings: "tnum";
 }
 
+/* Flat, not glassy — legacy .glass is neutralized to a solid hairline panel (no blur). */
+.glass {
+  background: rgb(var(--card));
+  border: 1px solid rgb(var(--line));
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
 /* Monospace metadata: numbers, times, counts, streaks, badges, KPIs */
 .num,
 .font-num,

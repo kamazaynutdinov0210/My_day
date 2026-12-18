@@ -31,14 +31,14 @@ function tileKind(
   if (task.status === "IN_PROGRESS")
     return { Icon: Clock, label: t("plans.kindInProgress"), className: "border-accent-strong/40 bg-accent/20 text-accent-strong" };
   if (task.status === "WAITING")
-    return { Icon: Hourglass, label: t("plans.kindWaiting"), className: "border-line bg-raised text-muted" };
+    return { Icon: Hourglass, label: t("plans.kindWaiting"), className: "border-line bg-elevated text-muted" };
   if (task.priority === "URGENT" || task.priority === "HIGH")
     return {
       Icon: Flag,
       label: t("plans.kindPriority", { level: t(`task.priority.${task.priority}` as MessageKey) }),
       className: "border-bad/40 bg-bad/10 text-bad",
     };
-  return { Icon: Square, label: t("plans.kindToDo"), className: "border-line bg-raised text-muted" };
+  return { Icon: Square, label: t("plans.kindToDo"), className: "border-line bg-elevated text-muted" };
 }
 
 export default function PlansPage() {
@@ -62,8 +62,8 @@ export default function PlansPage() {
     { Icon: Check, label: t("plans.kindCompleted"), className: "border-good/40 bg-good/20 text-good" },
     { Icon: Clock, label: t("plans.kindInProgress"), className: "border-accent-strong/40 bg-accent/20 text-accent-strong" },
     { Icon: Flag, label: t("plans.kindHighUrgent"), className: "border-bad/40 bg-bad/10 text-bad" },
-    { Icon: Hourglass, label: t("plans.kindWaiting"), className: "border-line bg-raised text-muted" },
-    { Icon: Square, label: t("plans.kindToDoOther"), className: "border-line bg-raised text-muted" },
+    { Icon: Hourglass, label: t("plans.kindWaiting"), className: "border-line bg-elevated text-muted" },
+    { Icon: Square, label: t("plans.kindToDoOther"), className: "border-line bg-elevated text-muted" },
   ];
 
   return (
@@ -73,7 +73,7 @@ export default function PlansPage() {
           <h1 className="text-3xl font-semibold tracking-tight">{t("nav.plans")}</h1>
           <p className="mt-1 text-sm text-muted">{t("plans.subtitle")}</p>
         </div>
-        <div role="group" aria-label={t("plans.filterAria")} className="flex gap-1 rounded-md border border-line bg-surface p-1 shadow-card">
+        <div role="group" aria-label={t("plans.filterAria")} className="flex gap-1 rounded-lg border border-line bg-card p-1">
           {(Object.keys(FILTER_KEY) as Filter[]).map((value) => (
             <button
               key={value}
@@ -82,7 +82,7 @@ export default function PlansPage() {
               onClick={() => setFilter(value)}
               className={cn(
                 "cursor-pointer rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
-                filter === value ? "bg-btn text-btn-fg" : "text-muted hover:bg-raised hover:text-fg",
+                filter === value ? "bg-btn text-btn-fg" : "text-muted hover:bg-hover hover:text-fg",
               )}
             >
               {t(FILTER_KEY[value])}
@@ -94,7 +94,7 @@ export default function PlansPage() {
       {/* Square visualization */}
       <div className="mx-auto aspect-square w-full max-w-md">
         <div
-          className="grid h-full w-full grid-cols-6 gap-1.5 rounded-md border border-line bg-surface p-3 shadow-card"
+          className="grid h-full w-full grid-cols-6 gap-1.5 rounded-lg border border-line bg-card p-3"
           role="img"
           aria-label={
             tasks.isPending
@@ -175,7 +175,7 @@ export default function PlansPage() {
       {!tasks.isPending && items.length > 0 && (
         <section aria-label={t("plans.listLabel")} className="mx-auto w-full max-w-2xl">
           <h2 className="mb-2 text-sm font-medium text-muted">{t("plans.listLabel")}</h2>
-          <ul className="divide-y divide-line rounded-md border border-line bg-surface shadow-card">
+          <ul className="divide-y divide-line rounded-lg border border-line bg-card">
             {items.map((task) => (
               <li key={task.id} className="flex items-center gap-2.5 px-4 py-2.5 text-sm">
                 <span className="min-w-0 flex-1 truncate font-medium">{task.title}</span>

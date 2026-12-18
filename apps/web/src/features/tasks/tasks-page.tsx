@@ -63,12 +63,12 @@ export function TasksPage() {
         </Button>
       </header>
 
-      <div className="flex flex-wrap items-center gap-3 rounded-md border border-line bg-surface p-3 shadow-card">
+      <div className="flex flex-wrap items-center gap-3 rounded-lg border border-line bg-card p-3">
         <div role="group" aria-label={t("tasks.tabGroup")} className="flex rounded-md border border-line p-0.5">
           {TABS.map((tabKey) => (
             <button key={tabKey} type="button" aria-pressed={tab === tabKey} onClick={() => { setTab(tabKey); setPage(1); }}
               className={cn("rounded px-3 py-1.5 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-strong",
-                tab === tabKey ? "bg-raised font-medium text-fg" : "text-muted hover:text-fg")}>
+                tab === tabKey ? "bg-elevated font-medium text-fg" : "text-muted hover:text-fg")}>
               {t(TAB_KEY[tabKey])}
             </button>
           ))}
@@ -83,7 +83,7 @@ export function TasksPage() {
           onChange={(e) => { setSearchInput(e.target.value); setPage(1); }} />
       </div>
 
-      <section aria-label={t("tasks.listLabel")} aria-busy={tasks.isFetching} className="rounded-md border border-line bg-surface p-4 shadow-card">
+      <section aria-label={t("tasks.listLabel")} aria-busy={tasks.isFetching} className="rounded-lg border border-line bg-card p-4">
         {tasks.isPending && (
           <div className="space-y-3"><Skeleton className="h-6" /><Skeleton className="h-6" /><Skeleton className="h-6 w-2/3" /></div>
         )}
@@ -167,7 +167,7 @@ function TaskDialog({ target, tz, onClose }: { target: Task | "new" | null; tz: 
   return (
     <dialog ref={ref} aria-labelledby="task-dialog-title" onClose={onClose}
       onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
-      className="animate-pop-in m-auto w-[min(32rem,calc(100vw-2rem))] rounded-md border border-line bg-surface p-0 text-fg shadow-dialog backdrop:bg-black/60">
+      className="animate-pop-in m-auto w-[min(32rem,calc(100vw-2rem))] rounded-lg border border-line bg-card p-0 text-fg shadow-dialog backdrop:bg-black/60">
       {target && <TaskForm key={target === "new" ? "new" : target.id} task={target === "new" ? null : target} tz={tz} onDone={onClose} />}
     </dialog>
   );

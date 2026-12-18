@@ -53,17 +53,17 @@ export function Dialog({
       onClose={onClose}
       onMouseDown={onBackdropMouseDown}
       className={cn(
-        "m-auto max-h-[calc(100dvh-2rem)] w-[min(34rem,calc(100vw-2rem))] overflow-y-auto rounded-md border border-line bg-surface p-0 text-fg shadow-dialog backdrop:bg-black/60",
+        "m-auto max-h-[calc(100dvh-2rem)] w-[min(34rem,calc(100vw-2rem))] overflow-y-auto rounded-lg border border-line bg-elevated p-0 text-fg shadow-dialog backdrop:bg-black/60",
         "animate-pop-in",
         className,
       )}
     >
-      <div className="flex flex-col gap-3.5 p-4">
+      <div className="flex flex-col gap-3 p-3.5">
         {(title || description || !hideClose) && (
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
               {title && (
-                <h2 id={titleId} className="text-lg font-semibold tracking-tight">
+                <h2 id={titleId} className="text-base font-semibold tracking-tight">
                   {title}
                 </h2>
               )}
@@ -78,7 +78,7 @@ export function Dialog({
                 type="button"
                 onClick={onClose}
                 aria-label={closeLabel}
-                className="-mr-1 -mt-1 inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted transition-colors hover:bg-raised hover:text-fg"
+                className="-mr-1 -mt-1 inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted transition-colors hover:bg-hover hover:text-fg"
               >
                 <X className="h-4 w-4" aria-hidden />
               </button>
