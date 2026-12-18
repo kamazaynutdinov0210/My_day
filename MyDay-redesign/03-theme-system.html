@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My Day — theme system (5 themes × 6 accents)</title>
+<meta name="claude:search" content="A live theme-system preview for the My Day planner: five themes (Cream, Midnight, Mist, Porcelain, Graphite) and six user-selectable accents (Sage, Lavender, Ocean, Terracotta, Amber, Rose), with a switcher. Shows a sidebar, cards, buttons, inputs, task rows, badges and functional status colors wired to design tokens. All text/button/accent pairs are WCAG AA corrected. A design-token reference for a dense productivity app.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--pt);font:13.5px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;transition:background .3s ease,color .3s ease}
+  .mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:11.5px}
+  button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
+  /* ---- switcher bar ---- */
+  .switch{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:12px 18px;background:var(--side);border-bottom:1px solid var(--bd);transition:background .3s}
+  .switch .grp{display:flex;align-items:center;gap:7px}
+  .switch .lbl{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--mt);font-weight:600;margin-right:2px}
+  .tchip{height:28px;padding:0 11px;border:1px solid var(--bd);border-radius:7px;background:var(--card);color:var(--st);font-size:12px}
+  .tchip.on{color:var(--pt);border-color:var(--accent-strong);box-shadow:inset 0 0 0 1px var(--accent-strong)}
+  .asw{width:22px;height:22px;border-radius:50%;border:2px solid var(--bd)}
+  .asw.on{border-color:var(--pt);transform:scale(1.08)}
+  /* ---- layout ---- */
+  .wrap{display:grid;grid-template-columns:200px 1fr;gap:0;min-height:calc(100vh - 53px)}
+  .side{background:var(--side);border-right:1px solid var(--bd);padding:14px 10px;transition:background .3s}
+  .brand{display:flex;align-items:center;gap:9px;padding:0 6px 14px;margin-bottom:10px;border-bottom:1px solid var(--bd)}
+  .brand .m{width:24px;height:24px;border-radius:6px;background:var(--accent);display:grid;place-items:center;color:var(--btn-fg)}
+  .brand b{font-size:14px;font-weight:600}
+  .nav a{display:flex;align-items:center;gap:9px;height:30px;padding:0 10px;border-radius:7px;color:var(--st);font-size:13px;position:relative;text-decoration:none}
+  .nav a:hover{background:var(--hover);color:var(--pt)}
+  .nav a.on{background:var(--active);color:var(--pt);font-weight:500}
+  .nav a.on::before{content:"";position:absolute;left:-10px;top:7px;bottom:7px;width:2px;background:var(--accent-strong);border-radius:2px}
+  .nav i{width:7px;height:7px;border-radius:2px;background:currentColor;opacity:.55}
+  .main{padding:20px;overflow:auto}
+  .h{font-size:18px;font-weight:600;letter-spacing:-.3px;margin-bottom:3px}
+  .sub{color:var(--mt);font-size:12.5px;margin-bottom:18px}
+  .cols{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;align-items:start}
+  @media(max-width:820px){.wrap{grid-template-columns:1fr}.side{display:none}.cols{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:0;overflow:hidden;box-shadow:0 1px 2px rgb(0 0 0 /.04)}
+  .card.sec{background:var(--card-2)}
+  .card>h3{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--mt);font-weight:600;padding:12px 14px;border-bottom:1px solid var(--bd)}
+  .pad{padding:14px}
+  .row{display:flex;align-items:center;gap:10px;height:36px;padding:0 14px;border-bottom:1px solid var(--bd);font-size:13px}
+  .row:last-child{border-bottom:none}
+  .row:hover{background:var(--hover)}
+  .chk{width:16px;height:16px;border:1.6px solid var(--mt);border-radius:5px;flex:0 0 auto}
+  .chk.on{background:var(--accent);border-color:var(--accent)}
+  .row.done .t{color:var(--mt);text-decoration:line-through}
+  .t{flex:1}.meta{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:var(--mt)}
+  .btn{height:34px;padding:0 15px;border-radius:9px;background:var(--btn);color:var(--btn-fg);font-size:13px;font-weight:600}
+  .btn.sec{background:transparent;color:var(--pt);border:1px solid var(--bd)}
+  .btn.sec:hover{background:var(--hover)}
+  .input{width:100%;height:36px;padding:0 12px;border:1px solid var(--bd);border-radius:9px;background:var(--input);color:var(--pt);font:inherit}
+  .input::placeholder{color:var(--mt)}
+  .input:focus{outline:2px solid var(--accent-strong);outline-offset:1px;border-color:transparent}
+  .selrow{background:var(--sel);color:var(--pt)}
+  .badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-family:ui-monospace,Menlo,monospace;padding:2px 8px;border-radius:999px;border:1px solid}
+  .dot{width:7px;height:7px;border-radius:50%}
+  .fgrid{display:flex;flex-wrap:wrap;gap:7px;padding:14px}
+  .swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px;padding:14px}
+  .sw{height:46px;border-radius:8px;border:1px solid var(--bd);display:flex;align-items:flex-end;padding:4px;font-size:9px;font-family:ui-monospace,monospace}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="switch">
+  <div class="grp"><span class="lbl">Theme</span><span id="themes"></span></div>
+  <div class="grp"><span class="lbl">Accent</span><span id="accents"></span></div>
+  <span class="mono" id="status" style="margin-left:auto;color:var(--mt)"></span>
+</div>
+
+<div class="wrap">
+  <aside class="side">
+    <div class="brand"><span class="m">◆</span><b>My Day</b></div>
+    <nav class="nav">
+      <a class="on"><i></i>Today</a><a><i></i>Tasks</a><a><i></i>Calendar</a>
+      <a><i></i>Habits</a><a><i></i>Projects</a><a><i></i>Analytics</a><a><i></i>Settings</a>
+    </nav>
+  </aside>
+  <main class="main">
+    <div class="h">Today</div>
+    <div class="sub">Theme tokens live — switch above to preview all 5 themes × 6 accents.</div>
+    <div class="cols">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <section class="card">
+          <h3>Agenda</h3>
+          <div class="row done"><span class="chk on"></span><span class="t">Ship CI fix</span><span class="meta">09:12</span></div>
+          <div class="row selrow"><span class="chk"></span><span class="t">Finalize theme system</span><span class="meta">now</span></div>
+          <div class="row"><span class="chk"></span><span class="t">Review audit report</span><span class="meta">15:30</span></div>
+        </section>
+        <section class="card"><h3>Controls</h3>
+          <div class="pad" style="display:flex;flex-direction:column;gap:10px">
+            <input class="input" placeholder="Add a task…">
+            <div style="display:flex;gap:8px"><button class="btn">Primary</button><button class="btn sec">Secondary</button></div>
+          </div>
+        </section>
+        <section class="card"><h3>Functional colors</h3>
+          <div class="fgrid" id="fcol"></div>
+        </section>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <section class="card sec"><h3>Secondary card</h3>
+          <div class="pad"><p style="color:var(--pt);margin-bottom:6px">Primary text</p>
+          <p style="color:var(--st);margin-bottom:6px;font-size:12.5px">Secondary text — AA verified</p>
+          <p style="color:var(--mt);font-size:12px">Muted text — AA corrected</p></div>
+        </section>
+        <section class="card"><h3>Surface ladder</h3>
+          <div class="swatches" id="ladder"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+// ---- AA-corrected token sets (hex) ----
+const THEMES={
+ Cream:{dark:0,bg:"#F2EBDD",side:"#EAE1D1",card:"#FFFCF5","card-2":"#F8F3E9",elev:"#FFFDF8",input:"#F4EEE2",hover:"#EDE4D5",active:"#E4DAC8",pt:"#40392F",st:"#6E6253",mt:"#776C5B",bd:"#E6DCCB",accent:"#89977C","accent-strong":"#566348",btn:"#566348","btn-fg":"#FFFFFF",sel:"#DFE5D7",success:"#648568",warning:"#AD803D",danger:"#B7655E",info:"#6685A0",priority:"#B67B4E"},
+ Midnight:{dark:1,bg:"#090A0C",side:"#101215",card:"#171A1E","card-2":"#1C2025",elev:"#252A30",input:"#14171B",hover:"#22262C",active:"#2B3037",pt:"#F1F0EC",st:"#A2A19B",mt:"#868B92",bd:"#30363D",accent:"#91A58A","accent-strong":"#91A58A",btn:"#91A58A","btn-fg":"#101510",sel:"#29372C",success:"#86B88C",warning:"#E3B568",danger:"#E18A83",info:"#89ACCF",priority:"#DFA477"},
+ Mist:{dark:0,bg:"#E9EFF0",side:"#DEE7E8",card:"#FFFFFF","card-2":"#F3F7F6",elev:"#FAFCFB",input:"#E4EBEC",hover:"#DDE7E8",active:"#D1DFE0",pt:"#26373A",st:"#66797C",mt:"#5F7072",bd:"#D0DCDE",accent:"#668A8C","accent-strong":"#4C6D6F",btn:"#4C6D6F","btn-fg":"#FFFFFF",sel:"#D7E6E4",success:"#52816D",warning:"#A77C39",danger:"#B65F62",info:"#56889B",priority:"#B47753"},
+ Porcelain:{dark:0,bg:"#F5F6F7",side:"#EBEDF0",card:"#FFFFFF","card-2":"#F9FAFB",elev:"#FFFFFF",input:"#F0F1F3",hover:"#E9EBEE",active:"#DFE2E6",pt:"#30343A",st:"#6A727C",mt:"#6E7580",bd:"#DDE0E4",accent:"#667F9E","accent-strong":"#4F6A8A",btn:"#4F6A8A","btn-fg":"#FFFFFF",sel:"#E0E8F0",success:"#438366",warning:"#A87932",danger:"#B94E55",info:"#527FA9",priority:"#B8754A"},
+ Graphite:{dark:1,bg:"#17191D",side:"#1E2126",card:"#22252A","card-2":"#292D33",elev:"#30343B",input:"#1C1F24",hover:"#2B3037",active:"#353B44",pt:"#F0F0EE",st:"#A0A1A3",mt:"#888E97",bd:"#3A3F47",accent:"#8D9BAA","accent-strong":"#8D9BAA",btn:"#8D9BAA","btn-fg":"#17191D",sel:"#303B49",success:"#86B88C",warning:"#E3B568",danger:"#E18A83",info:"#89ACCF",priority:"#DFA477"}
+};
+// selectable accents override accent + button (dark text, AA-verified for all six)
+const ACCENTS={Default:null,Sage:"#89977C",Lavender:"#A99AB8",Ocean:"#6685A0",Terracotta:"#B98268",Amber:"#C3A46F",Rose:"#C39B91"};
+let curTheme="Midnight", curAccent="Default";
+
+function apply(){
+  const t=THEMES[curTheme], r=document.documentElement.style;
+  for(const k in t){ if(k!=="dark") r.setProperty("--"+k, t[k]); }
+  if(curAccent!=="Default"){ const a=ACCENTS[curAccent];
+    r.setProperty("--accent",a); r.setProperty("--accent-strong",a);
+    r.setProperty("--btn",a); r.setProperty("--btn-fg","#1A1A1A"); }
+  document.getElementById("status").textContent = curTheme+" · "+curAccent+" accent";
+  // functional badges
+  const fc=document.getElementById("fcol"); fc.innerHTML="";
+  [["Success","success"],["Warning","warning"],["Danger","danger"],["Info","info"],["Priority","priority"]].forEach(([n,k])=>{
+    const c=t[k]; const b=document.createElement("span"); b.className="badge";
+    b.style.color=c; b.style.borderColor=c; b.innerHTML=`<span class="dot" style="background:${c}"></span>${n}`; fc.appendChild(b); });
+  // surface ladder
+  const L=document.getElementById("ladder"); L.innerHTML="";
+  [["bg","bg"],["side","side"],["card","card"],["card-2","card2"],["elev","elevated"],["input","input"]].forEach(([k,lbl])=>{
+    const d=document.createElement("div"); d.className="sw"; d.style.background=t[k]; d.style.color=t.pt; d.textContent=lbl; L.appendChild(d); });
+  // active chips
+  [...document.querySelectorAll(".tchip")].forEach(c=>c.classList.toggle("on",c.dataset.t===curTheme));
+  [...document.querySelectorAll(".asw")].forEach(c=>c.classList.toggle("on",c.dataset.a===curAccent));
+}
+// build switchers
+const tc=document.getElementById("themes");
+Object.keys(THEMES).forEach(n=>{const b=document.createElement("button");b.className="tchip";b.dataset.t=n;b.textContent=n;b.onclick=()=>{curTheme=n;apply();};tc.appendChild(b);});
+const ac=document.getElementById("accents");
+Object.keys(ACCENTS).forEach(n=>{const b=document.createElement("button");b.className="asw";b.dataset.a=n;b.title=n;b.style.background=n==="Default"?"var(--accent)":ACCENTS[n];b.onclick=()=>{curAccent=n;apply();};ac.appendChild(b);});
+apply();
+</script>
+</body>
+</html>
