@@ -12,7 +12,7 @@ import { useUi } from "@/stores/ui";
 import { NAV } from "./nav";
 
 const ITEM_CLASS =
-  "flex w-full cursor-pointer items-center gap-3 rounded-md px-3 py-2 text-left text-sm text-fg transition-colors hover:bg-hover focus:bg-hover focus-visible:outline-none";
+  "flex w-full cursor-pointer items-center gap-3 rounded-md px-3 py-2 text-left text-sm text-fg transition-colors hover:bg-hover focus:bg-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-strong";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (

@@ -12,6 +12,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { api } from "@/lib/api";
 import { useI18n, type MessageKey } from "@/lib/i18n";
+import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
 import { ACCENTS, useUi, type Accent } from "@/stores/ui";
 import { CommandPalette } from "./command-palette";
 import { LanguageSwitcher } from "./language-switcher";
@@ -42,6 +43,7 @@ function NavList({
 }) {
   const pathname = usePathname();
   const { t } = useI18n();
+  const reduced = usePrefersReducedMotion();
   const navRef = useRef<HTMLElement>(null);
   const activeRef = useRef<HTMLAnchorElement>(null);
   const [indicator, setIndicator] = useState<{ top: number; height: number } | null>(null);
@@ -65,16 +67,24 @@ function NavList({
       });
     };
     measure();
-    const raf = requestAnimationFrame(() => setIndicatorReady(true));
     const ro = new ResizeObserver(measure);
     if (navRef.current) ro.observe(navRef.current);
+    if (!reduced) {
+      const raf = requestAnimationFrame(() => setIndicatorReady(true));
+      window.addEventListener("resize", measure);
+      return () => {
+        cancelAnimationFrame(raf);
+        ro.disconnect();
+        window.removeEventListener("resize", measure);
+      };
+    }
     window.addEventListener("resize", measure);
+    setIndicatorReady(true);
     return () => {
-      cancelAnimationFrame(raf);
       ro.disconnect();
       window.removeEventListener("resize", measure);
     };
-  }, [pathname, collapsed]);
+  }, [pathname, collapsed, reduced]);
 
   return (
     <nav ref={navRef} aria-label={t("nav.mainLabel")} className="relative flex-1 overflow-y-auto px-2 py-2">
@@ -311,7 +321,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           >
             <div className="flex h-11 items-center justify-between border-b border-line px-3.5">
               <Logo />
-              <Button variant="ghost" size="icon" autoFocus aria-label={t("shell.closeNav")} onClick={() => setNavOpen(false)}>
+              <Button variant="ghost" size="icon" autoFocus aria-label={t("shell.closeNav")} className="h-10 w-10" onClick={() => setNavOpen(false)}>
                 <X className="h-4 w-4" aria-hidden />
               </Button>
             </div>
@@ -328,7 +338,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Button
               variant="ghost"
               size="icon"
-              className="h-8 w-8 md:hidden"
+              className="h-11 w-11 md:hidden"
               aria-expanded={navOpen}
               aria-label={t("shell.openNav")}
               onClick={() => setNavOpen(true)}
@@ -364,7 +374,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <span className="flex-1 truncate text-left">{t("shell.searchPlaceholder")}</span>
                 <kbd className="shrink-0 rounded-[3px] border border-line bg-bg px-1.5 py-0.5 font-mono text-[10px] font-medium">Ctrl K</kbd>
               </button>
-              <Button variant="ghost" size="icon" className="h-8 w-8 md:hidden" aria-label={t("shell.search")} onClick={() => setPaletteOpen(true)}>
+              <Button variant="ghost" size="icon" className="h-10 w-10 md:hidden" aria-label={t("shell.search")} onClick={() => setPaletteOpen(true)}>
                 <Search className="h-4 w-4" aria-hidden />
               </Button>
 
@@ -372,7 +382,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="h-8 w-8"
+                  className="h-10 w-10"
                   aria-label={t(resolvedDark ? "shell.themeToLight" : "shell.themeToDark")}
                   onClick={() => setTheme(resolvedDark ? "porcelain" : "graphite")}
                 >
@@ -384,7 +394,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="h-8 w-8"
+                  className="h-10 w-10"
                   aria-label={t("settings.accentLabel")}
                   aria-pressed={accent !== "none"}
                   onClick={() => setAccent(nextAccent)}
@@ -396,7 +406,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Link
                 href="/notifications"
                 aria-label={unreadCount > 0 ? t("shell.unreadCount", { count: unreadCount }) : t("shell.notificationsLabel")}
-                className="relative inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-muted transition-colors hover:bg-hover hover:text-fg"
+                className="relative inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-md text-muted transition-colors hover:bg-hover hover:text-fg"
               >
                 <Bell className="h-4 w-4" aria-hidden />
                 {unreadCount > 0 && (
