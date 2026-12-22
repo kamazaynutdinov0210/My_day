@@ -71,6 +71,15 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
 
+      # The SQLite desktop schema (prisma/desktop/schema.prisma) is generated
+      # from the PostgreSQL schema by scripts/convert-sqlite-schema.py. Fail if
+      # the source schema changed without regenerating it, so the shipped
+      # desktop build never silently diverges from the server contract.
+      - name: Desktop SQLite schema is regenerated from the source schema
+        run: |
+          python3 scripts/convert-sqlite-schema.py
+          git diff --exit-code -- prisma/desktop/schema.prisma
+
       # Applies every committed migration to an empty database.
       - run: pnpm exec prisma migrate deploy --schema prisma/schema.prisma
 
