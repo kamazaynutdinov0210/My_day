@@ -160,7 +160,8 @@ function removeSelfJunction(stagePkgRoot, packageName) {
   console.log(`--- removed workspace self-junction @my-day/${packageName} from staged ${path.basename(stagePkgRoot)}`);
 }
 
-function stageDeployedPackage({ filter, destDir, distSrc }) {  console.log(`\n--- staging ${filter} -> ${destDir}`);
+function stageDeployedPackage({ filter, destDir, distSrc, pkgDir }) {
+  console.log(`\n--- staging ${filter} -> ${destDir}`);
   mkdirSync(path.dirname(destDir), { recursive: true });
   // pnpm deploy renames @prisma/client inside the destination; a leftover or
   // antivirus-scanned file makes that rename fail with EBUSY on Windows.
@@ -177,7 +178,12 @@ function stageDeployedPackage({ filter, destDir, distSrc }) {  console.log(`\n--
     try {
       rmSync(destDir, { recursive: true, force: true });
       mkdirSync(destDir, { recursive: true });
-      pnpm(['--filter', filter, 'deploy', '--prod', '--ignore-scripts', '--config.node-linker=hoisted', destDir]);
+      // Run from the package directory: pnpm 9 on Windows mis-resolves an
+      // absolute deploy target when invoked from the workspace root with
+      // --filter (it nests the target under the package directory).
+      pnpm(['--filter', filter, 'deploy', '--prod', '--ignore-scripts', '--config.node-linker=hoisted', destDir], {
+        cwd: pkgDir,
+      });
       lastError = undefined;
       break;
     } catch (err) {
@@ -238,11 +244,13 @@ try {
     filter: '@my-day/api',
     destDir: path.join(stage, 'api'),
     distSrc: path.join(repoRoot, 'apps', 'api', 'dist'),
+    pkgDir: path.join(repoRoot, 'apps', 'api'),
   });
   stageDeployedPackage({
     filter: '@my-day/worker-reminders',
     destDir: path.join(stage, 'workers', 'reminders'),
     distSrc: path.join(repoRoot, 'workers', 'reminders', 'dist'),
+    pkgDir: path.join(repoRoot, 'workers', 'reminders'),
   });
   // Compiled unit tests are build output, not runtime code: never ship them.
   const removedSpecs =
@@ -292,18 +300,21 @@ try {
   // web image instead: `pnpm deploy --prod` for the runtime deps, copy the
   // full .next build output, and ship a tiny programmatic server launcher
   // (server.js) honoring PORT/HOSTNAME like the standalone server does.
-  pnpm([
-    '--filter',
-    '@my-day/web',
-    'deploy',
-    '--prod',
-    '--ignore-scripts',
-    // Hoisted (flat) layout — see stageDeployedPackage: the isolated pnpm
-    // layout breaks once NSIS dereferences junctions (styled-jsx not found
-    // next to the installed copy of Next).
-    '--config.node-linker=hoisted',
-    path.join(stage, 'web'),
-  ]);
+  pnpm(
+    [
+      '--filter',
+      '@my-day/web',
+      'deploy',
+      '--prod',
+      '--ignore-scripts',
+      // Hoisted (flat) layout — see stageDeployedPackage: the isolated pnpm
+      // layout breaks once NSIS dereferences junctions (styled-jsx not found
+      // next to the installed copy of Next).
+      '--config.node-linker=hoisted',
+      path.join(stage, 'web'),
+    ],
+    { cwd: path.join(repoRoot, 'apps', 'web') },
+  );
   rmSync(path.join(stage, 'web', 'src'), { recursive: true, force: true });
   const builtNextDir = path.join(repoRoot, 'apps', 'web', '.next');
   if (!existsSync(path.join(builtNextDir, 'BUILD_ID'))) {

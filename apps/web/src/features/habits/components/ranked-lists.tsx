@@ -2,6 +2,7 @@
 
 import type { HabitStatsResponse } from "@my-day/types";
 import { useI18n } from "@/lib/i18n";
+import { habitGlyph } from "../habit-glyph";
 
 type RankedEntry = HabitStatsResponse["topHabits"][number];
 
@@ -22,10 +23,10 @@ function RankedList({ title, entries }: { title: string; entries: RankedEntry[] 
                   <span className="flex min-w-0 items-center gap-2">
                     <span
                       className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-[11px]"
-                      style={{ backgroundColor: `${habit.color}22`, color: habit.color }}
+                      style={{ backgroundColor: `${habit.color}33` }}
                       aria-hidden="true"
                     >
-                      {habit.icon || "•"}
+                      {habitGlyph(habit.icon)}
                     </span>
                     <span className="truncate font-medium">{habit.name}</span>
                   </span>

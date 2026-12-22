@@ -89,13 +89,13 @@
   --selection:    48 59 73;
 
   --accent:       141 155 170;
-  --accent-strong: 141 155 170;
+  --accent-strong: 154 166 179;
   --btn:          141 155 170;
   --btn-fg:       23 25 29;
 
   --success:      134 184 140;
   --warning:      227 181 104;
-  --danger:       225 138 131;
+  --danger:       226 143 136;
   --info:         137 172 207;
   --priority:     223 164 119;
 
@@ -125,7 +125,7 @@
   --active:      228 218 200;
 
   --fg:           64 57 47;
-  --fg-2:        110 98 83;
+  --fg-2:        106 94 80;
   --muted:       85 75 63;
   --line:        160 150 135;
   --selection:   223 229 215;
@@ -135,11 +135,11 @@
   --btn:           86 99 72;
   --btn-fg:      255 255 255;
 
-  --success:      100 133 104;
-  --warning:      173 128 61;
-  --danger:       183 101 94;
-  --info:         102 133 160;
-  --priority:     182 123 78;
+  --success:      77 102 80;
+  --warning:      121 90 43;
+  --danger:       141 78 72;
+  --info:         75 98 118;
+  --priority:     127 86 55;
 
   --surface:      var(--card);
   --raised:       var(--elevated);
@@ -167,21 +167,21 @@
   --active:      209 223 224;
 
   --fg:           38 55 58;
-  --fg-2:        102 121 124;
+  --fg-2:        84 99 102;
   --muted:        65 80 83;
   --line:        150 165 167;
   --selection:   215 230 228;
 
   --accent:       102 138 140;
-  --accent-strong: 76 109 111;
+  --accent-strong: 71 102 104;
   --btn:           76 109 111;
   --btn-fg:      255 255 255;
 
-  --success:       82 129 109;
-  --warning:      167 124 57;
-  --danger:       182 95 98;
-  --info:          86 136 155;
-  --priority:     180 119 83;
+  --success:       66 104 88;
+  --warning:      122 91 42;
+  --danger:       146 76 78;
+  --info:          64 101 115;
+  --priority:     130 86 60;
 
   --surface:      var(--card);
   --raised:       var(--elevated);
@@ -209,21 +209,21 @@
   --active:      223 226 230;
 
   --fg:           48 52 58;
-  --fg-2:        106 114 124;
+  --fg-2:        93 100 109;
   --muted:       70 77 87;
   --line:        155 159 165;
   --selection:   224 232 240;
 
   --accent:       102 127 158;
-  --accent-strong: 79 106 138;
+  --accent-strong: 76 102 132;
   --btn:           79 106 138;
   --btn-fg:      255 255 255;
 
-  --success:       67 131 102;
-  --warning:      168 121 50;
-  --danger:       185 78 85;
-  --info:          82 127 169;
-  --priority:     184 117 74;
+  --success:       56 110 86;
+  --warning:      129 93 39;
+  --danger:       163 69 75;
+  --info:          66 103 137;
+  --priority:     138 88 56;
 
   --surface:      var(--card);
   --raised:       var(--elevated);
@@ -244,40 +244,48 @@
    button text is AA-verified on all six. Unset data-accent = theme default. */
 [data-accent="sage"] {
   --accent: 137 151 124;
-  --accent-strong: 137 151 124;
+  --accent-strong: 157 169 146;
   --btn: 137 151 124;
-  --btn-fg: 26 26 26;
+  --btn-fg: 17 17 17;
 }
 [data-accent="lavender"] {
   --accent: 169 154 184;
-  --accent-strong: 169 154 184;
+  --accent-strong: 174 160 188;
   --btn: 169 154 184;
-  --btn-fg: 26 26 26;
+  --btn-fg: 17 17 17;
 }
 [data-accent="ocean"] {
   --accent: 102 133 160;
-  --accent-strong: 102 133 160;
+  --accent-strong: 146 168 188;
   --btn: 102 133 160;
-  --btn-fg: 26 26 26;
+  --btn-fg: 17 17 17;
 }
 [data-accent="terracotta"] {
   --accent: 185 130 104;
-  --accent-strong: 185 130 104;
+  --accent-strong: 200 156 136;
   --btn: 185 130 104;
-  --btn-fg: 26 26 26;
+  --btn-fg: 17 17 17;
 }
 [data-accent="amber"] {
   --accent: 195 164 111;
   --accent-strong: 195 164 111;
   --btn: 195 164 111;
-  --btn-fg: 26 26 26;
+  --btn-fg: 17 17 17;
 }
 [data-accent="rose"] {
   --accent: 195 155 145;
-  --accent-strong: 195 155 145;
+  --accent-strong: 196 156 146;
   --btn: 195 155 145;
-  --btn-fg: 26 26 26;
+  --btn-fg: 17 17 17;
 }
+
+/* Light themes: darker --accent-strong per accent (AA text, 3:1+ focus ring). */
+:is([data-theme="cream"], [data-theme="mist"], [data-theme="porcelain"])[data-accent="sage"] { --accent-strong: 89 98 81; }
+:is([data-theme="cream"], [data-theme="mist"], [data-theme="porcelain"])[data-accent="lavender"] { --accent-strong: 101 92 110; }
+:is([data-theme="cream"], [data-theme="mist"], [data-theme="porcelain"])[data-accent="ocean"] { --accent-strong: 75 98 118; }
+:is([data-theme="cream"], [data-theme="mist"], [data-theme="porcelain"])[data-accent="terracotta"] { --accent-strong: 124 87 70; }
+:is([data-theme="cream"], [data-theme="mist"], [data-theme="porcelain"])[data-accent="amber"] { --accent-strong: 111 93 63; }
+:is([data-theme="cream"], [data-theme="mist"], [data-theme="porcelain"])[data-accent="rose"] { --accent-strong: 113 90 84; }
 
 /* ───────────────────────── Base styles ───────────────────────── */
 html {
@@ -531,10 +539,16 @@ dialog.animate-dialog-out[open]::backdrop { animation: backdrop-out var(--t-fast
     transition-delay: 0ms !important;
   }
   .skeleton-shimmer { animation: none !important; background: rgb(var(--elevated)); }
-  .stagger-child, .animate-dialog-in, .animate-dialog-out, .animate-toast-in, .animate-toast-out {
+  /* Pin every entrance to its final frame, so nothing waits on a rendered frame
+     (a throttled or background window) at opacity 0 or mid-transform. */
+  .stagger-child, .animate-dialog-in, .animate-dialog-out, .animate-toast-in, .animate-toast-out,
+  .animate-fade-in, .animate-content-in, .animate-slide-in, .animate-view-in, .animate-pop-in,
+  .animate-dropdown-in, .animate-drawer-in, .bar-grow, .ai-chunk {
+    animation: none !important;
     opacity: 1 !important;
     transform: none !important;
   }
+  .ai-caret, .typing-dots span { animation: none !important; }
 }
 
 /* ───────────────────── Badge variants (legacy — use Badge component) ───────────────────────── */

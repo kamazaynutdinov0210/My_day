@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerModule, ThrottlerStorageService } from '@nestjs/throttler';
 import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { envValidationSchema } from './env.validation';
 import { AppThrottlerGuard, accountThrottlerOptions } from './common/guards/app-throttler.guard';
@@ -47,7 +47,11 @@ export { envValidationSchema } from './env.validation';
         // per targeted email across all IPs (20 / 15 min) — see
         // accountThrottlerOptions in app-throttler.guard.ts.
         throttlers: [{ name: 'default', ttl: 60_000, limit: 100 }, accountThrottlerOptions()],
-        storage: new DatabaseThrottlerStorage(prisma, undefined, { sqlite: prisma.isSqlite }),
+        // Desktop (SQLite) is a single local process: keep rate-limit counters
+        // in memory instead of doing a read + write on every API request.
+        storage: prisma.isSqlite
+          ? new ThrottlerStorageService()
+          : new DatabaseThrottlerStorage(prisma, undefined, { sqlite: prisma.isSqlite }),
       }),
     }),
     PrismaModule,

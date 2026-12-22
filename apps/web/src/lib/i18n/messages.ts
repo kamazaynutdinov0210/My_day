@@ -66,6 +66,7 @@ const ru = {
   "calendar.eventsThisWeek": "Событий на этой неделе",
   "calendar.moveHint": "Перетаскивайте события между днями недели, чтобы перенести одно событие серии.",
   "calendar.moveTo": "Перенести на…",
+  "calendar.agendaEmpty": "В этом периоде нет событий. Создайте событие ниже.",
   "settings.sudoGoogleTitle": "Подтверждение через Google",
   "settings.sudoGoogleHint": "Для аккаунта без пароля: подтвердите личность кнопкой Google — этого хватит на 10 минут для защищённых действий ниже.",
   "settings.sudoDone": "Подтверждено на 10 минут.",
@@ -350,6 +351,7 @@ const ru = {
   "notif.type.AI": "AI",
 
   "reminder.status.SCHEDULED": "Запланировано",
+  "reminder.status.PROCESSING": "Обработка",
   "reminder.status.SENT": "Отправлено",
   "reminder.status.DISMISSED": "Отклонено",
   "reminder.status.FAILED": "Ошибка",
@@ -800,6 +802,7 @@ const en: Messages = {
   "calendar.eventsThisWeek": "Events this week",
   "calendar.moveHint": "Drag events between weekday columns to move a single occurrence of a series.",
   "calendar.moveTo": "Move to…",
+  "calendar.agendaEmpty": "No events in this period. Create one below.",
   "settings.sudoGoogleTitle": "Confirm with Google",
   "settings.sudoGoogleHint": "No password? Confirm with the Google button — it unlocks the protected actions below for 10 minutes.",
   "settings.sudoDone": "Confirmed for 10 minutes.",
@@ -1084,6 +1087,7 @@ const en: Messages = {
   "notif.type.AI": "AI",
 
   "reminder.status.SCHEDULED": "Scheduled",
+  "reminder.status.PROCESSING": "Processing",
   "reminder.status.SENT": "Sent",
   "reminder.status.DISMISSED": "Dismissed",
   "reminder.status.FAILED": "Failed",
@@ -1531,6 +1535,7 @@ const uz: Messages = {
   "calendar.eventsThisWeek": "Shu haftadagi tadbirlar",
   "calendar.moveHint": "Seriyaning bitta tadbirini ko'chirish uchun tadbirlarni kunlar orasiga sudrang.",
   "calendar.moveTo": "Ko'chirish…",
+  "calendar.agendaEmpty": "Bu davrda tadbirlar yo'q. Quyida yangisini yarating.",
   "settings.sudoGoogleTitle": "Google orqali tasdiqlash",
   "settings.sudoGoogleHint": "Parolsiz hisob uchun: Google tugmasi bilan tasdiqlang — pastdagi himoyalangan amallar 10 daqiqaga ochiladi.",
   "settings.sudoDone": "10 daqiqaga tasdiqlandi.",
@@ -1815,6 +1820,7 @@ const uz: Messages = {
   "notif.type.AI": "AI",
 
   "reminder.status.SCHEDULED": "Rejalashtirilgan",
+  "reminder.status.PROCESSING": "Ishlanmoqda",
   "reminder.status.SENT": "Yuborildi",
   "reminder.status.DISMISSED": "Rad etildi",
   "reminder.status.FAILED": "Xato",

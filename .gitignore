@@ -132,3 +132,8 @@ __pycache__/
 *.swo
 *~
 Desktop.ini
+
+# --- AI workflow files (local only, never committed) ---
+/AI_WORKFLOW/
+/handoff.md
+/CLAUDE.md

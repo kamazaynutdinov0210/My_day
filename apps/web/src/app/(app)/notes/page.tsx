@@ -150,7 +150,7 @@ export default function NotesPage() {
                     type="button"
                     onClick={() => createTagMut.mutate(newTag.trim())}
                     disabled={!newTag.trim() || createTagMut.isPending}
-                    className="cursor-pointer text-xs font-medium text-muted transition-colors hover:text-accent-strong disabled:cursor-not-allowed disabled:opacity-50"
+                    className="inline-flex min-h-6 cursor-pointer items-center text-xs font-medium text-muted transition-colors hover:text-accent-strong disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {createTagMut.isPending ? t("notes.addingTag") : t("notes.addTag")}
                   </button>

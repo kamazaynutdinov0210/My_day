@@ -151,7 +151,9 @@ export default function AnalyticsPage() {
                     })}
                   >
                     <ResponsiveContainer width="100%" height="100%">
-                      <LineChart data={trend} margin={{ top: 8, right: 4, bottom: 0, left: -16 }}>
+                      {/* The wrapper is role="img" with a summary label, so the SVG must not
+                          be a separate (unnamed) focus stop inside it. */}
+                      <LineChart data={trend} margin={{ top: 8, right: 4, bottom: 0, left: -16 }} accessibilityLayer={false}>
                         <CartesianGrid strokeDasharray="3 3" className="stroke-line/50" />
                         <XAxis dataKey="label" tick={{ fontSize: 11 }} className="fill-muted" />
                         <YAxis yAxisId="tasks" tick={{ fontSize: 11 }} className="fill-muted" allowDecimals={false} />

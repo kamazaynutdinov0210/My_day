@@ -28,6 +28,14 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
 
   async onModuleInit() {
     await this.$connect();
+    if (this.isSqlite) {
+      // Desktop performance: WAL lets reads proceed during writes and
+      // synchronous=NORMAL avoids an fsync on every transaction. Backups and
+      // restores already handle the -wal/-shm sidecars.
+      await this.$queryRawUnsafe('PRAGMA journal_mode = WAL');
+      await this.$queryRawUnsafe('PRAGMA synchronous = NORMAL');
+      await this.$queryRawUnsafe('PRAGMA busy_timeout = 5000');
+    }
   }
 
   async onModuleDestroy() {

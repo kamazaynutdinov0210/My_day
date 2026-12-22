@@ -2,10 +2,12 @@
 
 import type { CreateHabitInput, Habit, UpdateHabitInput } from "@my-day/types";
 import { Button, cn } from "@my-day/ui";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useI18n } from "@/lib/i18n";
+import { useModalFocus } from "@/lib/use-modal-focus";
 import { useHabitsUi } from "@/stores/habits";
 import { useCreateHabit, useDeleteHabit, useHabits, useReorderHabits, useUpdateHabit } from "../queries";
+import { habitGlyph } from "../habit-glyph";
 
 const FIELD =
   "h-10 w-full rounded-md border border-line bg-input px-3 text-sm text-fg placeholder:text-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-strong";
@@ -49,13 +51,16 @@ export function HabitDrawer() {
     }
   }, [editing]);
 
-  if (!editing && !manageOpen) return null;
-
   const close = () => {
     setEditing(null);
     setManageOpen(false);
     setConfirmDeleteId(null);
   };
+
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useModalFocus(dialogRef, Boolean(editing || manageOpen), close);
+
+  if (!editing && !manageOpen) return null;
 
   const toggleDay = (d: number) =>
     setSchedule((prev) => (prev.includes(d) ? prev.filter((x) => x !== d) : [...prev, d].sort()));
@@ -99,9 +104,9 @@ export function HabitDrawer() {
   const isNew = editing === "new";
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label={isNew ? t("habits.drawerNew") : t("habits.drawerEdit")}>
-      <button type="button" className="absolute inset-0 bg-black/40" aria-label={t("habits.cancel")} onClick={close} />
-      <aside className="relative flex h-full w-full max-w-md flex-col overflow-y-auto bg-card">
+    <div ref={dialogRef} className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label={isNew ? t("habits.drawerNew") : t("habits.drawerEdit")}>
+      <button type="button" tabIndex={-1} className="absolute inset-0 bg-black/60" aria-label={t("habits.cancel")} onClick={close} />
+      <aside className="relative flex h-full w-full max-w-md flex-col overflow-y-auto border-l border-line bg-card shadow-dialog">
         <header className="flex items-center justify-between border-b border-line px-5 py-4">
           <h2 className="text-lg font-semibold">{isNew ? t("habits.drawerNew") : t("habits.drawerEdit")}</h2>
           <Button variant="ghost" size="sm" onClick={close} aria-label={t("habits.cancel")}>
@@ -125,9 +130,10 @@ export function HabitDrawer() {
                     type="button"
                     onClick={() => setIcon(ic)}
                     aria-pressed={icon === ic}
+                    aria-label={ic}
                     className={cn("h-9 w-9 rounded-md border text-sm", icon === ic ? "border-accent-strong bg-accent/10" : "border-line")}
                   >
-                    {ic}
+                    {habitGlyph(ic)}
                   </button>
                 ))}
               </div>
