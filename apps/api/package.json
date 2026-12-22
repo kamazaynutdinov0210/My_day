@@ -10,6 +10,7 @@
     "lint": "eslint \"src/**/*.ts\"",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
     "prisma:generate": "prisma generate"
   },
@@ -41,6 +42,7 @@
     "@types/express": "^5.0.3",
     "@types/node": "^24.5.0",
     "@types/nodemailer": "^6.4.17",
+    "@vitest/coverage-v8": "4.1.12",
     "eslint": "^9.35.0",
     "prisma": "5.22.0",
     "typescript": "^5.9.2",

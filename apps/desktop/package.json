@@ -7,11 +7,13 @@
   "scripts": {
     "compile": "tsc -p tsconfig.json",
     "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
     "prepare:resources": "node scripts/prepare-resources.mjs",
     "package:win": "node scripts/package-win.mjs"
   },
   "devDependencies": {
     "@types/node": "^24.5.0",
+    "@vitest/coverage-v8": "5.1.2",
     "electron": "^45.7.0",
     "electron-builder": "^26.0.0",
     "typescript": "^5.9.2",

@@ -40,7 +40,10 @@ jobs:
       - run: pnpm lint
       - run: pnpm build
       - run: pnpm typecheck
-      - run: pnpm test
+      # Runs the full unit suite WITH v8 coverage, so the summary is printed in
+      # the CI log. This is a superset of `pnpm test` (same gate, plus numbers);
+      # no threshold is enforced yet (pending an agreed target).
+      - run: pnpm test:coverage
 
   database:
     name: Migrations match schema
