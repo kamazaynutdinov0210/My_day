@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { ensureDataDir, type DataPaths } from '../src/data-dir';
 import {
   assertNoLinkEntries,
+  createBackup,
   readDatabaseMetadata,
   restoreFromBackupDir,
   verifyBackupDatabaseAgainstManifest,
@@ -163,5 +164,39 @@ describe('restoreFromBackupDir schemaVersion trust (F-B4)', () => {
     const { dir } = makeBackupDir({ withMetadata: false });
     restoreFromBackupDir(paths, dir);
     expect(readDatabaseMetadata(paths).schemaVersion).toBeUndefined();
+  });
+});
+
+describe('createBackup → restoreFromBackupDir round-trip', () => {
+  // The F-B2 tests hand-build backup folders. This proves the app's OWN
+  // createBackup output (manifest hash/size included) restores cleanly into a
+  // different data dir — i.e. the two halves agree end to end.
+  it('a backup made by createBackup restores its database, attachments and ai-config into a fresh data dir', () => {
+    const src = makeLivePaths();
+    const db = writeLiveDb(src, 'roundtrp');
+    writeFileSync(path.join(src.attachmentsDir, 'marker.txt'), 'from-src');
+    writeFileSync(src.aiConfigFile, JSON.stringify({ provider: 'openai', model: 'gpt' }), 'utf8');
+
+    const { backupDir, manifest } = createBackup(src, {
+      kind: 'manual',
+      reason: 'roundtrip',
+      appVersion: '0.1.0-test',
+      hasApiKey: true,
+    });
+    // The manifest records the real database hash, so a later restore verifies.
+    expect(manifest.databaseSha256).toBe(sha256Hex(db));
+    expect(manifest.hasApiKey).toBe(true);
+
+    const dest = makeLivePaths();
+    writeLiveDb(dest, 'otherdbx');
+    writeFileSync(path.join(dest.attachmentsDir, 'stale.txt'), 'should-be-gone');
+
+    restoreFromBackupDir(dest, backupDir);
+
+    expect(readFileSync(dest.databaseFile)).toEqual(db);
+    expect(readFileSync(path.join(dest.attachmentsDir, 'marker.txt'), 'utf8')).toBe('from-src');
+    // Attachments are fully replaced, not merged: the destination-only file is gone.
+    expect(existsSync(path.join(dest.attachmentsDir, 'stale.txt'))).toBe(false);
+    expect(JSON.parse(readFileSync(dest.aiConfigFile, 'utf8')).provider).toBe('openai');
   });
 });
