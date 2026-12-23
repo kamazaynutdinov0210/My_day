@@ -1,6 +1,29 @@
 # Changelog
 
+Newest first. Each release gets a `## <version> — <date>` section; the release
+workflow refuses a tag without one. Work in progress goes under Unreleased.
+
 ## Unreleased
+
+### Desktop
+
+- Smaller download and install: the installer went from at least 303 MB to
+  187 MB, the installed app from 1,130 MB to 625 MB.
+- The app now ships exactly the dependency versions that were tested. Before,
+  55 packages could differ.
+- Fixed all critical and high dependency advisories.
+- Accessibility: better contrast in every theme, visible focus, and respect
+  for the reduced-motion setting.
+- Privacy Policy and Terms now include the licence and where to get support.
+
+### Release process
+
+- CI packages the Windows app, checks its contents and starts it.
+- A release starts as a draft, after the packaged app passes its backup,
+  restore and offline checks. The download page is deployed by hand.
+- The licence is now stated: free to use, all rights reserved.
+
+### Earlier unreleased work
 
 Adapted to the actual NestJS/Next.js/Prisma 5 stack in this repository
 (the V2 master prompt describes a Fastify codebase that is not present

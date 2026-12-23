@@ -1,8 +1,8 @@
 name: Pages
 
+# Manual only: the page links to the latest published release, so deploy it
+# after publishing one (docs/RELEASE_CHECKLIST.md).
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:

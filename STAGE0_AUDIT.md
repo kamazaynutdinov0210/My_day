@@ -146,8 +146,8 @@ All targets above are proposals only; Stage 0 changed nothing.
 10. Startup-time measurement harness + target enforcement. *(Q-3)* → **Stage 3: `apps/desktop/scripts/measure-startup.mjs`, everyday launch about 3.0 s on the dev machine; first run of a freshly written build 27–45 s. CI only reports the time: the limit needs owner approval.**
 
 ### Stage 4 — Launch
-11. Owner-input placeholders filled (§6), code-signing, auto-update story, support/privacy/terms URLs wired into the shipped UI (routes `privacy`, `terms` exist in `apps/web`). *(L-1)*
-12. Release checklist + versioning/changelog discipline (`CHANGELOG.md` present). *(L-2)*
+11. Owner-input placeholders filled (§6), code-signing, auto-update story, support/privacy/terms URLs wired into the shipped UI (routes `privacy`, `terms` exist in `apps/web`). *(L-1)* → **Stage 4: licence and support added to the legal pages, `LICENSE`, README and download page. Owner decided: unsigned, manual updates, launch waits for the Rust app.**
+12. Release checklist + versioning/changelog discipline (`CHANGELOG.md` present). *(L-2)* → **Stage 4: `docs/RELEASE_CHECKLIST.md` rewritten with Rust launch gates. The release workflow checks tag, version and changelog, verifies the packaged app and creates only a draft; Pages deploys by hand. Not yet run on GitHub.**
 
 **Critical + high findings first:** C-1 (build), C-2 (tree reconciliation), C-3 (schema safety), C-4 (restore proof) are the gating items; everything else follows.
 
@@ -157,12 +157,12 @@ All targets above are proposals only; Stage 0 changed nothing.
 
 | # | Item | Status | Note from repo (if any) |
 |---|---|---|---|
-| O-1 | Support email | **PLACEHOLDER — owner to provide** | `EMAIL_FROM` defaults to `noreply@myday.local` (not a support address) |
-| O-2 | Website / domain | **PLACEHOLDER — owner to provide** | none found in product UI |
+| O-1 | Support contact | **Decided 2026-12-23: GitHub Issues** | `EMAIL_FROM` defaults to `noreply@myday.local` (not a support address) |
+| O-2 | Website / domain | **PLACEHOLDER — owner to confirm** | GitHub Pages address is used until another is given |
 | O-3 | Supported Windows versions | **PLACEHOLDER — owner to confirm** | README badge *claims* Windows 10 / 11 x64; needs owner confirmation as the supported matrix |
-| O-4 | Accounts model (local-only vs. hosted sign-up) | **PLACEHOLDER — owner to decide** | desktop is local single-user; server variant has full auth; which is the product? |
-| O-5 | Code-signing certificate | **PLACEHOLDER — owner to provide** | electron-builder NSIS config has no signing cert; `allowElevation: false` |
-| O-6 | License / price | **PLACEHOLDER — owner to provide** | no LICENSE file surfaced; `package.json` has no license field |
+| O-4 | Accounts model (local-only vs. hosted sign-up) | **Local-only for the first release** (follows from the Rust decision, ADR-011/012) | desktop is local single-user; server variant has full auth; which is the product? |
+| O-5 | Code-signing certificate | **Decided 2026-12-23: first release is unsigned** | electron-builder NSIS config has no signing cert; `allowElevation: false` |
+| O-6 | License / price | **Decided 2026-12-23: free, all rights reserved, not open source** | `LICENSE`; the legal name of the owner is still to be filled in |
 
 ---
 
