@@ -59,8 +59,9 @@ My Day ships in two forms from the same codebase:
 
 - The desktop bundles are built from the **same** `apps/api`, `apps/web` and
   `workers/reminders` sources as the server deployment
-  (`apps/desktop/scripts/prepare-resources.mjs` mirrors the Docker
-  `pnpm deploy --prod` staging from `docker/api.Dockerfile`).
+  (`apps/desktop/scripts/prepare-resources.mjs`). Their production
+  dependencies are installed exactly as pinned in `pnpm-lock.yaml`, then
+  packages and files the packaged app never loads are removed.
 - One Prisma schema family, two providers: `prisma/schema.prisma`
   (PostgreSQL, server) and the generated `prisma/desktop/schema.prisma`
   (SQLite, desktop). See `docs/LOCAL_DATABASE.md`.

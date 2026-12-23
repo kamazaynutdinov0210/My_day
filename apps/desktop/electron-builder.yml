@@ -11,12 +11,20 @@ directories:
 files:
   - dist/**
   - package.json
+  # electron-builder would otherwise add the monorepo root dependencies.
+  - "!node_modules/**"
 
 extraResources:
   - from: resources-stage
     to: server
     filter:
       - '**/*'
+
+# Chromium UI strings (context menus, form validation). The app has its own
+# translations; Chromium has no Uzbek locale and falls back to English.
+electronLanguages:
+  - en-US
+  - ru
 
 artifactName: My-Day-Setup-x64.exe
 
