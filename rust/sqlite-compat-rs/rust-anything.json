@@ -1,0 +1,129 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "apps/api/src/common/sqlite-compat.ts",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "sqlite-compat-rs",
+  "exports": [
+    {
+      "name": "isSqliteDatabaseUrl",
+      "file": "apps/api/src/common/sqlite-compat.ts",
+      "line": 12,
+      "params": [
+        {
+          "name": "url",
+          "ts_type": "string | undefined",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "decodeNumberArray",
+      "file": "apps/api/src/common/sqlite-compat.ts",
+      "line": 17,
+      "params": [
+        {
+          "name": "value",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "number[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "encodeNumberArray",
+      "file": "apps/api/src/common/sqlite-compat.ts",
+      "line": 35,
+      "params": [
+        {
+          "name": "values",
+          "ts_type": "number[]",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "sqlite",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "encodeJsonValue",
+      "file": "apps/api/src/common/sqlite-compat.ts",
+      "line": 53,
+      "params": [
+        {
+          "name": "value",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "sqlite",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "containsInsensitive",
+      "file": "apps/api/src/common/sqlite-compat.ts",
+      "line": 64,
+      "params": [
+        {
+          "name": "value",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "sqlite",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "{ contains: string; mode?: 'insensitive' }",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "decodeJsonValue",
+      "file": "apps/api/src/common/sqlite-compat.ts",
+      "line": 40,
+      "reason": "generic over `T`: values of any shape, functions included"
+    }
+  ],
+  "messages": true,
+  "end_state": "scaffold"
+}

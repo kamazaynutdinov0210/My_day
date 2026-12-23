@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import type { ReactNode } from "react";
 import { DEFAULT_LOCALE, LOCALE_COOKIE, MESSAGES, htmlLangOf, isLocale, type Locale } from "@/lib/i18n/messages";
 import { Providers } from "./providers";
@@ -36,13 +36,15 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const locale = await resolveLocale();
+  // Set by middleware.ts; without it the CSP blocks the inline script below.
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   // Apply the persisted theme + accent before first paint (no flash on reload).
   // Kept inline and dependency-free so the offline desktop bundle needs no request.
   const themeBoot = `(function(){try{var d=document.documentElement;var t=localStorage.getItem("my-day:theme");var ts=["cream","midnight","mist","porcelain","graphite"];if(ts.indexOf(t)<0){t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"graphite":"porcelain";}d.dataset.theme=t;var a=localStorage.getItem("my-day:accent");var as=["sage","lavender","ocean","terracotta","amber","rose"];if(a&&as.indexOf(a)>=0){d.dataset.accent=a;}else{d.removeAttribute("data-accent");}}catch(e){}})();`;
   return (
     <html lang={htmlLangOf(locale)} data-theme="graphite" className={sans.variable} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeBoot }} />
+        <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: themeBoot }} />
       </head>
       <body>
         <Providers initialLocale={locale}>{children}</Providers>

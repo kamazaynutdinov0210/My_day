@@ -1,0 +1,104 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "apps/api/src/common/metrics/metrics-store.bridge.ts",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "metrics-rs",
+  "exports": [],
+  "classes": [
+    {
+      "name": "MetricsStore",
+      "file": "apps/api/src/common/metrics/metrics-store.bridge.ts",
+      "line": 10,
+      "constructor": [],
+      "methods": [
+        {
+          "name": "recordHttpRequest",
+          "file": "apps/api/src/common/metrics/metrics-store.bridge.ts",
+          "line": 13,
+          "params": [
+            {
+              "name": "method",
+              "ts_type": "string",
+              "optional": false,
+              "rest": false
+            },
+            {
+              "name": "route",
+              "ts_type": "string",
+              "optional": false,
+              "rest": false
+            },
+            {
+              "name": "status",
+              "ts_type": "number",
+              "optional": false,
+              "rest": false
+            },
+            {
+              "name": "durationMs",
+              "ts_type": "number",
+              "optional": false,
+              "rest": false
+            }
+          ],
+          "returns": "void",
+          "is_async": false,
+          "is_generator": false,
+          "type_params": [],
+          "uses_instanceof": false
+        },
+        {
+          "name": "recordEmailFailure",
+          "file": "apps/api/src/common/metrics/metrics-store.bridge.ts",
+          "line": 17,
+          "params": [],
+          "returns": "void",
+          "is_async": false,
+          "is_generator": false,
+          "type_params": [],
+          "uses_instanceof": false
+        },
+        {
+          "name": "emailFailuresTotal",
+          "file": "apps/api/src/common/metrics/metrics-store.bridge.ts",
+          "line": 21,
+          "params": [],
+          "returns": "number",
+          "is_async": false,
+          "is_generator": false,
+          "type_params": [],
+          "uses_instanceof": false
+        },
+        {
+          "name": "render",
+          "file": "apps/api/src/common/metrics/metrics-store.bridge.ts",
+          "line": 25,
+          "params": [
+            {
+              "name": "reminders",
+              "ts_type": "{\n      dueLagSeconds: number;\n      failed: number;\n      outboundPending?: number;\n      outboundFailed?: number;\n    }",
+              "optional": false,
+              "rest": false
+            },
+            {
+              "name": "uptimeSeconds",
+              "ts_type": "number",
+              "optional": false,
+              "rest": false
+            }
+          ],
+          "returns": "string",
+          "is_async": false,
+          "is_generator": false,
+          "type_params": [],
+          "uses_instanceof": false
+        }
+      ],
+      "blocker": null
+    }
+  ],
+  "js_only": [],
+  "end_state": "scaffold"
+}

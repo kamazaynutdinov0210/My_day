@@ -1,0 +1,32 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "apps/api/src/tags/dto/create-tag.dto.bridge.ts",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "create-tag-dto-rs",
+  "exports": [
+    {
+      "name": "validateCreateTagBody",
+      "file": "apps/api/src/tags/dto/create-tag.dto.bridge.ts",
+      "line": 29,
+      "params": [
+        {
+          "name": "body",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "Promise<Record<string, unknown>>",
+      "is_async": true,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "messages": true,
+  "end_state": "scaffold"
+}

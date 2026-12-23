@@ -1,0 +1,294 @@
+{"fn":"maskApiKey","args":[""]}
+{"fn":"maskApiKey","args":["a"]}
+{"fn":"maskApiKey","args":["abc"]}
+{"fn":"maskApiKey","args":["abcd"]}
+{"fn":"maskApiKey","args":["abcde"]}
+{"fn":"maskApiKey","args":["sk-1234567890"]}
+{"fn":"maskApiKey","args":[" "]}
+{"fn":"maskApiKey","args":["    x"]}
+{"fn":"maskApiKey","args":["ключ-абвгд"]}
+{"fn":"maskApiKey","args":["😀😀"]}
+{"fn":"maskApiKey","args":["ab😀"]}
+{"fn":"maskApiKey","args":["a😀b"]}
+{"fn":"maskApiKey","args":["\u0000\u0000\u0000\u0000\u0000"]}
+{"fn":"maskApiKey","args":["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"]}
+{"fn":"maskApiKey","args":[{"$utf16":[97,55296]}]}
+{"fn":"maskApiKey","args":[{"$utf16":[56320,97,98,99,100]}]}
+{"fn":"maskApiKey","args":[{"$utf16":[97,98,99,55357,56832,55296]}]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\n  \\\"version\\\": 1,\\n  \\\"encryption\\\": \\\"safeStorage\\\",\\n  \\\"payload\\\": \\\"ZmFrZS1zYWZlU3RvcmFnZTp7ImNzcmZTZWNyZXQiOiJjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjIiwidG90cEVuY3J5cHRpb25LZXkiOiJ0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0IiwiYWlBcGlLZXkiOiJzay1saXZlIn0=\\\"\\n}\\n\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\n  \\\"version\\\": 1,\\n  \\\"encryption\\\": \\\"safeStorage\\\",\\n  \\\"payload\\\": \\\"ZmFrZS1zYWZlU3RvcmFnZTp7ImNzcmZTZWNyZXQiOiJjIiwidG90cEVuY3J5cHRpb25LZXkiOiJ0In0=\\\"\\n}\\n\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\n  \\\"version\\\": 1,\\n  \\\"encryption\\\": \\\"safeStorage\\\",\\n  \\\"payload\\\": \\\"ZmFrZS1zYWZlU3RvcmFnZTp7ImNzcmZTZWNyZXQiOiJjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjIiwidG90cEVuY3J5cHRpb25LZXkiOiJ0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0IiwiYWlBcGlLZXkiOiJzay1saXZlIiwiZXh0cmEiOjEsIm5lc3RlZCI6eyIxIjoieCIsIjIiOlsxLHsieiI6bnVsbH1dLCJiIjoxfX0=\\\"\\n}\\n\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\n  \\\"version\\\": 1,\\n  \\\"encryption\\\": \\\"safeStorage\\\",\\n  \\\"payload\\\": \\\"ZmFrZS1zYWZlU3RvcmFnZTp7IjIiOiJ0d28iLCIxMCI6InRlbiIsInoiOjEsImFpQXBpS2V5IjoiayIsImEiOnRydWV9\\\"\\n}\\n\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\n  \\\"version\\\": 1,\\n  \\\"encryption\\\": \\\"safeStorage\\\",\\n  \\\"payload\\\": \\\"ZmFrZS1zYWZlU3RvcmFnZTp7ImFpQXBpS2V5IjoiYSIsImFpQXBpS2V5IjoiYiIsIngiOjEsIngiOjJ9\\\"\\n}\\n\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\n  \\\"version\\\": 1,\\n  \\\"encryption\\\": \\\"safeStorage\\\",\\n  \\\"payload\\\": \\\"ZmFrZS1zYWZlU3RvcmFnZTp7Il9fcHJvdG9fXyI6eyJ4IjoxfSwiY3NyZlNlY3JldCI6ImMifQ==\\\"\\n}\\n\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\n  \\\"version\\\": 1,\\n  \\\"encryption\\\": \\\"safeStorage\\\",\\n  \\\"payload\\\": \\\"ZmFrZS1zYWZlU3RvcmFnZToiYWIi\\\"\\n}\\n\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\n  \\\"version\\\": 1,\\n  \\\"encryption\\\": \\\"safeStorage\\\",\\n  \\\"payload\\\": \\\"ZmFrZS1zYWZlU3RvcmFnZToi8J+YgCI=\\\"\\n}\\n\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\n  \\\"version\\\": 1,\\n  \\\"encryption\\\": \\\"safeStorage\\\",\\n  \\\"payload\\\": \\\"ZmFrZS1zYWZlU3RvcmFnZTpbMSwidHdvIixudWxsXQ==\\\"\\n}\\n\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\n  \\\"version\\\": 1,\\n  \\\"encryption\\\": \\\"safeStorage\\\",\\n  \\\"payload\\\": \\\"ZmFrZS1zYWZlU3RvcmFnZTpbXQ==\\\"\\n}\\n\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\n  \\\"version\\\": 1,\\n  \\\"encryption\\\": \\\"safeStorage\\\",\\n  \\\"payload\\\": \\\"ZmFrZS1zYWZlU3RvcmFnZTp7fQ==\\\"\\n}\\n\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\n  \\\"version\\\": 1,\\n  \\\"encryption\\\": \\\"safeStorage\\\",\\n  \\\"payload\\\": \\\"ZmFrZS1zYWZlU3RvcmFnZTox\\\"\\n}\\n\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\n  \\\"version\\\": 1,\\n  \\\"encryption\\\": \\\"safeStorage\\\",\\n  \\\"payload\\\": \\\"ZmFrZS1zYWZlU3RvcmFnZTotMA==\\\"\\n}\\n\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\n  \\\"version\\\": 1,\\n  \\\"encryption\\\": \\\"safeStorage\\\",\\n  \\\"payload\\\": \\\"ZmFrZS1zYWZlU3RvcmFnZToxZTQwMA==\\\"\\n}\\n\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\n  \\\"version\\\": 1,\\n  \\\"encryption\\\": \\\"safeStorage\\\",\\n  \\\"payload\\\": \\\"ZmFrZS1zYWZlU3RvcmFnZTp0cnVl\\\"\\n}\\n\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\n  \\\"version\\\": 1,\\n  \\\"encryption\\\": \\\"safeStorage\\\",\\n  \\\"payload\\\": \\\"ZmFrZS1zYWZlU3RvcmFnZTpudWxs\\\"\\n}\\n\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\n  \\\"version\\\": 1,\\n  \\\"encryption\\\": \\\"safeStorage\\\",\\n  \\\"payload\\\": \\\"ZmFrZS1zYWZlU3RvcmFnZToiXHVkODAweCI=\\\"\\n}\\n\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\n  \\\"version\\\": 1,\\n  \\\"encryption\\\": \\\"safeStorage\\\",\\n  \\\"payload\\\": \\\"ZmFrZS1zYWZlU3RvcmFnZTp7ImNzcmZTZWNyZXQiOiJcdWQ4MDAiLCJhaUFwaUtleSI6Ilx1ZGMwMCJ9\\\"\\n}\\n\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\n  \\\"version\\\": 1,\\n  \\\"encryption\\\": \\\"safeStorage\\\",\\n  \\\"payload\\\": \\\"ZmFrZS1zYWZlU3RvcmFnZTp7ImFpQXBpS2V5IjowfQ==\\\"\\n}\\n\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\n  \\\"version\\\": 1,\\n  \\\"encryption\\\": \\\"safeStorage\\\",\\n  \\\"payload\\\": \\\"ZmFrZS1zYWZlU3RvcmFnZTp7ImFpQXBpS2V5IjpudWxsfQ==\\\"\\n}\\n\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\n  \\\"version\\\": 1,\\n  \\\"encryption\\\": \\\"safeStorage\\\",\\n  \\\"payload\\\": \\\"ZmFrZS1zYWZlU3RvcmFnZTp7ImFpQXBpS2V5IjpbXX0=\\\"\\n}\\n\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\n  \\\"version\\\": 1,\\n  \\\"encryption\\\": \\\"safeStorage\\\",\\n  \\\"payload\\\": \\\"ZmFrZS1zYWZlU3RvcmFnZTogeyJjc3JmU2VjcmV0IjoiYyJ9IA==\\\"\\n}\\n\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\n  \\\"version\\\": 1,\\n  \\\"encryption\\\": \\\"safeStorage\\\",\\n  \\\"payload\\\": \\\"ZmFrZS1zYWZlU3RvcmFnZTp7ImEiOjFlMjEsImIiOjFlLTcsImMiOjAuMSwiZCI6LTEuNWUzMDAsImUiOjEyMzQ1Njc4OTAxMjM0NTY4MDAwMH0=\\\"\\n}\\n\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\n  \\\"version\\\": 1,\\n  \\\"encryption\\\": \\\"safeStorage\\\",\\n  \\\"payload\\\": \\\"ZmFrZS1zYWZlU3RvcmFnZTpub3QganNvbg==\\\"\\n}\\n\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\n  \\\"version\\\": 1,\\n  \\\"encryption\\\": \\\"safeStorage\\\",\\n  \\\"payload\\\": \\\"ZmFrZS1zYWZlU3RvcmFnZTp7ImEiOg==\\\"\\n}\\n\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\n  \\\"version\\\": 1,\\n  \\\"encryption\\\": \\\"safeStorage\\\",\\n  \\\"payload\\\": \\\"ZmFrZS1zYWZlU3RvcmFnZTo=\\\"\\n}\\n\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\n  \\\"version\\\": 1,\\n  \\\"encryption\\\": \\\"safeStorage\\\",\\n  \\\"payload\\\": \\\"ZmFrZS1zYWZlU3RvcmFnZTrvu797fQ==\\\"\\n}\\n\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\n  \\\"version\\\": 1,\\n  \\\"encryption\\\": \\\"safeStorage\\\",\\n  \\\"payload\\\": \\\"ZmFrZS1zYWZlU3RvcmFnZTp7ImsiOiLigKgHXG4ifQ==\\\"\\n}\\n\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"secure\":{\"text\":\"{\\n  \\\"version\\\": 1,\\n  \\\"encryption\\\": \\\"safeStorage\\\",\\n  \\\"payload\\\": \\\"ZmFrZS1zYWZlU3RvcmFnZTp7ImNzcmZTZWNyZXQiOiJjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjIiwidG90cEVuY3J5cHRpb25LZXkiOiJ0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0IiwiYWlBcGlLZXkiOiJzay1saXZlIn0=\\\"\\n}\\n\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"secure\":{\"text\":\"{\\n  \\\"version\\\": 1,\\n  \\\"encryption\\\": \\\"safeStorage\\\",\\n  \\\"payload\\\": \\\"ZmFrZS1zYWZlU3RvcmFnZTp7ImNzcmZTZWNyZXQiOiJjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjIiwidG90cEVuY3J5cHRpb25LZXkiOiJ0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0IiwiYWlBcGlLZXkiOiJzay1saXZlIn0=\\\"\\n}\\n\"},\"fallback\":{\"text\":\"{\\\"csrfSecret\\\":\\\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\\\",\\\"totpEncryptionKey\\\":\\\"tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt\\\",\\\"aiApiKey\\\":\\\"sk-live\\\"}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\n  \\\"version\\\": 1,\\n  \\\"encryption\\\": \\\"safeStorage\\\",\\n  \\\"payload\\\": \\\"ZmFrZS1zYWZlU3RvcmFnZToi/yI=\\\"\\n}\\n\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\n  \\\"version\\\": 1,\\n  \\\"encryption\\\": \\\"safeStorage\\\",\\n  \\\"payload\\\": \\\"ZmFrZS1zYWZlU3RvcmFnZToi7aCAIg==\\\"\\n}\\n\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\n  \\\"version\\\": 1,\\n  \\\"encryption\\\": \\\"safeStorage\\\",\\n  \\\"payload\\\": \\\"ZmFrZS1zYWZlU3RvcmFnZToi4oIi\\\"\\n}\\n\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\n  \\\"version\\\": 1,\\n  \\\"encryption\\\": \\\"safeStorage\\\",\\n  \\\"payload\\\": \\\"ZmFrZS1zYWZlU3RvcmFnZToi8J+YIg==\\\"\\n}\\n\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\n  \\\"version\\\": 1,\\n  \\\"encryption\\\": \\\"safeStorage\\\",\\n  \\\"payload\\\": \\\"ZmFrZS1zYWZlU3RvcmFnZTp7fQ==\\\"\\n}\\n\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\n  \\\"version\\\": 1,\\n  \\\"encryption\\\": \\\"safeStorage\\\",\\n  \\\"payload\\\": \\\"ZmFrZS1zYWZlU3RvcmFnZTp7ImNzcmZTZWNyZXQiOiJjIn0=\\\"\\n}\\n\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\n  \\\"version\\\": 1,\\n  \\\"encryption\\\": \\\"safeStorage\\\",\\n  \\\"payload\\\": \\\"ZmFr \\\\nZS1z \\\\nYWZl \\\\nU3Rv \\\\ncmFn \\\\nZTp7 \\\\nImNz \\\\ncmZT \\\\nZWNy \\\\nZXQi \\\\nOiJj \\\\nIn0= \\\\n\\\"\\n}\\n\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\n  \\\"version\\\": 1,\\n  \\\"encryption\\\": \\\"safeStorage\\\",\\n  \\\"payload\\\": \\\"ZmFrZS1zYWZlU3RvcmFnZTp7ImNzcmZTZWNyZXQiOiJjIn0\\\"\\n}\\n\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\n  \\\"version\\\": 1,\\n  \\\"encryption\\\": \\\"safeStorage\\\",\\n  \\\"payload\\\": \\\"ZmFrZS1zYWZlU3RvcmFnZTp7ImNzcmZTZWNyZXQiOiJjIn0=====junk\\\"\\n}\\n\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\n  \\\"version\\\": 1,\\n  \\\"encryption\\\": \\\"safeStorage\\\",\\n  \\\"payload\\\": \\\"ZmFrZS1z$%.YWZlU3RvcmFnZTp7ImNzcmZTZWNyZXQiOiJjIn0=\\\"\\n}\\n\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\n  \\\"version\\\": 1,\\n  \\\"encryption\\\": \\\"safeStorage\\\",\\n  \\\"payload\\\": \\\"=ZmFrZS1zYWZlU3RvcmFnZTp7ImNzcmZTZWNyZXQiOiJjIn0=\\\"\\n}\\n\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\n  \\\"version\\\": 1,\\n  \\\"encryption\\\": \\\"safeStorage\\\",\\n  \\\"payload\\\": \\\"ZmFrZS1zYWZlU3RvcmFnZTp7ImNzcmZTZWNyZXQiOiJjIn\\\"\\n}\\n\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\n  \\\"version\\\": 1,\\n  \\\"encryption\\\": \\\"safeStorage\\\",\\n  \\\"payload\\\": \\\"ZmFrZS1=zYWZlU3RvcmFnZTp7ImNzcmZTZWNyZXQiOiJjIn0=\\\"\\n}\\n\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\n  \\\"version\\\": 1,\\n  \\\"encryption\\\": \\\"safeStorage\\\",\\n  \\\"payload\\\": \\\"ZmFrZS1zYWZlU3RvcmFnZTp7ImNzcmZTZWNyZXQiOiJjIn0=x\\\"\\n}\\n\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\n  \\\"version\\\": 1,\\n  \\\"encryption\\\": \\\"safeStorage\\\",\\n  \\\"payload\\\": \\\"éZmFrZS1zYWZlU3RvcmFnZTp7ImNzcmZTZWNyZXQiOiJjIn0=\\\"\\n}\\n\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\\"encryption\\\":\\\"safeStorage\\\",\\\"payload\\\":[102,97,107,101,45,115,97,102,101,83,116,111,114,97,103,101,58,123,34,99,115,114,102,83,101,99,114,101,116,34,58,34,97,114,114,34,125]}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\\"encryption\\\":\\\"safeStorage\\\",\\\"payload\\\":[\\\"102\\\",\\\"97\\\",\\\"107\\\",\\\"101\\\",\\\"45\\\",\\\"115\\\",\\\"97\\\",\\\"102\\\",\\\"101\\\",\\\"83\\\",\\\"116\\\",\\\"111\\\",\\\"114\\\",\\\"97\\\",\\\"103\\\",\\\"101\\\",\\\"58\\\",\\\"123\\\",\\\"34\\\",\\\"99\\\",\\\"115\\\",\\\"114\\\",\\\"102\\\",\\\"83\\\",\\\"101\\\",\\\"99\\\",\\\"114\\\",\\\"101\\\",\\\"116\\\",\\\"34\\\",\\\"58\\\",\\\"34\\\",\\\"97\\\",\\\"114\\\",\\\"114\\\",\\\"34\\\",\\\"125\\\"]}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\\"encryption\\\":\\\"safeStorage\\\",\\\"payload\\\":[358,353,363,357,301,371,353,358,357,339,372,367,370,353,359,357,314,379,290,355,371,370,358,339,357,355,370,357,372,290,314,290,353,370,370,290,381]}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\\"encryption\\\":\\\"safeStorage\\\",\\\"payload\\\":{\\\"type\\\":\\\"Buffer\\\",\\\"data\\\":[102,97,107,101,45,115,97,102,101,83,116,111,114,97,103,101,58,123,34,99,115,114,102,83,101,99,114,101,116,34,58,34,97,114,114,34,125]}}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\\"encryption\\\":\\\"safeStorage\\\",\\\"payload\\\":{\\\"0\\\":102,\\\"1\\\":97,\\\"2\\\":107,\\\"3\\\":101,\\\"4\\\":45,\\\"5\\\":115,\\\"6\\\":97,\\\"7\\\":102,\\\"8\\\":101,\\\"9\\\":83,\\\"10\\\":116,\\\"11\\\":111,\\\"12\\\":114,\\\"13\\\":97,\\\"14\\\":103,\\\"15\\\":101,\\\"16\\\":58,\\\"17\\\":123,\\\"18\\\":34,\\\"19\\\":99,\\\"20\\\":115,\\\"21\\\":114,\\\"22\\\":102,\\\"23\\\":83,\\\"24\\\":101,\\\"25\\\":99,\\\"26\\\":114,\\\"27\\\":101,\\\"28\\\":116,\\\"29\\\":34,\\\"30\\\":58,\\\"31\\\":34,\\\"32\\\":97,\\\"33\\\":114,\\\"34\\\":114,\\\"35\\\":34,\\\"36\\\":125,\\\"length\\\":37}}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\\"encryption\\\":\\\"safeStorage\\\",\\\"payload\\\":{\\\"0\\\":102,\\\"1\\\":97,\\\"2\\\":107,\\\"3\\\":101,\\\"4\\\":45,\\\"5\\\":115,\\\"6\\\":97,\\\"7\\\":102,\\\"8\\\":101,\\\"9\\\":83,\\\"10\\\":116,\\\"11\\\":111,\\\"12\\\":114,\\\"13\\\":97,\\\"14\\\":103,\\\"15\\\":101,\\\"16\\\":58,\\\"17\\\":123,\\\"18\\\":34,\\\"19\\\":99,\\\"20\\\":115,\\\"21\\\":114,\\\"22\\\":102,\\\"23\\\":83,\\\"24\\\":101,\\\"25\\\":99,\\\"26\\\":114,\\\"27\\\":101,\\\"28\\\":116,\\\"29\\\":34,\\\"30\\\":58,\\\"31\\\":34,\\\"32\\\":97,\\\"33\\\":114,\\\"34\\\":114,\\\"35\\\":34,\\\"36\\\":125,\\\"length\\\":37.5}}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\\"encryption\\\":\\\"safeStorage\\\",\\\"payload\\\":{\\\"length\\\":3}}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\\"encryption\\\":\\\"safeStorage\\\",\\\"payload\\\":{\\\"length\\\":\\\"2\\\"}}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\\"encryption\\\":\\\"safeStorage\\\",\\\"payload\\\":{\\\"length\\\":-1}}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\\"encryption\\\":\\\"safeStorage\\\",\\\"payload\\\":{\\\"type\\\":\\\"Buffer\\\",\\\"data\\\":\\\"x\\\"}}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\\"encryption\\\":\\\"safeStorage\\\",\\\"payload\\\":{\\\"a\\\":1}}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\\"encryption\\\":\\\"safeStorage\\\",\\\"payload\\\":123}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\\"encryption\\\":\\\"safeStorage\\\",\\\"payload\\\":null}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\\"encryption\\\":\\\"safeStorage\\\",\\\"payload\\\":true}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\\"encryption\\\":\\\"safeStorage\\\",\\\"payload\\\":[]}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\\"encryption\\\":\\\"safeStorage\\\",\\\"payload\\\":[[5]]}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\\"encryption\\\":\\\"safeStorage\\\",\\\"payload\\\":[[102],[97],[107],[101],[45],[115],[97],[102],[101],[83],[116],[111],[114],[97],[103],[101],[58],[123],[34],[99],[115],[114],[102],[83],[101],[99],[114],[101],[116],[34],[58],[34],[97],[114],[114],[34],[125]]}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"\"},\"fallback\":{\"text\":\"{\\\"csrfSecret\\\":\\\"fb\\\"}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"null\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"null\"},\"fallback\":{\"text\":\"{\\\"csrfSecret\\\":\\\"fb\\\"}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"[]\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"[]\"},\"fallback\":{\"text\":\"{\\\"csrfSecret\\\":\\\"fb\\\"}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"\\\"x\\\"\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"\\\"x\\\"\"},\"fallback\":{\"text\":\"{\\\"csrfSecret\\\":\\\"fb\\\"}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"1\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"1\"},\"fallback\":{\"text\":\"{\\\"csrfSecret\\\":\\\"fb\\\"}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\"},\"fallback\":{\"text\":\"{\\\"csrfSecret\\\":\\\"fb\\\"}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\\"encryption\\\":\\\"safeStorage\\\"}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\\"encryption\\\":\\\"safeStorage\\\"}\"},\"fallback\":{\"text\":\"{\\\"csrfSecret\\\":\\\"fb\\\"}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\\"encryption\\\":\\\"plaintext-fallback\\\",\\\"payload\\\":\\\"x\\\"}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\\"encryption\\\":\\\"plaintext-fallback\\\",\\\"payload\\\":\\\"x\\\"}\"},\"fallback\":{\"text\":\"{\\\"csrfSecret\\\":\\\"fb\\\"}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\\"encryption\\\":\\\"SafeStorage\\\",\\\"payload\\\":\\\"ZmFrZS1zYWZlU3RvcmFnZTp7ImNzcmZTZWNyZXQiOiJjIn0=\\\"}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\\"encryption\\\":\\\"SafeStorage\\\",\\\"payload\\\":\\\"ZmFrZS1zYWZlU3RvcmFnZTp7ImNzcmZTZWNyZXQiOiJjIn0=\\\"}\"},\"fallback\":{\"text\":\"{\\\"csrfSecret\\\":\\\"fb\\\"}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\\"encryption\\\":\\\"safeStorage\\\",\\\"payload\\\":\\\"ZmFrZS1zYWZlU3RvcmFnZTp7ImNzcmZTZWNyZXQiOiJjIn0=\\\",\\\"encryption\\\":\\\"none\\\"}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\\"encryption\\\":\\\"safeStorage\\\",\\\"payload\\\":\\\"ZmFrZS1zYWZlU3RvcmFnZTp7ImNzcmZTZWNyZXQiOiJjIn0=\\\",\\\"encryption\\\":\\\"none\\\"}\"},\"fallback\":{\"text\":\"{\\\"csrfSecret\\\":\\\"fb\\\"}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"﻿{\\n  \\\"version\\\": 1,\\n  \\\"encryption\\\": \\\"safeStorage\\\",\\n  \\\"payload\\\": \\\"ZmFrZS1zYWZlU3RvcmFnZTp7ImNzcmZTZWNyZXQiOiJjIn0=\\\"\\n}\\n\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"﻿{\\n  \\\"version\\\": 1,\\n  \\\"encryption\\\": \\\"safeStorage\\\",\\n  \\\"payload\\\": \\\"ZmFrZS1zYWZlU3RvcmFnZTp7ImNzcmZTZWNyZXQiOiJjIn0=\\\"\\n}\\n\"},\"fallback\":{\"text\":\"{\\\"csrfSecret\\\":\\\"fb\\\"}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\\"encryption\\\":\\\"safeStorage\\\",\\\"payload\\\":\\\"bm90IGZha2U=\\\"}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"{\\\"encryption\\\":\\\"safeStorage\\\",\\\"payload\\\":\\\"bm90IGZha2U=\\\"}\"},\"fallback\":{\"text\":\"{\\\"csrfSecret\\\":\\\"fb\\\"}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"directory\":true},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"base64\":\"gICA/w==\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"{\\\"csrfSecret\\\":\\\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\\\",\\\"totpEncryptionKey\\\":\\\"tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt\\\",\\\"aiApiKey\\\":\\\"sk-live\\\"}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"{\\\"csrfSecret\\\":\\\"c\\\"}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"{\\\"totpEncryptionKey\\\":\\\"t\\\"}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"{}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"{\\\"csrfSecret\\\":null,\\\"totpEncryptionKey\\\":null}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"{\\\"csrfSecret\\\":\\\"\\\",\\\"totpEncryptionKey\\\":0}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"{\\\"csrfSecret\\\":false,\\\"totpEncryptionKey\\\":{\\\"b\\\":1,\\\"1\\\":[true,null,\\\"x\\\"]}}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"{\\\"csrfSecret\\\":[1,{\\\"a\\\":[]}],\\\"totpEncryptionKey\\\":{}}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"{\\\"csrfSecret\\\":1e400,\\\"totpEncryptionKey\\\":-0}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"{\\\"csrfSecret\\\":\\\"\\\\ud800\\\",\\\"totpEncryptionKey\\\":\\\"\\\\u0001\\\\u001f\\\\\\\"\\\\\\\\/\\\\b\\\\f\\\\n\\\\r\\\\t é\\\"}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"{\\\"aiApiKey\\\":0}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"{\\\"aiApiKey\\\":\\\"\\\"}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"{\\\"aiApiKey\\\":\\\"0\\\"}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"{\\\"aiApiKey\\\":[]}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"{\\\"aiApiKey\\\":{}}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"{\\\"aiApiKey\\\":false}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"{\\\"aiApiKey\\\":null}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"{\\\"aiApiKey\\\":-0}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"{\\\"aiApiKey\\\":1e-400}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"[]\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"[1]\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"\\\"str\\\"\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"1\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"true\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"false\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"0\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"{\\\"csrfSecret\\\":\\\"a\\\",\\\"csrfSecret\\\":\\\"b\\\"}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"{\\\"csrfSecret\\\":1.5e-7,\\\"totpEncryptionKey\\\":123456789012345680000}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"null\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\" \"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"\\t\\n\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"{\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"{bad\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"{\\\"a\\\"\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"{\\\"a\\\":\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"{\\\"a\\\":1\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"{\\\"a\\\":1,\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"{\\\"a\\\":1,}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"{\\\"a\\\" 1}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"[\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"[1\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"[1,\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"[1,]\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"[1 2]\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"x\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"nul\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"tru\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"fals\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"nulls\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"trux\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"t \"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"tr1\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"tr\\\"\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"n1\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"f\\\"x\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"\\\"abc\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"\\\"a\\\\x\\\"\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"\\\"a\\\\u12\\\"\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"\\\"a\\\\uZZZZ\\\"\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"\\\"\\\\u\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"\\\"\\\\\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"\\\"a\\nb\\\"\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"\\\"\\t\\\"\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"\\\"abc\\r\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"-\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"-a\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"--1\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"[-]\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"1.\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"1.e\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"1e\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"1e+\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"1e+x\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"[1e]\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"01\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"-01\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"00\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"{\\\"a\\\":01}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"0x1\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"1.5.5\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"1 2\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"{}x\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"{\\\"a\\\":1}}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"﻿{}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"{'a':1}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"\\\"\\u0000\\\"\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"NaN\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"undefined\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"Infinity\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"-Infinity\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"[object Object]\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"NaN \"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\" NaN\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"é\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"😀x\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"+1\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\".5\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"{\\\"a\\\":tx}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"[}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"{]\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"{\\\"a\\\":]\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"[1,,2]\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"{,}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"{\\\"a\\\":1 \\\"b\\\"}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"{\\\"a\\\":1, 2}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"[1,\\\"a\\\" 3]\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"\\n\\n {x\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"[1,2\\n,3 x\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"\\r\\r{x\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"\\r\\n\\r\\n{x\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"\\r{x\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"{\\r\\n\\\"a\\\" 1}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"a\\r\\n\\r\\nb x\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"xxxxxxxxxxxxxxxxxxxx\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"xxxxxxxxxxxxxxxxxxxxx\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,x]\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"{\\\"a\\\":\\\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\\" x}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"0123456789ab0123456789{\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"{\\\"a\\\":1}                              x\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"[1,1,1,1,1,x,1,1,1,1,1,1,1,1,1,1]\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"               }               \"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"1e400x\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"\\\"\\\\ud800\\\"x\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"{\\\"\\\\ud800\\\":1}x\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"fallback\":{\"text\":\"{\\\"csrfSecret\\\":\\\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\\\",\\\"totpEncryptionKey\\\":\\\"tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt\\\",\\\"aiApiKey\\\":\\\"sk-live\\\"}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"fallback\":{\"text\":\"{\\\"csrfSecret\\\":[1,{\\\"b\\\":2,\\\"0\\\":1}]}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"fallback\":{\"text\":\"{\\\"aiApiKey\\\":\\\"legacy\\\"}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"fallback\":{\"text\":\"{x\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"base64\":\"77u/e30=\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"base64\":\"gICA\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"base64\":\"eyJjc3JmU2VjcmV0IjoiXID/In0=\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"base64\":\"\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"directory\":true},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"fallback\":{\"directory\":true},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"settings\":\"missing\",\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"settings\":\"present\",\"secure\":{\"directory\":true},\"fallback\":{\"text\":\"{}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"settings\":\"missing\",\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"settings\":\"present\",\"secure\":{\"directory\":true},\"fallback\":{\"text\":\"{}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"text\":\"{}\"},\"secure\":{\"text\":\"x\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"x\"},\"fallback\":{\"text\":\"{\\\"csrfSecret\\\":\\\"keep\\\"}\"},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"secure\":{\"directory\":true},\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"call\":\"save\",\"secrets\":{\"csrfSecret\":\"c\",\"totpEncryptionKey\":\"t\",\"aiApiKey\":\"\"}}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"call\":\"save\",\"secrets\":{\"csrfSecret\":\"c\",\"totpEncryptionKey\":\"t\",\"aiApiKey\":\"\"}}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"call\":\"save\",\"secrets\":{\"csrfSecret\":\"c\",\"totpEncryptionKey\":\"t\",\"aiApiKey\":\"sk-x\"}}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"call\":\"save\",\"secrets\":{\"csrfSecret\":\"c\",\"totpEncryptionKey\":\"t\",\"aiApiKey\":\"sk-x\"}}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"call\":\"save\",\"secrets\":{\"aiApiKey\":\"\",\"totpEncryptionKey\":\"t\",\"csrfSecret\":\"c\"}}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"call\":\"save\",\"secrets\":{\"aiApiKey\":\"\",\"totpEncryptionKey\":\"t\",\"csrfSecret\":\"c\"}}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"call\":\"save\",\"secrets\":{\"totpEncryptionKey\":\"t\",\"aiApiKey\":\"\",\"csrfSecret\":\"c\"}}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"call\":\"save\",\"secrets\":{\"totpEncryptionKey\":\"t\",\"aiApiKey\":\"\",\"csrfSecret\":\"c\"}}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"call\":\"save\",\"secrets\":{\"csrfSecret\":\"\",\"totpEncryptionKey\":\"\",\"aiApiKey\":\"\"}}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"call\":\"save\",\"secrets\":{\"csrfSecret\":\"\",\"totpEncryptionKey\":\"\",\"aiApiKey\":\"\"}}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"call\":\"save\",\"secrets\":{\"csrfSecret\":\"ключ 😀  \",\"totpEncryptionKey\":\"\\\"\\\\\\n\\u0001\",\"aiApiKey\":\"\"}}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"call\":\"save\",\"secrets\":{\"csrfSecret\":\"ключ 😀  \",\"totpEncryptionKey\":\"\\\"\\\\\\n\\u0001\",\"aiApiKey\":\"\"}}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"call\":\"save\",\"secrets\":{\"csrfSecret\":\"\\ud800a\",\"totpEncryptionKey\":\"\\udfff\",\"aiApiKey\":\"\"}}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"call\":\"save\",\"secrets\":{\"csrfSecret\":\"\\ud800a\",\"totpEncryptionKey\":\"\\udfff\",\"aiApiKey\":\"\"}}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"call\":\"save\",\"secrets\":{\"csrfSecret\":\"c\",\"totpEncryptionKey\":\"t\",\"aiApiKey\":\" \"}}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"call\":\"save\",\"secrets\":{\"csrfSecret\":\"c\",\"totpEncryptionKey\":\"t\",\"aiApiKey\":\" \"}}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"call\":\"save\",\"secrets\":{\"csrfSecret\":\"c\",\"totpEncryptionKey\":\"t\",\"aiApiKey\":\"\\ud800\"}}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"call\":\"save\",\"secrets\":{\"csrfSecret\":\"c\",\"totpEncryptionKey\":\"t\",\"aiApiKey\":\"\\ud800\"}}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"settings\":\"missing\",\"call\":\"save\",\"secrets\":{\"csrfSecret\":\"c\",\"totpEncryptionKey\":\"t\",\"aiApiKey\":\"\"}}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"directory\":true},\"call\":\"save\",\"secrets\":{\"csrfSecret\":\"c\",\"totpEncryptionKey\":\"t\",\"aiApiKey\":\"\"}}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"fallback\":{\"directory\":true},\"call\":\"save\",\"secrets\":{\"csrfSecret\":\"c\",\"totpEncryptionKey\":\"t\",\"aiApiKey\":\"\"}}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"secure\":{\"text\":\"old\"},\"fallback\":{\"text\":\"old\"},\"call\":\"save\",\"secrets\":{\"csrfSecret\":\"c\",\"totpEncryptionKey\":\"t\",\"aiApiKey\":\"\"}}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"settings\":\"missing\",\"call\":\"save\",\"secrets\":{\"csrfSecret\":\"c\",\"totpEncryptionKey\":\"t\",\"aiApiKey\":\"\"}}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"secure\":{\"directory\":true},\"call\":\"save\",\"secrets\":{\"csrfSecret\":\"c\",\"totpEncryptionKey\":\"t\",\"aiApiKey\":\"\"}}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"fallback\":{\"directory\":true},\"call\":\"save\",\"secrets\":{\"csrfSecret\":\"c\",\"totpEncryptionKey\":\"t\",\"aiApiKey\":\"\"}}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"unavailable\",\"secure\":{\"text\":\"old\"},\"fallback\":{\"text\":\"old\"},\"call\":\"save\",\"secrets\":{\"csrfSecret\":\"c\",\"totpEncryptionKey\":\"t\",\"aiApiKey\":\"\"}}"]}
+{"fn":"secureConfigOnce","args":[""]}
+{"fn":"secureConfigOnce","args":["null"]}
+{"fn":"secureConfigOnce","args":["{}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"maybe\",\"call\":\"load\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"call\":\"other\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"call\":\"load\",\"x\":1}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"call\":\"load\",\"secrets\":{}}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"call\":\"save\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"call\":\"save\",\"secrets\":{\"csrfSecret\":\"a\",\"totpEncryptionKey\":\"b\"}}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"call\":\"save\",\"secrets\":{\"csrfSecret\":\"a\",\"totpEncryptionKey\":\"b\",\"aiApiKey\":1}}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"call\":\"load\",\"secure\":{\"text\":1}}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"call\":\"load\",\"secure\":{\"text\":\"a\",\"base64\":\"b\"}}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"call\":\"load\",\"settings\":\"missing\",\"secure\":{\"text\":\"a\"}}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"call\":\"load\",\"settings\":\"x\"}"]}
+{"fn":"secureConfigOnce","args":["{\"keystore\":\"available\",\"call\":\"load\",\"fallback\":{\"directory\":false}}"]}
+{"fn":"secureConfigOnce","args":["[]"]}

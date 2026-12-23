@@ -3,6 +3,7 @@
 import type { CreateHabitInput, Habit, UpdateHabitInput } from "@my-day/types";
 import { Button, cn } from "@my-day/ui";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { createPortal } from "react-dom";
 import { useI18n } from "@/lib/i18n";
 import { useModalFocus } from "@/lib/use-modal-focus";
 import { useHabitsUi } from "@/stores/habits";
@@ -103,7 +104,9 @@ export function HabitDrawer() {
 
   const isNew = editing === "new";
 
-  return (
+  // Portal: the page wrapper keeps a transform after its fade-in, which would
+  // size this fixed overlay to the wrapper instead of the viewport.
+  return createPortal(
     <div ref={dialogRef} className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label={isNew ? t("habits.drawerNew") : t("habits.drawerEdit")}>
       <button type="button" tabIndex={-1} className="absolute inset-0 bg-black/60" aria-label={t("habits.cancel")} onClick={close} />
       <aside className="relative flex h-full w-full max-w-md flex-col overflow-y-auto border-l border-line bg-card shadow-dialog">
@@ -262,6 +265,7 @@ export function HabitDrawer() {
           <p className="mt-2 text-xs text-muted">{month}</p>
         </section>
       </aside>
-    </div>
+    </div>,
+    document.body,
   );
 }

@@ -3,7 +3,7 @@
 import type { Habit, HabitCellStatus } from "@my-day/types";
 import { Button, Skeleton, StateMessage, cn } from "@my-day/ui";
 import { Check, ChevronLeft, ChevronRight, Pencil, Plus, Repeat } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import { useHabitsUi } from "@/stores/habits";
 import { useClearHabitLog, useHabitMatrix, useHabitStats, useHabits, useSetHabitLog } from "./queries";
@@ -47,10 +47,11 @@ export function HabitsPage() {
 
   // First-visit starter prompt: show once when the user has zero habits.
   const hasZeroHabits = habits.data !== undefined && habits.data.length === 0;
-  if (hasZeroHabits && !firstVisitChecked) {
+  useEffect(() => {
+    if (!hasZeroHabits || firstVisitChecked) return;
     setFirstVisitChecked(true);
     setStarterOpen(true);
-  }
+  }, [hasZeroHabits, firstVisitChecked, setStarterOpen]);
 
   const cellsByKey = useMemo(() => {
     const map = new Map<string, HabitCellStatus>();

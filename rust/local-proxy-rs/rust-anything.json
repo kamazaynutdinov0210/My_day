@@ -1,0 +1,45 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "apps/desktop/src/local-proxy.ts",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "local-proxy-rs",
+  "exports": [
+    {
+      "name": "isForeignApiOrigin",
+      "file": "apps/desktop/src/local-proxy.ts",
+      "line": 27,
+      "params": [
+        {
+          "name": "originHeader",
+          "ts_type": "string | string[] | undefined",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "proxyOrigin",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "startLocalProxy",
+      "file": "apps/desktop/src/local-proxy.ts",
+      "line": 36,
+      "reason": "uses `LocalProxy`, which has function members"
+    }
+  ],
+  "messages": true,
+  "end_state": "scaffold"
+}

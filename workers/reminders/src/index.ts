@@ -133,7 +133,7 @@ export const sendPushToUser: PushSender = async (prisma, userId, payload) => {
 };
 
 @Injectable()
-class MailService implements ReminderMailer {
+export class MailService implements ReminderMailer {
   private readonly logger = new Logger(MailService.name);
 
   private async getTransporter() {

@@ -1,0 +1,50 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "apps/desktop/src/secure-config.bridge.ts",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "secure-config-rs",
+  "exports": [
+    {
+      "name": "secureConfigOnce",
+      "file": "apps/desktop/src/secure-config.bridge.ts",
+      "line": 112,
+      "params": [
+        {
+          "name": "input",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "maskApiKey",
+      "file": "apps/desktop/src/secure-config.bridge.ts",
+      "line": 151,
+      "params": [
+        {
+          "name": "key",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "messages": true,
+  "end_state": "scaffold"
+}

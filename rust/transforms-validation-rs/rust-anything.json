@@ -1,0 +1,74 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "apps/api/src/common/transforms-validation.bridge.ts",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "transforms-validation-rs",
+  "exports": [
+    {
+      "name": "toArray",
+      "file": "apps/api/src/common/transforms-validation.bridge.ts",
+      "line": 44,
+      "params": [
+        {
+          "name": "value",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "flattenValidationErrorsOf",
+      "file": "apps/api/src/common/transforms-validation.bridge.ts",
+      "line": 49,
+      "params": [
+        {
+          "name": "errors",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "parent",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "validationExceptionOf",
+      "file": "apps/api/src/common/transforms-validation.bridge.ts",
+      "line": 54,
+      "params": [
+        {
+          "name": "errors",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "messages": true,
+  "end_state": "scaffold"
+}

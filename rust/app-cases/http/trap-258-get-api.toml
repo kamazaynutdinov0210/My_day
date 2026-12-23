@@ -1,0 +1,29 @@
+[request]
+method = "GET"
+path = "/api/%C4%B0stanbul"
+
+[request.headers]
+Cookie = "my_day_session=alice-session-token-0123456789abcdefghijklmnopqrstuvwxyz"
+X-Forwarded-For = "10.0.0.54"
+
+[response]
+status = 404
+optional_headers = []
+
+[response.headers]
+access-control-allow-credentials = "true"
+content-security-policy = "default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests"
+content-type = "application/json; charset=utf-8"
+cross-origin-opener-policy = "same-origin"
+cross-origin-resource-policy = "same-origin"
+etag = "[..]"
+origin-agent-cluster = "?1"
+referrer-policy = "no-referrer"
+strict-transport-security = "max-age=31536000; includeSubDomains"
+vary = "Origin"
+x-content-type-options = "nosniff"
+x-dns-prefetch-control = "off"
+x-download-options = "noopen"
+x-frame-options = "SAMEORIGIN"
+x-permitted-cross-domain-policies = "none"
+x-xss-protection = "0"

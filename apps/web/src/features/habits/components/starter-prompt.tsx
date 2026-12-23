@@ -2,6 +2,7 @@
 
 import { Button } from "@my-day/ui";
 import { useRef } from "react";
+import { createPortal } from "react-dom";
 import { useI18n } from "@/lib/i18n";
 import { useModalFocus } from "@/lib/use-modal-focus";
 import { useHabitsUi } from "@/stores/habits";
@@ -39,7 +40,8 @@ export function StarterPrompt() {
     setStarterOpen(false);
   };
 
-  return (
+  // Portal: see HabitDrawer. The page wrapper's transform would shrink this overlay.
+  return createPortal(
     <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={t("habits.starterTitle")}>
       <button type="button" tabIndex={-1} className="absolute inset-0 bg-black/60" aria-label={t("habits.cancel")} onClick={() => setStarterOpen(false)} />
       <div className="relative w-full max-w-md rounded-lg border border-line bg-card p-6 shadow-dialog">
@@ -68,6 +70,7 @@ export function StarterPrompt() {
           </Button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
