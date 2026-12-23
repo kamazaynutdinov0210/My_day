@@ -1,0 +1,32 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "apps/api/src/common/trust-proxy.ts",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "trust-proxy-rs",
+  "exports": [
+    {
+      "name": "parseTrustProxy",
+      "file": "apps/api/src/common/trust-proxy.ts",
+      "line": 23,
+      "params": [
+        {
+          "name": "value",
+          "ts_type": "string | undefined",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "boolean | number | string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "messages": true,
+  "end_state": "scaffold"
+}

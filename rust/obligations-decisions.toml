@@ -1,0 +1,23 @@
+# User decisions read by `rust-anything gate` and `obligations`. Each entry needs its ADR in
+# rust/DECISIONS.md.
+
+[[size]]
+adr = "ADR-024"
+date = "2026-12-22"
+unit = "packages/types/src/time.ts"
+max = 20
+reason = "Exact V8 Date parser and ICU zone-name table; no crate reproduces them"
+
+[[size]]
+adr = "ADR-025"
+date = "2026-12-22"
+unit = "apps/desktop/src/data-dir.ts"
+max = 8
+reason = "Exact Node v26.15.1 path.win32 in the shared path dependency rust/node-path, counted by gate"
+
+[[size]]
+adr = "ADR-030"
+date = "2026-12-23"
+unit = "apps/api/src/common/sqlite-compat.ts"
+max = 9
+reason = "Exact JSON.parse (validation, lone surrogates, 1e400, unbounded nesting) and JSON.stringify of bridge markers; serde_json differs"

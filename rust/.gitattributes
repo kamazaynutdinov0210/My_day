@@ -1,0 +1,2 @@
+# Recordings, goldens and ports are compared byte for byte: never convert line endings.
+* -text

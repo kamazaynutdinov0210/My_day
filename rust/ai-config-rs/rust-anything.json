@@ -1,0 +1,168 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "apps/desktop/src/ai-config.bridge.ts",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "ai-config-rs",
+  "exports": [
+    {
+      "name": "isAllowedAiBaseUrl",
+      "file": "apps/desktop/src/ai-config.bridge.ts",
+      "line": 159,
+      "params": [
+        {
+          "name": "value",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "sanitizeAiBaseUrl",
+      "file": "apps/desktop/src/ai-config.bridge.ts",
+      "line": 163,
+      "params": [
+        {
+          "name": "value",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "aiEnv",
+      "file": "apps/desktop/src/ai-config.bridge.ts",
+      "line": 167,
+      "params": [
+        {
+          "name": "config",
+          "ts_type": "AiConfig",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "apiKey",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "Record<string, string>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "defaultAiConfig",
+      "file": "apps/desktop/src/ai-config.bridge.ts",
+      "line": 172,
+      "params": [],
+      "returns": "AiConfig",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "openAiBaseUrl",
+      "file": "apps/desktop/src/ai-config.bridge.ts",
+      "line": 176,
+      "params": [],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "aiEnvOnce",
+      "file": "apps/desktop/src/ai-config.bridge.ts",
+      "line": 181,
+      "params": [
+        {
+          "name": "input",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "Record<string, string>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "loadAiConfigOnce",
+      "file": "apps/desktop/src/ai-config.bridge.ts",
+      "line": 192,
+      "params": [
+        {
+          "name": "input",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "saveAiConfigOnce",
+      "file": "apps/desktop/src/ai-config.bridge.ts",
+      "line": 204,
+      "params": [
+        {
+          "name": "input",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "testAiProviderOnce",
+      "file": "apps/desktop/src/ai-config.bridge.ts",
+      "line": 251,
+      "params": [
+        {
+          "name": "input",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "Promise<Record<string, unknown>>",
+      "is_async": true,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "messages": true,
+  "end_state": "scaffold"
+}

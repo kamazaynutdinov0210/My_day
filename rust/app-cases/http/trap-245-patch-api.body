@@ -1,0 +1,1 @@
+{"success":false,"error":{"code":"VALIDATION_ERROR","message":"Validation failed","details":[{"field":"n","message":"property n should not exist"},{"field":"f","message":"property f should not exist"},{"field":"t","message":"property t should not exist"},{"field":"neg","message":"property neg should not exist"}]}}
