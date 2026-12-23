@@ -185,6 +185,11 @@ jobs:
             fi
           done
 
+      # Fails if the packaged app does not start. The times are only reported:
+      # no limit is agreed yet, and shared runners are slower than a laptop.
+      - name: Packaged app starts (startup time)
+        run: node apps/desktop/scripts/measure-startup.mjs --runs 3
+
   docker:
     name: Docker images smoke
     runs-on: ubuntu-latest

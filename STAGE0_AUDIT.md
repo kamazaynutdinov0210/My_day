@@ -141,9 +141,9 @@ All targets above are proposals only; Stage 0 changed nothing.
 7. Coverage reporting enabled (`vitest --coverage`) with the agreed target. *(P-3)*
 
 ### Stage 3 — Quality (hardening and size)
-8. Installer size reduction toward target (prune bundled server deps, Prisma engines, Next standalone trimming). *(Q-1)*
-9. Dev-dependency vuln remediation: bump `vitest`/`vite` past the critical, bump transitive `semver`≥7.8.6 (override) to clear the prod moderate. *(Q-2)*
-10. Startup-time measurement harness + target enforcement. *(Q-3)*
+8. Installer size reduction toward target (prune bundled server deps, Prisma engines, Next standalone trimming). *(Q-1)* → **Stage 3: installer 187 MB, was at least 303 MB when rebuilt before the change (0.1.0 release: 416 MB); unpacked app 625 MB, was 1,130 MB**
+9. Dev-dependency vuln remediation: bump `vitest`/`vite` past the critical, bump transitive `semver`≥7.8.6 (override) to clear the prod moderate. *(Q-2)* → **Stage 3: 0 critical, 0 high, 0 production findings; 6 moderate remain in dev tools (`glob`, `minimatch` via `@nestjs/cli` and `typescript-eslint`). The desktop build also ignored the lockfile (55 packages differed); it now installs from it.**
+10. Startup-time measurement harness + target enforcement. *(Q-3)* → **Stage 3: `apps/desktop/scripts/measure-startup.mjs`, everyday launch about 3.0 s on the dev machine; first run of a freshly written build 27–45 s. CI only reports the time: the limit needs owner approval.**
 
 ### Stage 4 — Launch
 11. Owner-input placeholders filled (§6), code-signing, auto-update story, support/privacy/terms URLs wired into the shipped UI (routes `privacy`, `terms` exist in `apps/web`). *(L-1)*

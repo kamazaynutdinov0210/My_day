@@ -273,6 +273,12 @@ $env:MYDAY_EXE = "$env:LOCALAPPDATA\Programs\My Day\My Day.exe"
 node apps/desktop/scripts/verify-packaged-e2e.mjs
 ```
 
+Measure startup time (reports only, unless you pass a limit):
+
+```powershell
+node apps/desktop/scripts/measure-startup.mjs --runs 5 --max-ms 3000
+```
+
 More: [`docs/TESTING.md`](docs/TESTING.md) · [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md)
 
 ### Cutting a release
