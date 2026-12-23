@@ -1,6 +1,6 @@
 appId: app.myday.desktop
 productName: My Day
-copyright: Copyright © 2026 My Day contributors
+copyright: Copyright © 2026 My Day. All rights reserved.
 
 directories:
   output: dist-installer

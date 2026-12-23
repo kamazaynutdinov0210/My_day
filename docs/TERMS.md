@@ -1,6 +1,6 @@
 # Terms of Use
 
-**Version:** 1.0 — December 14, 2026
+**Version:** 1.1 — December 23, 2026
 **Applies to:** My Day desktop (Windows) and the local-first web build.
 
 The same terms are available in the app (Terms of Use page, Russian / English
@@ -50,8 +50,18 @@ mandatory consumer rights you have under applicable law.
 - The current version of these terms is always available here and in the app,
   with its update date.
 
-## Contact
+## Licence
 
-This is a privately distributed build; there is no operator collecting data.
-For data questions in a hosted deployment, contact the operator of that
+My Day is free to use for personal and business purposes. All rights are
+reserved by its author: you may not copy, modify, redistribute or sell the app
+or its source code without written permission. Third-party components are
+covered by their own licences. Full text: `LICENSE` in the repository.
+
+## Support
+
+Questions and bug reports: <https://github.com/kamazaynutdinov0210/My_day/issues> (requires a
+GitHub account). Issues there are public: do not post personal data,
+passwords, keys or backup files.
+
+No operator collects data from the desktop app. For data questions in a hosted deployment, contact the operator of that
 server.
