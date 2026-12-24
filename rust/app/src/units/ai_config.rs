@@ -120,8 +120,9 @@ impl Live {
     }
 }
 
-/// Node's error for a failed `syscall` (`open` or `write`) on `path` (libuv's Windows mapping).
-fn fs_error(err: &std::io::Error, path: &Path, syscall: &str) -> FsError {
+/// Node's error for a failed `syscall` (`open`, `read` or `write`) on `path` (libuv's Windows
+/// mapping). Also used by `secure_config`.
+pub(crate) fn fs_error(err: &std::io::Error, path: &Path, syscall: &str) -> FsError {
     // libuv's `uv_translate_sys_error` for the Windows errors an open or a write can give; any
     // other code is `UNKNOWN: unknown error`. An error with no OS code (the hidden-file check)
     // goes by its kind.

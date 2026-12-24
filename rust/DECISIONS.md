@@ -475,11 +475,37 @@ positions with line and column, the 10-character context window, the `"NaN" is n
 cases). It also reproduces `Buffer.from(payload, 'base64')` on any JSON value (Node's lenient
 base64, arrays and array-likes through `ToNumber` and modulo 256), the object spread
 `{ aiApiKey: '', ...JSON.parse(decrypted) }` in V8 key order, and `JSON.stringify` with and
-without indent. No crate gives V8's messages. The port is 853 lines for the 208 lines the cases
-ran (4.1x; the shim counts), over gate's 3x `size` limit. Behavior is exact: 916/916 cases and
-the held-out check.
+without indent (iterative, with the `RangeError` Electron 45 throws at an indented depth of
+3884), and a `Clone` and `Array.prototype.join` that loop instead of recursing, so a deep file
+cannot overflow the stack. No crate gives V8's messages. The port is 955 lines for the 208 lines
+the cases ran (4.6x before gate's 50-line allowance, within 4.5x x 208 + 50 = 986; the shim
+counts), over gate's 3x `size` limit. Behavior is exact: 926/926 cases and the held-out check.
 
 Decision: Allow the unit `apps/desktop/src/secure-config.bridge.ts` (the bridge for
 `secure-config.ts`) up to 4.5x (`[[size]]` in `rust/obligations-decisions.toml`).
 
 Consequences: Gate's `size` check passes for this unit only within 4.5x.
+
+## ADR-034: A `Local State` that cannot hold the key means no keystore, not Electron's unsaved key
+
+Status: accepted (2026-12-24, user decision)
+
+Context: When the root of `<userData>\Local State`, or its `os_crypt` entry, is not a JSON
+object, Electron 45 makes an AES key it cannot store and uses it for that run only. Whatever it
+seals then is unreadable at the next start, and `saveSecureSecrets` overwrites
+`secure-config.json` with it, so the user's saved secrets (the AI API key) are lost. The port's
+rule is to keep behavior, bugs included; this is a behavior difference, so it needs the user's
+yes.
+
+Decision: Keep the safer behavior in `rust/app/src/units/secure_config.rs`: the keystore is
+unavailable for that run. Secrets go to the plaintext fallback (F-D5), no AI key can be saved,
+and the existing `secure-config.json` stays untouched and readable once `Local State` is
+repaired. The recorded port (`rust/secure-config-rs`) is not affected: the keystore is an effect
+of the app unit, outside the gate's cases.
+
+Consequences: A known, accepted difference from Electron, documented in the module docs of
+`secure_config.rs` and in `rust/MAP.md`. No `known-diffs.jsonl` entry is needed. While
+`Local State` is damaged the app runs on other CSRF and TOTP secrets, so TOTP data made with the
+saved key cannot be read then, and TOTP data made then cannot be read after the repair. The repair
+must restore the original `os_crypt.encrypted_key`: deleting `Local State` makes a new key, which
+cannot open the saved secrets. Test: `a_damaged_local_state_keeps_the_saved_secrets`.

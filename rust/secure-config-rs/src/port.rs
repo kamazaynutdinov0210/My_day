@@ -26,7 +26,7 @@ pub(crate) fn units(text: &str) -> U16 {
 }
 
 /// A value as `JSON.parse` builds it. Object fields are kept in V8's enumeration order.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Debug, PartialEq)]
 pub(crate) enum Js {
     Null,
     Bool(bool),
@@ -51,6 +51,43 @@ impl Drop for Js {
         while let Some(mut v) = stack.pop() {
             children(&mut v, &mut stack);
         }
+    }
+}
+
+impl Clone for Js {
+    /// Copies with a loop, like `Drop`: leaves first, each container built from its copied items.
+    fn clone(&self) -> Js {
+        enum Step<'a> {
+            Visit(&'a Js),
+            Arr(usize),
+            Obj(&'a [(U16, Js)]),
+        }
+        let (mut steps, mut done) = (vec![Step::Visit(self)], Vec::new());
+        while let Some(step) = steps.pop() {
+            let copy = match step {
+                Step::Visit(Js::Arr(items)) => {
+                    steps.push(Step::Arr(items.len()));
+                    steps.extend(items.iter().rev().map(Step::Visit));
+                    continue;
+                }
+                Step::Visit(Js::Obj(fields)) => {
+                    steps.push(Step::Obj(fields));
+                    steps.extend(fields.iter().rev().map(|(_, v)| Step::Visit(v)));
+                    continue;
+                }
+                Step::Visit(Js::Null) => Js::Null,
+                Step::Visit(Js::Bool(b)) => Js::Bool(*b),
+                Step::Visit(Js::Num(n)) => Js::Num(*n),
+                Step::Visit(Js::Str(s)) => Js::Str(s.clone()),
+                Step::Arr(n) => Js::Arr(done.split_off(done.len() - n)),
+                Step::Obj(fields) => {
+                    let values = done.split_off(done.len() - fields.len());
+                    Js::Obj(fields.iter().map(|(k, _)| k.clone()).zip(values).collect())
+                }
+            };
+            done.push(copy);
+        }
+        done.pop().unwrap_or(Js::Null)
     }
 }
 
@@ -377,45 +414,79 @@ pub(crate) fn json_parse(text: &[u16]) -> Result<Js, U16> {
 
 // ---------- JSON.stringify ----------
 
-/// `JSON.stringify(value, null, indent)` (`indent` 0: compact).
-pub(crate) fn json_stringify(value: &Js, indent: usize) -> String {
-    let mut out = String::new();
-    write_json(value, indent, 0, &mut out);
-    out
-}
+/// The nesting depth (the outer value is 0) at which V8 in Electron 45's main process runs out of
+/// stack in `JSON.stringify` with an indent: `RangeError`. Compact output has no such limit there.
+/// Measured on Electron 45.7.0; Node 26 stops earlier (2955 arrays, 1552 objects).
+const INDENT_DEPTH_LIMIT: usize = 3884;
 
-fn write_json(value: &Js, indent: usize, depth: usize, out: &mut String) {
-    let pad = |out: &mut String, d: usize| {
-        if indent > 0 {
-            out.push('\n');
-            out.push_str(&" ".repeat(indent * d));
-        }
-    };
-    let (open, close, items): (char, char, Vec<(Option<&U16>, &Js)>) = match value {
-        Js::Null => return out.push_str("null"),
-        Js::Bool(b) => return out.push_str(if *b { "true" } else { "false" }),
-        Js::Num(n) if n.is_finite() => return out.push_str(&js::number_to_string(*n)),
-        Js::Num(_) => return out.push_str("null"),
-        Js::Str(s) => return quote(s, out),
-        Js::Arr(items) => ('[', ']', items.iter().map(|v| (None, v)).collect()),
-        Js::Obj(fields) => ('{', '}', fields.iter().map(|(k, v)| (Some(k), v)).collect()),
-    };
-    out.push(open);
-    for (i, (key, item)) in items.iter().enumerate() {
-        if i > 0 {
-            out.push(',');
-        }
-        pad(out, depth + 1);
-        if let Some(k) = key {
-            quote(k, out);
-            out.push_str(if indent > 0 { ": " } else { ":" });
-        }
-        write_json(item, indent, depth + 1, out);
+/// `JSON.stringify(value, null, indent)` (`indent` 0: compact). Iterative: any depth.
+pub(crate) fn json_stringify(value: &Js, indent: usize) -> Result<String, Thrown> {
+    enum Step<'a> {
+        Value(String, &'a Js, usize),
+        Text(String),
     }
-    if !items.is_empty() {
-        pad(out, depth);
+    let pad = |d: usize| match indent {
+        0 => String::new(),
+        _ => format!("\n{}", " ".repeat(indent * d)),
+    };
+    let mut out = String::new();
+    let mut steps = vec![Step::Value(String::new(), value, 0)];
+    while let Some(step) = steps.pop() {
+        let (prefix, value, depth) = match step {
+            Step::Text(text) => {
+                out.push_str(&text);
+                continue;
+            }
+            Step::Value(prefix, value, depth) => (prefix, value, depth),
+        };
+        out.push_str(&prefix);
+        let (open, close, items): (char, char, Vec<(Option<&U16>, &Js)>) = match value {
+            Js::Null => (' ', ' ', Vec::new()),
+            Js::Bool(b) => {
+                out.push_str(if *b { "true" } else { "false" });
+                continue;
+            }
+            Js::Num(n) if n.is_finite() => {
+                out.push_str(&js::number_to_string(*n));
+                continue;
+            }
+            Js::Num(_) => (' ', ' ', Vec::new()),
+            Js::Str(s) => {
+                quote(s, &mut out);
+                continue;
+            }
+            Js::Arr(items) => ('[', ']', items.iter().map(|v| (None, v)).collect()),
+            Js::Obj(fields) => ('{', '}', fields.iter().map(|(k, v)| (Some(k), v)).collect()),
+        };
+        if open == ' ' {
+            out.push_str("null");
+            continue;
+        }
+        if indent > 0 && depth >= INDENT_DEPTH_LIMIT {
+            return Err(Thrown::Range("Maximum call stack size exceeded".into()));
+        }
+        out.push(open);
+        let end = if items.is_empty() {
+            String::new()
+        } else {
+            pad(depth)
+        };
+        steps.push(Step::Text(format!("{end}{close}")));
+        for (i, (key, item)) in items.into_iter().enumerate().rev() {
+            let mut prefix = if i > 0 {
+                ",".to_string()
+            } else {
+                String::new()
+            };
+            prefix.push_str(&pad(depth + 1));
+            if let Some(k) = key {
+                quote(k, &mut prefix);
+                prefix.push_str(if indent > 0 { ": " } else { ":" });
+            }
+            steps.push(Step::Value(prefix, item, depth + 1));
+        }
     }
-    out.push(close);
+    Ok(out)
 }
 
 /// A JSON string, well-formed: control characters and lone surrogates as `\uXXXX`.
@@ -463,20 +534,29 @@ pub(crate) fn base64_decode(text: &[u16]) -> Vec<u8> {
     out
 }
 
-/// JS `ToString` of a value inside an array (`Array.prototype.join` rules).
+/// JS `ToString` of a value inside an array (`Array.prototype.join` rules), with a loop: nested
+/// arrays join their items with commas, `null` is empty.
 fn to_js_string(value: &Js) -> U16 {
-    match value {
-        Js::Null => Vec::new(),
-        Js::Bool(b) => units(if *b { "true" } else { "false" }),
-        Js::Num(n) => units(&js::number_to_string(*n)),
-        Js::Str(s) => s.clone(),
-        Js::Arr(items) => items
-            .iter()
-            .map(to_js_string)
-            .collect::<Vec<_>>()
-            .join(&0x2C),
-        Js::Obj(_) => units("[object Object]"),
+    let mut out = Vec::new();
+    let mut stack = vec![(std::slice::from_ref(value).iter(), true)];
+    while let Some((items, first)) = stack.last_mut() {
+        let Some(item) = items.next() else {
+            stack.pop();
+            continue;
+        };
+        if !std::mem::replace(first, false) {
+            out.push(0x2C);
+        }
+        match item {
+            Js::Arr(inner) => stack.push((inner.iter(), true)),
+            Js::Null => {}
+            Js::Bool(b) => out.extend(units(if *b { "true" } else { "false" })),
+            Js::Num(n) => out.extend(units(&js::number_to_string(*n))),
+            Js::Str(s) => out.extend_from_slice(s),
+            Js::Obj(_) => out.extend(units("[object Object]")),
+        }
     }
+    out
 }
 
 /// JS `ToNumber` of a string.
@@ -491,9 +571,13 @@ fn string_to_number(s: &[u16]) -> f64 {
         _ => 10,
     };
     if radix != 10 {
-        let mut digits = t[2..].chars().map(|c| c.to_digit(radix));
-        let value = digits.try_fold(0.0, |acc, d| Some(acc * f64::from(radix) + f64::from(d?)));
-        return value.filter(|_| t.len() > 2).unwrap_or(f64::NAN);
+        // Exact, then rounded once, as JS does. A value past u128 saturates: JS's is then a
+        // multiple of 256 or Infinity too, which is all `to_uint8`, the only caller, keeps.
+        let value = t[2..].chars().try_fold(0u128, |acc, c| {
+            let d = u128::from(c.to_digit(radix)?);
+            Some(acc.saturating_mul(u128::from(radix)).saturating_add(d))
+        });
+        return value.filter(|_| t.len() > 2).map_or(f64::NAN, |v| v as f64);
     }
     match t.trim_start_matches(['+', '-']) {
         "" if t.is_empty() => 0.0,
@@ -534,16 +618,20 @@ fn buffer_from(payload: Option<&Js>) -> Option<Vec<u8>> {
         obj @ Js::Obj(_) if truthy(get(obj, "valueOf").ok()?) => None,
         obj @ Js::Obj(fields) => match get(obj, "length").ok()? {
             Some(Js::Num(len)) => {
-                let n = if *len > 0.0 { len.trunc() } else { 0.0 };
-                // A length past the elements gives zero bytes, which no decrypted JSON survives.
-                if n > fields.len() as f64 {
-                    return None;
+                // `obj[i]` for each index below the length; a missing one is `undefined`, 0. A
+                // length no buffer can hold throws, which the caller's `try` swallows.
+                let n = if *len > 0.0 { len.trunc() as usize } else { 0 };
+                let mut bytes = Vec::new();
+                bytes.try_reserve_exact(n).ok()?;
+                bytes.resize(n, 0);
+                for (k, v) in fields {
+                    let text = String::from_utf16_lossy(k);
+                    let index = text.parse::<usize>().ok().filter(|i| i.to_string() == text);
+                    if let Some(slot) = index.and_then(|i| bytes.get_mut(i)) {
+                        *slot = to_uint8(Some(v));
+                    }
                 }
-                Some(
-                    (0..n as usize)
-                        .map(|i| to_uint8(get(obj, &i.to_string()).ok().flatten()))
-                        .collect(),
-                )
+                Some(bytes)
             }
             Some(_) => Some(Vec::new()),
             None => match (get(obj, "type").ok()?, get(obj, "data").ok()?) {
@@ -582,6 +670,7 @@ pub(crate) enum Thrown {
     Fs(FsError),
     Syntax(U16),
     Type(String),
+    Range(String),
     Error(String),
 }
 
@@ -647,7 +736,7 @@ fn entries(value: &Js) -> Vec<(U16, Js)> {
 
 /// `saveSecureSecrets(paths, secrets)`.
 pub(crate) fn save_secure_secrets(e: &impl Effects, secrets: &Js) -> Result<(), Thrown> {
-    let payload = json_stringify(secrets, 0);
+    let payload = json_stringify(secrets, 0)?;
     if e.keystore() {
         let encrypted = STANDARD.encode(e.encrypt(&payload).map_err(Thrown::Error)?);
         let file = Js::Obj(vec![
@@ -656,7 +745,7 @@ pub(crate) fn save_secure_secrets(e: &impl Effects, secrets: &Js) -> Result<(), 
             (units("payload"), Js::Str(units(&encrypted))),
         ]);
         return e
-            .write(File::Secure, &format!("{}\n", json_stringify(&file, 2)))
+            .write(File::Secure, &format!("{}\n", json_stringify(&file, 2)?))
             .map_err(Thrown::Fs);
     }
     if truthy(get(secrets, "aiApiKey")?) {
@@ -667,7 +756,7 @@ pub(crate) fn save_secure_secrets(e: &impl Effects, secrets: &Js) -> Result<(), 
     let stripped = object(entries(secrets).into_iter().chain([ai_empty()]).collect());
     e.write(
         File::Fallback,
-        &format!("{}\n", json_stringify(&stripped, 2)),
+        &format!("{}\n", json_stringify(&stripped, 2)?),
     )
     .map_err(Thrown::Fs)
 }
@@ -925,6 +1014,9 @@ pub fn secure_config_once(input: String) -> Result<serde_json::Value, String> {
         Err(Thrown::Type(m)) => {
             out.insert("error".into(), json!({"name": "TypeError", "message": m}))
         }
+        Err(Thrown::Range(m)) => {
+            out.insert("error".into(), json!({"name": "RangeError", "message": m}))
+        }
         Err(Thrown::Error(m)) => out.insert("error".into(), json!({"name": "Error", "message": m})),
     };
     out.insert("logs".into(), json!(*mem.logs.borrow()));
@@ -967,18 +1059,38 @@ mod tests {
         );
         assert_eq!(err("NaN"), "\"NaN\" is not valid JSON");
         let deep = format!("{}{}", "[".repeat(100_000), "]".repeat(100_000));
-        assert!(json_parse(&units(&deep)).is_ok());
+        let parsed = json_parse(&units(&deep)).unwrap_or(Js::Null);
+        assert_eq!(
+            json_stringify(&parsed.clone(), 0).map(|t| t.len()),
+            Ok(200_000)
+        );
+        let nested = |d: usize| json_parse(&units(&format!("{}{}", "[".repeat(d), "]".repeat(d))));
+        // The outer array is depth 0: 3885 nested arrays reach depth 3884.
+        let fails = |d: usize, indent| {
+            json_stringify(&nested(d).unwrap_or(Js::Null), indent)
+                == Err(Thrown::Range("Maximum call stack size exceeded".into()))
+        };
+        assert!(fails(3885, 2));
+        assert!(!fails(3885, 0));
+        assert!(!fails(3884, 2));
     }
 
     #[test]
     fn stringify_and_buffers_follow_js() {
         let v = json_parse(&units(r#"{"b":[1e21,-0,"\ud800\u0001"],"1":{}}"#)).unwrap_or(Js::Null);
         assert_eq!(
-            json_stringify(&v, 0),
+            json_stringify(&v, 0).unwrap_or_default(),
             r#"{"1":{},"b":[1e+21,0,"\ud800\u0001"]}"#
         );
         assert_eq!(base64_decode(&units("YW=Jj")), b"a");
         assert_eq!(string_to_number(&units(" 0x10 ")), 16.0);
+        assert_eq!(to_uint8(Some(&Js::Str(units("0x200000000000011")))), 32);
+        assert_eq!(
+            to_js_string(&json_parse(&units(r#"[[1,[]],null,[true]]"#)).unwrap_or(Js::Null)),
+            units("1,,,true")
+        );
+        let like = json_parse(&units(r#"{"length":4,"1":7,"01":9,"+2":9}"#)).unwrap_or(Js::Null);
+        assert_eq!(buffer_from(Some(&like)), Some(vec![0, 7, 0, 0]));
         assert_eq!(mask(&units("abcde")), units("••••••••bcde"));
     }
 }

@@ -17,6 +17,7 @@ pub mod notifications;
 pub mod ownership;
 pub mod prisma;
 pub mod reminders;
+pub mod secure_config;
 pub mod sqlite_compat;
 pub mod sudo;
 pub mod throttler;

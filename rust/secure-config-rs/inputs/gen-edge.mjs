@@ -45,6 +45,17 @@ for (const payload of [bytes, asStrings, bytes.map((b) => b + 256), { type: 'Buf
   { length: bytes.length + 0.5, ...Object.fromEntries(bytes.map((b, i) => [i, b])) }, { length: 3 }, { length: '2' }, { length: -1 }, { type: 'Buffer', data: 'x' }, { a: 1 }, 123, null, true, [], [[5]], bytes.map((b) => [b])]) {
   once({ keystore: 'available', secure: { text: JSON.stringify({ encryption: 'safeStorage', payload }) }, call: 'load' });
 }
+// Bytes past 2^53 given as radix strings (2^57 + 17 rounds once, to a byte of 32 = ' '), nested
+// arrays joined, missing array-like indexes (zero bytes), and lengths no buffer can hold.
+const spaced = [...Buffer.from(raw(Buffer.from('{"csrfSecret":"a b"}')), 'base64')];
+const big = 2n ** 57n + 17n;
+for (const payload of [...['0x' + big.toString(16), '0o' + big.toString(8), '0b' + big.toString(2)].map((x) => spaced.map((b) => (b === 32 ? x : b))),
+  spaced.map((b) => [[b]]), spaced.map((b) => [String(b), []]), { length: spaced.length + 2, ...Object.fromEntries(spaced.map((b, i) => [i, b])) }, { length: 2 ** 53 }, { length: 1e300 }]) {
+  once({ keystore: 'available', secure: { text: JSON.stringify({ encryption: 'safeStorage', payload }) }, call: 'load' });
+}
+// A deep value in the fallback file: JSON.stringify with an indent runs out of stack (RangeError)
+// far past the depth where V8 does (about 3000); shallow ones save.
+for (const d of [100, 10000]) once({ keystore: 'unavailable', fallback: { text: `{"csrfSecret":${'['.repeat(d)}${']'.repeat(d)},"totpEncryptionKey":"t"}` }, call: 'load' });
 // The file itself: other encryption values, bad JSON, wrong shapes (all fall through).
 for (const text of ['', 'null', '[]', '"x"', '1', '{', '{"encryption":"safeStorage"}', '{"encryption":"plaintext-fallback","payload":"x"}', '{"encryption":"SafeStorage","payload":"' + good + '"}',
   '{"encryption":"safeStorage","payload":"' + good + '","encryption":"none"}', '\ufeff' + secureFile(good).text, '{"encryption":"safeStorage","payload":"bm90IGZha2U="}']) {

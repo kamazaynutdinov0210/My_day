@@ -85,6 +85,19 @@ None — grilling rounds 1 and 2 are settled (ADR-001 … ADR-018).
 
 ## Claims
 
+claimed by side session "ai-config port" 2026-12-24 17:10 — Wave 1
+`apps/desktop/src/storage.ts` (397 lines; database metadata, storage info, backups: create, list, verify, restore, prune;
+SQLite file check, link-entry guard). Paths: `rust/storage-rs/`, `rust/app/src/units/storage.rs`, one `pub mod` line, a new
+shim `apps/desktop/src/storage.bridge.ts` (deleted at cut-over). End state: scaffold (user choice). State: claimed, in progress.
+
+claimed by side session "rust-port wave1 types" 2026-12-24 18:08 — Wave 1
+`packages/types/src/note.ts` (43 lines; 4 interfaces). Paths: `rust/app/src/units/types/note.rs`, one `pub mod`
+line and one sample in `types/mod.rs`. End state: serde wire types, as `task.ts`.
+State 2026-12-24: DONE (no gate: types only). `Note`, `CreateNoteInput`, `UpdateNoteInput`, `NoteFilterParams`,
+proven by `types::ts_check`; `Note` serializes keys in the original's order (Prisma columns, then `tagIds`, as
+`notes.service.ts` sends). Tests: `cargo test` 135 passed, 2 ignored; clippy `-D warnings` and build clean (MSVC);
+replay 344/344 (fallback 100%). No fresh-agent review. Claim released.
+
 claimed by side session "rust-port wave1 types" 2026-12-24 01:59 — Wave 1
 `packages/types/src/tag.ts` (14 lines; 2 interfaces). Paths: `rust/app/src/units/types/tag.rs`, one `pub mod`
 line in `types/mod.rs`. End state: serde wire types, as `task.ts`.
@@ -119,7 +132,21 @@ claimed by side session "ai-config port" 2026-12-24 — Wave 1
 `apps/desktop/src/secure-config.ts` (115 lines; `saveSecureSecrets`, `loadOrCreateSecureSecrets`, `maskApiKey`: per-install
 secrets under Electron `safeStorage`/DPAPI, plaintext fallback F-D5). Paths: `rust/secure-config-rs/`,
 `rust/app/src/units/secure_config.rs`, one `pub mod` line, a new shim `apps/desktop/src/secure-config.bridge.ts` (deleted at
-cut-over). End state: scaffold (user choice). State: claimed, in progress.
+cut-over). End state: scaffold (user choice).
+State: DONE 2026-12-24. Gate passed, exact: 926/926 cases, held-out 79 fresh + 100 perturbed; size 955 lines (4.6x of 208
+before gate's 50-line allowance) allowed up to 4.5x by ADR-033 (user decision). The port reproduces V8's `JSON.parse`
+SyntaxError texts, `Buffer.from` on any payload value, the spreads, and `JSON.stringify` (iterative, with Electron 45's
+indented `RangeError` depth 3884); `Clone`, `Drop` and `join` loop. `rust/app/src/units/secure_config.rs` compiles the
+port: `Live` effects are the settings files (Node fs errors), the keystore as Chromium OSCrypt (`<userData>\Local State`
+`os_crypt.encrypted_key` = DPAPI-sealed AES-256 key; `v10` + nonce + AES-GCM; legacy data by DPAPI), `ring` for AES and
+random. New deps in rust/app: `ring` 0.17 (already in the lockfile via rustls) and `windows-sys` 0.61 features
+`Win32_Foundation`, `Win32_Security_Cryptography` (Windows only); the first `unsafe` in rust/app (DPAPI calls, SAFETY
+comments). Checked against Electron 45.7.0 (cached official zip, scratch `userData`): two-way encrypt/decrypt, a key made
+by Rust, and how each damaged `Local State` is settled (`local_state_is_settled_as_electron_45_does`). `userData` is
+`%APPDATA%\@my-day\desktop` in every packaged build. Fresh review: deep nesting, hex `ToNumber`, array-like lengths,
+Local State recovery, read errors, DPAPI empty blob and stderr were fixed with cases or tests; documented differences: no
+keystore where Electron would use an unsaved key (`Local State` root or `os_crypt` not an object; accepted by the user 2026-12-24, ADR-034), per-`Live` key,
+`errno`/`path` not on fs errors, no keystore off Windows. Tests: rust/app `cargo test` 133 passed, 2 ignored. Claim released.
 
 claimed by side session "ai-config port" 2026-12-23 16:30 — Wave 1
 `apps/api/src/common/transforms.ts` (7 lines; `toArray`) and `apps/api/src/common/validation.ts` (24 lines;

@@ -1,4 +1,4 @@
-//! Rust wire types for `packages/types/src/{common,enums,project,tag,task}.ts`.
+//! Rust wire types for `packages/types/src/{common,enums,note,project,tag,task}.ts`.
 //!
 //! The TS files hold only interfaces and `as const` arrays (no functions), so there is nothing to
 //! bridge or record. These types serialize to the same JSON the TS types describe, and the tests
@@ -14,6 +14,7 @@
 
 pub mod common;
 pub mod enums;
+pub mod note;
 pub mod project;
 pub mod tag;
 pub mod task;
@@ -85,6 +86,7 @@ pub(crate) mod ts_check {
             "TaskPriority" => "LOW".into(),
             "RecurrenceFrequency" => "NONE".into(),
             "ProjectStatus" => "PLANNING".into(),
+            "NoteType" => "NOTE".into(),
             "ProjectMemberRole" => "OWNER".into(),
             other => panic!("no sample for TS type {other}"),
         }

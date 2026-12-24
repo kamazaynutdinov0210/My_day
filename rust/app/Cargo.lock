@@ -1214,6 +1214,7 @@ dependencies = [
  "indexmap",
  "jiff",
  "reqwest",
+ "ring",
  "serde",
  "serde_json",
  "sha1",
@@ -1222,6 +1223,7 @@ dependencies = [
  "tokio",
  "tower",
  "url",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
