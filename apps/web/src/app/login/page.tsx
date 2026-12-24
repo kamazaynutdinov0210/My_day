@@ -84,18 +84,20 @@ function GoogleIcon() {
 
 /* ─── Field ───────────────────────────────────────────── */
 function Field({
-  label, type, value, onChange, autoComplete, error, hint, showToggle,
+  label, type, value, onChange, autoComplete, error, hint, showToggle, ariaLabel,
 }: {
   label: string; type: string; value: string;
   onChange: (v: string) => void;
   autoComplete?: string; error?: string; hint?: string; showToggle?: boolean;
+  /** Accessible name when the visible label is rendered outside the field. */
+  ariaLabel?: string;
 }) {
   const { t } = useI18n();
   const [show, setShow] = useState(false);
   const inputType = showToggle ? (show ? "text" : "password") : type;
   return (
     <label className="flex flex-col gap-1.5 text-sm">
-      <span className="font-medium text-muted">{label}</span>
+      {label && <span className="font-medium text-muted">{label}</span>}
       <div className="relative">
         <input
           className={cn(
@@ -109,6 +111,7 @@ function Field({
           autoComplete={autoComplete}
           required
           aria-invalid={Boolean(error)}
+          aria-label={label ? undefined : ariaLabel}
           onChange={(e) => onChange(e.target.value)}
         />
         {showToggle && (
@@ -467,6 +470,7 @@ export default function LoginPage() {
                 <Field
                   label=""
                   type="password"
+                  ariaLabel={t("auth.password")}
                   value={form.password}
                   onChange={(v) => setForm({ ...form, password: v })}
                   autoComplete={mode === "login" ? "current-password" : "new-password"}

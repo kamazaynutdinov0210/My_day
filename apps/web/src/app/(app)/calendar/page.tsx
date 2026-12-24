@@ -16,7 +16,7 @@ import {
   type DragStartEvent,
 } from "@dnd-kit/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import { api } from "@/lib/api";
 import { useI18n, type MessageKey } from "@/lib/i18n";
 import { formatTime, minutesOfDay, zonedLocalToUtc, zonedYmd } from "@/lib/time";
@@ -24,6 +24,8 @@ import { formatTime, minutesOfDay, zonedLocalToUtc, zonedYmd } from "@/lib/time"
 type View = "month" | "week" | "agenda";
 
 const eventKey = (e: CalendarEvent) => `${e.id}:${e.occurrenceStartAt ?? e.startAt}`;
+
+const STAGING_KEYS = new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Home", "End", "PageUp", "PageDown"]);
 
 function DraggableEvent({
   event,
@@ -44,6 +46,8 @@ function DraggableEvent({
     id: eventKey(event),
     data: { event },
   });
+  const [pendingMove, setPendingMove] = useState("");
+  const keyboardPick = useRef(false);
   return (
     <li ref={setNodeRef} className={cn(className, isDragging && "opacity-40")}>
       <div
@@ -56,12 +60,40 @@ function DraggableEvent({
       {onMove && moveOptions && moveOptions.length > 0 && (
         <select
           aria-label={`${moveLabel ?? ""} ${event.title}`}
-          value=""
+          value={pendingMove}
           onChange={(ev) => {
-            if (ev.target.value) onMove(ev.target.value);
+            const target = ev.target.value;
+            // Arrow keys / type-ahead on a closed <select> fire `change` per key
+            // press: only stage the day then, and commit on Enter.
+            if (keyboardPick.current) {
+              keyboardPick.current = false;
+              setPendingMove(target);
+              return;
+            }
+            setPendingMove("");
+            if (target) onMove(target);
           }}
-          onPointerDown={(ev) => ev.stopPropagation()}
-          onKeyDown={(ev) => ev.stopPropagation()}
+          onPointerDown={(ev) => {
+            keyboardPick.current = false;
+            ev.stopPropagation();
+          }}
+          onKeyDown={(ev) => {
+            ev.stopPropagation();
+            if (ev.key === "Enter" && pendingMove) {
+              ev.preventDefault();
+              const target = pendingMove;
+              setPendingMove("");
+              onMove(target);
+              return;
+            }
+            // Alt+Arrow opens the option list, where a pick commits directly.
+            keyboardPick.current =
+              !ev.altKey && (STAGING_KEYS.has(ev.key) || (ev.key.length === 1 && ev.key !== " "));
+          }}
+          onBlur={() => {
+            keyboardPick.current = false;
+            setPendingMove("");
+          }}
           className="mt-1 h-6 w-full cursor-pointer rounded-[3px] border border-line bg-input px-1 text-[10.5px] text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
         >
           <option value="">{moveLabel}</option>
@@ -526,7 +558,7 @@ export default function CalendarPage() {
                               ? "flex h-6 w-6 items-center justify-center rounded-full bg-btn font-semibold text-btn-fg"
                               : inMonth
                                 ? "font-medium text-fg"
-                                : "text-muted/50",
+                                : "text-muted",
                           )}
                         >
                           {Number(day.slice(8))}
@@ -565,9 +597,16 @@ export default function CalendarPage() {
               </div>
             </section>
           ) : (
-            <ul className="space-y-2" aria-label={t("calendar.title")}>
-              {eventList.map(renderItem)}
-            </ul>
+            <>
+              {!events.isPending && !events.isError && eventList.length === 0 && (
+                <p className="rounded-lg border border-dashed border-line px-4 py-6 text-center text-sm text-muted">
+                  {t("calendar.agendaEmpty")}
+                </p>
+              )}
+              <ul className="space-y-2" aria-label={t("calendar.title")}>
+                {eventList.map(renderItem)}
+              </ul>
+            </>
           )}
         </div>
         <DragOverlay dropAnimation={null}>

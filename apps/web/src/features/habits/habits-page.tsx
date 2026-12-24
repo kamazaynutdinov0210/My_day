@@ -3,7 +3,7 @@
 import type { Habit, HabitCellStatus } from "@my-day/types";
 import { Button, Skeleton, StateMessage, cn } from "@my-day/ui";
 import { Check, ChevronLeft, ChevronRight, Pencil, Plus, Repeat } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import { useHabitsUi } from "@/stores/habits";
 import { useClearHabitLog, useHabitMatrix, useHabitStats, useHabits, useSetHabitLog } from "./queries";
@@ -12,6 +12,7 @@ import { HabitTrendChart } from "./components/trend-chart";
 import { HabitRankedLists } from "./components/ranked-lists";
 import { HabitDrawer } from "./components/habit-drawer";
 import { StarterPrompt } from "./components/starter-prompt";
+import { habitGlyph } from "./habit-glyph";
 
 const WEEKDAY_LETTERS = ["S", "M", "T", "W", "T", "F", "S"] as const;
 
@@ -46,10 +47,11 @@ export function HabitsPage() {
 
   // First-visit starter prompt: show once when the user has zero habits.
   const hasZeroHabits = habits.data !== undefined && habits.data.length === 0;
-  if (hasZeroHabits && !firstVisitChecked) {
+  useEffect(() => {
+    if (!hasZeroHabits || firstVisitChecked) return;
     setFirstVisitChecked(true);
     setStarterOpen(true);
-  }
+  }, [hasZeroHabits, firstVisitChecked, setStarterOpen]);
 
   const cellsByKey = useMemo(() => {
     const map = new Map<string, HabitCellStatus>();
@@ -185,15 +187,15 @@ export function HabitsPage() {
                           <span className="flex items-center gap-2">
                             <span
                               className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-[11px]"
-                              style={{ backgroundColor: `${habit.color}22`, color: habit.color }}
+                              style={{ backgroundColor: `${habit.color}33` }}
                               aria-hidden="true"
                             >
-                              {habit.icon || "•"}
+                              {habitGlyph(habit.icon)}
                             </span>
                             <span className="truncate font-medium text-fg">{habit.name}</span>
                             <button
                               type="button"
-                              className="ml-auto shrink-0 cursor-pointer rounded-md p-1 text-muted transition-colors hover:bg-hover hover:text-fg"
+                              className="ml-auto shrink-0 cursor-pointer rounded-md p-[5px] text-muted transition-colors hover:bg-hover hover:text-fg"
                               aria-label={`${t("habits.edit")}: ${habit.name}`}
                               onClick={() => setEditing(habit)}
                             >
@@ -254,23 +256,23 @@ export function HabitsPage() {
           {/* Legend */}
           <div className="flex flex-wrap items-center gap-4 text-xs text-muted" aria-label={t("habits.title")}>
             <span className="flex items-center gap-1.5">
-              <span className="inline-flex h-4 w-4 items-center justify-center rounded border border-transparent bg-btn text-btn-fg"><Check className="h-3 w-3" aria-hidden /></span>
+              <span aria-hidden="true" className="inline-flex h-4 w-4 items-center justify-center rounded border border-transparent bg-btn text-btn-fg"><Check className="h-3 w-3" aria-hidden /></span>
               {t("habits.legendCompleted")}
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="inline-flex h-4 w-4 rounded border border-bad/40 bg-bad/10" />
+              <span aria-hidden="true" className="inline-flex h-4 w-4 rounded border border-bad/40 bg-bad/10" />
               {t("habits.legendMissed")}
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="inline-flex h-4 w-4 rounded border-2 border-accent-strong bg-accent/10" />
+              <span aria-hidden="true" className="inline-flex h-4 w-4 rounded border-2 border-accent-strong bg-accent/10" />
               {t("habits.legendDue")}
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="inline-flex h-4 w-4 rounded border border-line/40 bg-elevated/40" />
+              <span aria-hidden="true" className="inline-flex h-4 w-4 rounded border border-line/40 bg-elevated/40" />
               {t("habits.legendUpcoming")}
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="inline-flex h-4 w-4 items-center justify-center text-muted/30">·</span>
+              <span aria-hidden="true" className="inline-flex h-4 w-4 items-center justify-center text-muted/30">·</span>
               {t("habits.legendNotScheduled")}
             </span>
           </div>

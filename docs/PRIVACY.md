@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Version:** 1.0 — December 14, 2026
+**Version:** 1.1 — December 23, 2026
 **Applies to:** My Day desktop (Windows) and the local-first web build.
 
 The same policy is available in the app (Privacy Policy page, Russian / English
@@ -53,6 +53,12 @@ included, but personal productivity data is).
   confirmation).
 - To erase everything, delete the data folder (e.g. `%LOCALAPPDATA%\MyDay`).
 - Uninstalling the app keeps the data folder until you delete it yourself.
+
+## Support
+
+Questions and bug reports: <https://github.com/kamazaynutdinov0210/My_day/issues> (requires a
+GitHub account). Issues there are public: do not post personal data,
+passwords, keys or backup files.
 
 ## Server deployments
 

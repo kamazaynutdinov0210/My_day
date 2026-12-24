@@ -28,7 +28,7 @@ export const LEGAL: Record<LegalKind, Record<Locale, LegalDocument>> = {
   privacy: {
     ru: {
       title: "Политика конфиденциальности",
-      updatedLabel: "Обновлено 14 декабря 2026 г.",
+      updatedLabel: "Обновлено 23 декабря 2026 г.",
       intro:
         "My Day — локальное приложение. По умолчанию оно не собирает, не получает и не хранит ваши данные на чужих серверах. Эта страница объясняет, какие данные остаются на вашем компьютере и что происходит при необязательном использовании ИИ.",
       sections: [
@@ -74,12 +74,19 @@ export const LEGAL: Record<LegalKind, Record<Locale, LegalDocument>> = {
             "Актуальная редакция всегда доступна на этой странице вместе с датой обновления. Если вы используете серверную (не локальную) версию, оператором данных является владелец этого сервера, а не разработчик приложения.",
           ],
         },
+        {
+          title: "Поддержка",
+          paragraphs: [
+            "Вопросы и сообщения об ошибках: github.com/kamazaynutdinov0210/My_day/issues (нужен аккаунт GitHub).",
+            "Обращения там публичны. Не публикуйте личные данные, пароли, ключи и файлы резервных копий.",
+          ],
+        },
       ],
       back: "Вернуться в приложение",
     },
     en: {
       title: "Privacy Policy",
-      updatedLabel: "Updated December 14, 2026",
+      updatedLabel: "Updated December 23, 2026",
       intro:
         "My Day is a local application. By default it does not collect, receive or store your data on anyone else's servers. This page explains what stays on your computer and what happens when you optionally use AI.",
       sections: [
@@ -125,12 +132,19 @@ export const LEGAL: Record<LegalKind, Record<Locale, LegalDocument>> = {
             "The current version is always available on this page together with its update date. If you use a hosted (non-local) deployment, the operator of that server — not the app's author — is the data controller.",
           ],
         },
+        {
+          title: "Support",
+          paragraphs: [
+            "Questions and bug reports: github.com/kamazaynutdinov0210/My_day/issues (requires a GitHub account).",
+            "Issues there are public. Do not post personal data, passwords, keys or backup files.",
+          ],
+        },
       ],
       back: "Back to the app",
     },
     uz: {
       title: "Maxfiylik siyosati",
-      updatedLabel: "2026-yil 14-dekabrda yangilandi",
+      updatedLabel: "2026-yil 23-dekabrda yangilandi",
       intro:
         "My Day — bu lokal dastur. Standart holatda u sizning ma'lumotlaringizni boshqa serverlarda to'plamaydi, olmaydi va saqlamaydi. Bu sahifa qanday ma'lumotlar kompyuteringizda qolishini va ixtiyoriy AI ishlatilganda nima sodir bo'lishini tushuntiradi.",
       sections: [
@@ -176,6 +190,13 @@ export const LEGAL: Record<LegalKind, Record<Locale, LegalDocument>> = {
             "Joriy tahrir har doim shu sahifada yangilanish sanasi bilan birga mavjud. Agar server (lokal bo'lmagan) versiyadan foydalansangiz, ma'lumotlar operatori — dastur muallifi emas, o'sha server egasi.",
           ],
         },
+        {
+          title: "Yordam",
+          paragraphs: [
+            "Savollar va xatolar haqida xabarlar: github.com/kamazaynutdinov0210/My_day/issues (GitHub akkaunti kerak).",
+            "U yerdagi murojaatlar hammaga ochiq. Shaxsiy ma'lumotlar, parollar, kalitlar va zaxira nusxa fayllarini joylamang.",
+          ],
+        },
       ],
       back: "Ilovaga qaytish",
     },
@@ -183,7 +204,7 @@ export const LEGAL: Record<LegalKind, Record<Locale, LegalDocument>> = {
   terms: {
     ru: {
       title: "Условия использования",
-      updatedLabel: "Обновлено 14 декабря 2026 г.",
+      updatedLabel: "Обновлено 23 декабря 2026 г.",
       intro:
         "Это краткие и понятные условия использования My Day. Пользуясь приложением, вы соглашаетесь с ними. Если вы не согласны — не используйте приложение.",
       sections: [
@@ -218,12 +239,26 @@ export const LEGAL: Record<LegalKind, Record<Locale, LegalDocument>> = {
             "Обновления устанавливаются вами вручную; перед миграцией базы приложение создаёт резервную копию. Актуальная редакция условий всегда доступна на этой странице вместе с датой обновления.",
           ],
         },
+        {
+          title: "Лицензия",
+          paragraphs: [
+            "Приложение бесплатно для личного и служебного использования. Все права на My Day сохраняются за автором: копировать, изменять, распространять или продавать приложение либо его исходный код без письменного разрешения нельзя.",
+            "Сторонние компоненты распространяются по собственным лицензиям.",
+          ],
+        },
+        {
+          title: "Поддержка",
+          paragraphs: [
+            "Вопросы и сообщения об ошибках: github.com/kamazaynutdinov0210/My_day/issues (нужен аккаунт GitHub).",
+            "Обращения там публичны. Не публикуйте личные данные, пароли, ключи и файлы резервных копий.",
+          ],
+        },
       ],
       back: "Вернуться в приложение",
     },
     en: {
       title: "Terms of Use",
-      updatedLabel: "Updated December 14, 2026",
+      updatedLabel: "Updated December 23, 2026",
       intro:
         "These are short, plain-language terms for using My Day. By using the app you agree to them. If you do not agree, please do not use the app.",
       sections: [
@@ -258,12 +293,26 @@ export const LEGAL: Record<LegalKind, Record<Locale, LegalDocument>> = {
             "Updates are installed manually by you; the app takes a backup before database migrations. The current version of these terms is always available on this page with its update date.",
           ],
         },
+        {
+          title: "Licence",
+          paragraphs: [
+            "The app is free to use for personal and business purposes. All rights in My Day are reserved by its author: you may not copy, modify, redistribute or sell the app or its source code without written permission.",
+            "Third-party components are covered by their own licences.",
+          ],
+        },
+        {
+          title: "Support",
+          paragraphs: [
+            "Questions and bug reports: github.com/kamazaynutdinov0210/My_day/issues (requires a GitHub account).",
+            "Issues there are public. Do not post personal data, passwords, keys or backup files.",
+          ],
+        },
       ],
       back: "Back to the app",
     },
     uz: {
       title: "Foydalanish shartlari",
-      updatedLabel: "2026-yil 14-dekabrda yangilandi",
+      updatedLabel: "2026-yil 23-dekabrda yangilandi",
       intro:
         "Bu My Day dan foydalanish uchun qisqa va tushunarli shartlar. Ilovadan foydalanib, siz ularga rozilik bildirasiz. Agar rozi bo'lmasangiz, ilovadan foydalanmang.",
       sections: [
@@ -296,6 +345,20 @@ export const LEGAL: Record<LegalKind, Record<Locale, LegalDocument>> = {
           title: "Yangilanishlar va shartlar o'zgarishi",
           paragraphs: [
             "Yangilanishlarni siz qo'lda o'rnatasiz; ma'lumotlar bazasi migratsiyasidan oldin ilova zaxira nusxa oladi. Ushbu shartlarning joriy tahriri har doim shu sahifada yangilanish sanasi bilan mavjud.",
+          ],
+        },
+        {
+          title: "Litsenziya",
+          paragraphs: [
+            "Ilovadan shaxsiy va ish maqsadlarida bepul foydalanish mumkin. My Day ga bo'lgan barcha huquqlar muallifga tegishli: ilovani yoki uning manba kodini yozma ruxsatsiz nusxalash, o'zgartirish, tarqatish yoki sotish mumkin emas.",
+            "Uchinchi tomon komponentlari o'z litsenziyalari asosida tarqatiladi.",
+          ],
+        },
+        {
+          title: "Yordam",
+          paragraphs: [
+            "Savollar va xatolar haqida xabarlar: github.com/kamazaynutdinov0210/My_day/issues (GitHub akkaunti kerak).",
+            "U yerdagi murojaatlar hammaga ochiq. Shaxsiy ma'lumotlar, parollar, kalitlar va zaxira nusxa fayllarini joylamang.",
           ],
         },
       ],

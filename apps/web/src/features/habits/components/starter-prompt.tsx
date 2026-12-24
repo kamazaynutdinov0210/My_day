@@ -1,9 +1,13 @@
 "use client";
 
 import { Button } from "@my-day/ui";
+import { useRef } from "react";
+import { createPortal } from "react-dom";
 import { useI18n } from "@/lib/i18n";
+import { useModalFocus } from "@/lib/use-modal-focus";
 import { useHabitsUi } from "@/stores/habits";
 import { useCreateHabit } from "../queries";
+import { habitGlyph } from "../habit-glyph";
 
 const STARTERS = [
   { name: "Wake up 06:00", icon: "☀", color: "#f59e0b", reminderTime: "06:00" },
@@ -20,6 +24,8 @@ export function StarterPrompt() {
   const { t } = useI18n();
   const setStarterOpen = useHabitsUi((s) => s.setStarterOpen);
   const create = useCreateHabit();
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useModalFocus(dialogRef, true, () => setStarterOpen(false));
 
   const accept = async () => {
     for (const s of STARTERS) {
@@ -34,10 +40,11 @@ export function StarterPrompt() {
     setStarterOpen(false);
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={t("habits.starterTitle")}>
-      <button type="button" className="absolute inset-0 bg-black/40" aria-label={t("habits.cancel")} onClick={() => setStarterOpen(false)} />
-      <div className="relative w-full max-w-md rounded-lg border border-line bg-card p-6">
+  // Portal: see HabitDrawer. The page wrapper's transform would shrink this overlay.
+  return createPortal(
+    <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={t("habits.starterTitle")}>
+      <button type="button" tabIndex={-1} className="absolute inset-0 bg-black/60" aria-label={t("habits.cancel")} onClick={() => setStarterOpen(false)} />
+      <div className="relative w-full max-w-md rounded-lg border border-line bg-card p-6 shadow-dialog">
         <h2 className="mb-2 text-lg font-semibold">{t("habits.starterTitle")}</h2>
         <p className="mb-4 text-sm text-muted">{t("habits.starterHint")}</p>
         <ul className="mb-5 grid grid-cols-2 gap-2 text-sm">
@@ -45,10 +52,10 @@ export function StarterPrompt() {
             <li key={s.name} className="flex items-center gap-2">
               <span
                 className="inline-flex h-6 w-6 items-center justify-center rounded text-xs"
-                style={{ backgroundColor: `${s.color}22`, color: s.color }}
+                style={{ backgroundColor: `${s.color}33` }}
                 aria-hidden="true"
               >
-                {s.icon}
+                {habitGlyph(s.icon)}
               </span>
               <span className="truncate">{s.name}</span>
             </li>
@@ -63,6 +70,7 @@ export function StarterPrompt() {
           </Button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

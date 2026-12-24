@@ -13,6 +13,7 @@ const CHANNELS: ReminderChannel[] = ["BROWSER", "EMAIL", "TELEGRAM"];
 
 const STATUS_TONE: Record<ReminderStatus, "accent" | "good" | "muted" | "bad"> = {
   SCHEDULED: "accent",
+  PROCESSING: "accent",
   SENT: "good",
   DISMISSED: "muted",
   FAILED: "bad",

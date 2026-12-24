@@ -406,7 +406,20 @@ function registerIpc(): void {
   });
 }
 
-function createWindow(origin: string): BrowserWindow {
+// Shown immediately while the local API/web processes and SQLite migrations
+// come up, so the app window is visible in well under a second.
+const SPLASH_HTML = `<!doctype html><html><head><meta charset="utf-8"><title>My Day</title>
+<style>
+html,body{height:100%;margin:0;background:#0b1220;color:#e6edf7;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+body{display:flex;align-items:center;justify-content:center}
+.box{display:flex;flex-direction:column;align-items:center;gap:18px}
+.brand{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:600;letter-spacing:-.02em}
+.icon{width:34px;height:34px;border-radius:8px;background:#e0a458;display:flex;align-items:center;justify-content:center;color:#0b1220;font-size:18px}
+.spinner{width:22px;height:22px;border:2px solid #2a3648;border-top-color:#e0a458;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style></head><body><div class="box"><div class="brand"><span class="icon">☀</span><span>My Day</span></div><div class="spinner" role="status" aria-label="Starting"></div></div></body></html>`;
+
+function createWindow(origin?: string): BrowserWindow {
   const win = new BrowserWindow({
     width: 1320,
     height: 860,
@@ -422,6 +435,7 @@ function createWindow(origin: string): BrowserWindow {
       nodeIntegration: false,
       sandbox: true,
       webSecurity: true,
+      backgroundThrottling: false,
     },
   });
   mainWindow = win;
@@ -436,12 +450,12 @@ function createWindow(origin: string): BrowserWindow {
   ses.setDevicePermissionHandler(() => false);
   win.webContents.on('will-attach-webview', (event) => event.preventDefault());
   win.webContents.on('will-navigate', (event, url) => {
-    if (!isAllowedAppNavigation(url, origin)) event.preventDefault();
+    if (!isAllowedAppNavigation(url, currentOrigin)) event.preventDefault();
   });
   win.on('closed', () => {
     if (mainWindow === win) mainWindow = null;
   });
-  void win.loadURL(origin);
+  void win.loadURL(origin ?? `data:text/html;charset=utf-8,${encodeURIComponent(SPLASH_HTML)}`);
   return win;
 }
 
@@ -451,6 +465,7 @@ async function boot(): Promise<void> {
   paths = ensureDataDir(dataDir, appVersion());
   services = new DesktopServices(layout, paths, appVersion());
   registerIpc();
+  const win = createWindow();
 
   try {
     try {
@@ -479,7 +494,7 @@ async function boot(): Promise<void> {
     app.quit();
     return;
   }
-  createWindow(currentOrigin);
+  if (!win.isDestroyed()) void win.loadURL(currentOrigin);
 }
 
 const gotLock = app.requestSingleInstanceLock();

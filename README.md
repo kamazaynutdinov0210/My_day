@@ -51,6 +51,9 @@ Get the latest Windows build from the **free download page** or the **GitHub Rel
 - Download page (GitHub Pages): <https://kamazaynutdinov0210.github.io/My_day/>
 - Releases page: <https://github.com/kamazaynutdinov0210/My_day/releases/latest>
 
+> [!NOTE]
+> **Nothing is published yet.** Both links start working with the first public release.
+
 Two artifacts are published for each release:
 
 - `My-Day-Setup-x64.exe` — NSIS installer (recommended).
@@ -71,7 +74,7 @@ The app is **unsigned**, so Windows SmartScreen shows *"Windows protected your P
 |---|---|
 | Operating system | Windows 10 (1809+) or Windows 11, **64-bit** |
 | Administrator rights | Not required (per-user install) |
-| Disk space | About **1.6 GB** for the installed app, plus space for your data, attachments and backups — keep at least **2 GB** free |
+| Disk space | About **650 MB** for the installed app, plus space for your data, attachments and backups — keep at least **1 GB** free |
 | Internet | Not required. Only needed if *you* enable the optional online AI provider |
 
 ### Option A — Installer (recommended)
@@ -84,7 +87,7 @@ The app is **unsigned**, so Windows SmartScreen shows *"Windows protected your P
    Get-FileHash .\My-Day-Setup-x64.exe -Algorithm SHA256
    ```
 
-   Compare it with the hash in the table below.
+   Compare it with the hash in `SHA256SUMS.txt`.
 
 3. Double-click the installer and follow the wizard. You can change the install folder if you wish; shortcuts for **My Day** are created on the Desktop and in the Start Menu.
 
@@ -164,12 +167,7 @@ Use **Windows Settings → Apps → My Day → Uninstall** (or the *Uninstall My
 
 ## 🧾 Release files & SHA-256
 
-Build artifacts are generated locally (they are `.gitignore`d — too large for Git) by `node apps/desktop/scripts/package-win.mjs`. For this v0.1.0 release:
-
-| Artifact | Size | SHA-256 |
-|---|---:|---|
-| `My-Day-Setup-x64.exe` (NSIS installer) | 436,559,099 bytes (416.3 MB) | `AE58A2950B083BC8FEB35EC708F406F1CBECCF7DF1CF4928E1BD589CB1213C73` |
-| `My-Day-Portable-x64.exe` (portable) | 238,301,462 bytes (227.3 MB) | `0AB7850D3FBC01AF5048345A1DF9AE48DB549072CDF0296062ED8783AF79378C` |
+Each GitHub Release carries the installer, the portable build and `SHA256SUMS.txt`. Local builds (`node apps/desktop/scripts/package-win.mjs`) are `.gitignore`d. Sizes and hashes of the unpublished v0.1.0 build are in [`docs/FINAL_RELEASE_AUDIT.md`](docs/FINAL_RELEASE_AUDIT.md).
 
 Verify any copy you receive:
 
@@ -212,7 +210,7 @@ The installer is unsigned in this release. Click **More info → Run anyway**. O
 <details>
 <summary><strong>First launch is slow / nothing happens for a while</strong></summary>
 
-Windows Defender often scans each bundled file on first run (the portable build also unpacks ~1.6 GB). Wait a few minutes without clicking repeatedly. Later launches are fast. If the app truly won't start, check the logs folder: `%LOCALAPPDATA%\MyDay\Data\logs\`.
+Windows Defender often scans each bundled file on first run (the portable build also unpacks ~650 MB). Wait a few minutes without clicking repeatedly. Later launches are fast. If the app truly won't start, check the logs folder: `%LOCALAPPDATA%\MyDay\Data\logs\`.
 
 </details>
 
@@ -273,15 +271,23 @@ $env:MYDAY_EXE = "$env:LOCALAPPDATA\Programs\My Day\My Day.exe"
 node apps/desktop/scripts/verify-packaged-e2e.mjs
 ```
 
+Measure startup time (reports only, unless you pass a limit):
+
+```powershell
+node apps/desktop/scripts/measure-startup.mjs --runs 5 --max-ms 3000
+```
+
 More: [`docs/TESTING.md`](docs/TESTING.md) · [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md)
 
 ### Cutting a release
 
-1. Update the version in `apps/desktop/package.json` (and the README badge) if needed.
-2. Commit and push to `main`.
-3. Create and push a tag: `git tag v0.1.1 && git push origin v0.1.1`.
-4. The `Release` workflow (`.github/workflows/release.yml`) builds the installer and portable .exe on Windows, generates `SHA256SUMS.txt`, and publishes them to a GitHub Release with auto-generated notes.
-5. The `Pages` workflow (`.github/workflows/pages.yml`) keeps the download page at <https://kamazaynutdinov0210.github.io/My_day/> in sync with `main`.
+Follow [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md). In short:
+
+1. Set the version in `apps/desktop/package.json` and rename `Unreleased` in `CHANGELOG.md` to `<version> — <date>`.
+2. Commit, push to `main`, wait for CI, then push a matching tag, e.g. `v0.2.0`.
+3. The `Release` workflow stops if the tag, version and changelog disagree. It audits the dependencies, builds both files, runs the packaged-app verifier and creates a **draft** release. Users cannot see a draft.
+4. Test the draft's installer on a clean machine, then press **Publish** on GitHub.
+5. Run the `Pages` workflow by hand to update the download page. It never runs on its own, so the page cannot go live before its downloads exist.
 
 No server, database, or paid hosting is provisioned — the app runs locally on each user's machine.
 
@@ -359,7 +365,7 @@ Desktop architecture in one paragraph: the Electron shell spawns the bundled Nod
 - **First launch can be slow** while antivirus scans the bundled runtime.
 - **AI needs your own provider key + network** for provider answers; local proposals work offline, and failures are reported honestly.
 - **Integrations disabled in desktop mode** — providers show *Disabled*; nothing fakes a connection.
-- **Dev-only audit findings** remain in build tooling (`tar`/`glob`/`minimatch`/`terser` via electron-builder/Nest CLI); the shipped runtime (Electron 45.7, Nest, Next, Prisma) had no advisories in the release audit.
+- **Dev-only audit findings** — 6 moderate advisories remain in build tooling (`glob`, `minimatch`). Production dependencies have none (checked December 23, 2026).
 
 ---
 
@@ -381,4 +387,8 @@ Desktop architecture in one paragraph: the Electron shell spawns the bundled Nod
 
 ## License
 
-Private project.
+Free to use, not open source: all rights reserved. See [`LICENSE`](LICENSE).
+
+## Support
+
+[GitHub Issues](https://github.com/kamazaynutdinov0210/My_day/issues). They are public: do not post personal data, passwords, keys or backup files.

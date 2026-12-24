@@ -28,7 +28,7 @@ export function TaskCheckbox({
         disabled={disabled}
         aria-label={label}
         onChange={onChange}
-        className="peer absolute inset-0 z-10 m-0 size-4 cursor-pointer opacity-0 disabled:cursor-not-allowed"
+        className="peer absolute -inset-1 z-10 m-0 size-6 cursor-pointer opacity-0 disabled:cursor-not-allowed"
       />
       <span
         aria-hidden

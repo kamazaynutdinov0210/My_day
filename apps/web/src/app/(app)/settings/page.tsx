@@ -445,7 +445,7 @@ export default function SettingsPage() {
                 {s.current ? t("settings.thisDevice") : ""}
               </span>
               {!s.current && (
-                <button type="button" className="text-xs text-bad hover:underline cursor-pointer" onClick={() => revokeSession.mutate(s.id)}>
+                <button type="button" className="inline-flex min-h-6 cursor-pointer items-center text-xs text-bad hover:underline" onClick={() => revokeSession.mutate(s.id)}>
                   {t("settings.revoke")}
                 </button>
               )}

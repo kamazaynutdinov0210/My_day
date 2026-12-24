@@ -40,7 +40,10 @@ jobs:
       - run: pnpm lint
       - run: pnpm build
       - run: pnpm typecheck
-      - run: pnpm test
+      # Runs the full unit suite WITH v8 coverage, so the summary is printed in
+      # the CI log. This is a superset of `pnpm test` (same gate, plus numbers);
+      # no threshold is enforced yet (pending an agreed target).
+      - run: pnpm test:coverage
 
   database:
     name: Migrations match schema
@@ -70,6 +73,15 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+
+      # The SQLite desktop schema (prisma/desktop/schema.prisma) is generated
+      # from the PostgreSQL schema by scripts/convert-sqlite-schema.py. Fail if
+      # the source schema changed without regenerating it, so the shipped
+      # desktop build never silently diverges from the server contract.
+      - name: Desktop SQLite schema is regenerated from the source schema
+        run: |
+          python3 scripts/convert-sqlite-schema.py
+          git diff --exit-code -- prisma/desktop/schema.prisma
 
       # Applies every committed migration to an empty database.
       - run: pnpm exec prisma migrate deploy --schema prisma/schema.prisma
@@ -115,6 +127,68 @@ jobs:
           cat health.json
           grep -q '"status":"ok"' health.json
           grep -q '"db":"ok"' health.json
+
+  desktop:
+    name: Desktop packaging smoke
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      TURBO_TELEMETRY_DISABLED: "1"
+      NEXT_TELEMETRY_DISABLED: "1"
+      # Unsigned build: never go looking for a code-signing certificate.
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Compile the Electron shell
+        run: pnpm --filter @my-day/desktop compile
+
+      # Builds types, API, reminders worker and web itself (against the SQLite
+      # Prisma client), then stages them; fails if a required file is missing.
+      - name: Build and stage the bundled servers
+        run: pnpm --filter @my-day/desktop prepare:resources
+
+      # "dir" stops at win-unpacked/: same config, files and resources as the
+      # release, without the slow NSIS compression. The installer itself is
+      # therefore not covered here.
+      - name: Package the unpacked app
+        run: pnpm --filter @my-day/desktop exec electron-builder --win dir --x64 --config electron-builder.yml --publish never
+
+      # electron-builder can exit 0 while a filter silently drops resources.
+      - name: Packaged app contains the shell and every bundled server
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd apps/desktop/dist-installer/win-unpacked
+          for file in \
+            "My Day.exe" \
+            resources/app.asar \
+            resources/server/runtime/node.exe \
+            resources/server/api/dist/main.js \
+            resources/server/api/node_modules/prisma/build/index.js \
+            resources/server/api/node_modules/.prisma/client/index.js \
+            resources/server/web/server.js \
+            resources/server/web/.next/BUILD_ID \
+            resources/server/web/node_modules/next/package.json \
+            resources/server/workers/reminders/dist/index.js \
+            resources/server/prisma/desktop/schema.prisma
+          do
+            if [ ! -s "$file" ]; then
+              echo "Missing from the packaged app: $file" >&2
+              exit 1
+            fi
+          done
+
+      # Fails if the packaged app does not start. The times are only reported:
+      # no limit is agreed yet, and shared runners are slower than a laptop.
+      - name: Packaged app starts (startup time)
+        run: node apps/desktop/scripts/measure-startup.mjs --runs 3
 
   docker:
     name: Docker images smoke

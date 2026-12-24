@@ -1,9 +1,85 @@
-# Release Checklist — My Day Windows Desktop v0.1.0
+# Release Checklist — My Day for Windows
 
-Check items only when actually run. Record real output; never mark a box for
-a command that was not executed in that state.
+Check items only when actually run on the exact commit being released. Copy
+sections A–D into the release's tracking issue and tick them there; this file
+stays blank. Record real output, never an expected result.
 
-## 1. Repository gates
+## A. Before the first public release
+
+Owner decisions of December 23, 2026: free but not open source (`LICENSE`),
+support through GitHub Issues, unsigned first release, updates installed by
+hand, and **the first public release is the Rust app**, not the Electron app.
+
+- [ ] Git can push (`git-remote-https.exe` is restored) and CI is green on GitHub
+- [ ] Rust launch gates (section B) are all met
+- [ ] Replace "the My Day author" in `LICENSE` with the legal name of the owner
+- [ ] A native speaker has read the Russian and Uzbek legal pages
+- [ ] GitHub → Settings → Pages → Source is set to **GitHub Actions**
+- [ ] GitHub → Settings → Security → private vulnerability reporting is on, so
+      security problems are not reported in public issues
+- [ ] The startup limit (proposed 3 s) and installer limit (proposed 200 MB)
+      are approved
+
+## B. Rust launch gates
+
+The Electron app is the reference. The Rust app may replace it when:
+
+- [ ] Every unit passes `rust-anything gate`, `obligations --check` lists
+      nothing, and the exe runs on a PC without Node.js
+- [ ] All six security parity gates in `rust/MAP.md` hold
+- [ ] `rust/` and its shims are committed, and CI builds and tests them
+- [ ] **Upgrade in place:** on a *copy* of a real Electron data folder, every
+      account, task, note, attachment and setting is still there
+- [ ] **Encrypted settings survive.** Electron does not encrypt
+      `secure-config.json` with DPAPI directly: the key is stored, protected by
+      DPAPI, in `Local State` inside Electron's own profile
+      (`%APPDATA%\@my-day\desktop`), outside the data folder. The Rust app must
+      read that key too. Otherwise the AI key and the key behind two-factor
+      sign-in are lost and users with 2FA may be locked out. Test with 2FA on
+- [ ] Backups made by the Electron app restore in the Rust app
+- [ ] Installing over the Electron app leaves one app, working shortcuts and
+      the data folder intact; both apps can never open the database together
+- [ ] Going back to the Electron build with the pre-upgrade backup works
+- [ ] Starts on Windows 10 without the WebView2 runtime preinstalled (Tauri
+      needs it), including offline
+- [ ] The packaged-app verifier, the startup measurement and the CI and
+      release workflows run against the Rust build
+- [ ] README, `docs/` and the in-app legal pages describe the Rust app
+
+## C. Every release
+
+- [ ] Version set in `apps/desktop/package.json`, higher than any earlier build
+- [ ] `CHANGELOG.md`: `Unreleased` renamed to `<version> — <date>`, written
+      for users, with a new empty `Unreleased` above it
+- [ ] CI is green on the release commit: audit, lint, build, typecheck, tests,
+      migrations, Docker, desktop packaging
+- [ ] Any schema change: SQLite migration added, and upgrade tried on a copy
+      of a real data folder
+- [ ] Tag `v<version>` pushed; the `Release` workflow is green and left a draft
+- [ ] Downloaded the draft's installer; its hash matches `SHA256SUMS.txt`
+- [ ] On a clean Windows PC or VM: install, first launch, create an account,
+      add a task, back up, restore, uninstall, and the data folder remains
+- [ ] Installed over the previous version: data and sign-in still work
+- [ ] Packaged verifier passes against the **installed** copy (`MYDAY_EXE`)
+- [ ] Portable build starts
+- [ ] Release published on GitHub, then the `Pages` workflow run by hand
+- [ ] Both download buttons on the public page work in a private window
+
+## D. If a release is bad
+
+1. Mark it as a pre-release on GitHub, or delete it if it can damage data. The
+   download page then serves the previous release again.
+2. Tell users in a pinned issue what is wrong and whether their data is at
+   risk. Each upgrade takes a backup before migrating; point to
+   `docs/BACKUP_AND_RESTORE.md`.
+3. Fix it and release a higher version. Never replace files under an existing
+   tag: the published hashes would no longer match.
+
+---
+
+## Record: 0.1.0 (local build, never published)
+
+### 1. Repository gates
 
 - [x] `pnpm install --frozen-lockfile` — PASS
 - [x] `pnpm typecheck` — PASS (10/10)
@@ -18,7 +94,7 @@ a command that was not executed in that state.
       are build-time tooling only (`tar`, `glob`, `minimatch`, `terser`);
       no advisories in shipped runtime (Electron 45.7.0 clean).
 
-## 2. Packaging
+### 2. Packaging
 
 - [x] `node apps/desktop/scripts/package-win.mjs` (includes
       `prepare-resources.mjs` staging with compiled `*.spec.js` stripped)
@@ -29,7 +105,7 @@ a command that was not executed in that state.
 - [x] SHA-256 recorded in `docs/FINAL_RELEASE_AUDIT.md`
       (Setup `AE58A295…1213C73`, Portable `0AB7850D…9378C`)
 
-## 3. Packaged-app verification
+### 3. Packaged-app verification
 
 - [x] `node apps/desktop/scripts/verify-packaged-e2e.mjs` on final
       `win-unpacked` — **RESULT=PASS (24 assertions)**
@@ -49,14 +125,14 @@ a command that was not executed in that state.
 - [x] Portable exe smoke launch (isolated `MYDAY_DATA_DIR`): window shown,
       DB created, clean exit
 
-## 4. Data migration
+### 4. Data migration
 
 - [x] `node scripts/migrate-postgres-to-sqlite.mjs --target <temp>.db`
       against real local PostgreSQL — all 33 models source==target, exit 0
 - [x] field spot-checks (enums as strings, JSON lists, timestamps, users)
 - [x] temporary migrated DB deleted after verification
 
-## 5. Installer machine checks (done at handoff)
+### 5. Installer machine checks (done at handoff)
 
 - [x] Ran `My-Day-Setup-x64.exe` silently (`/S`, exit 0); unsigned →
       SmartScreen “Run anyway” expected for interactive runs
@@ -68,7 +144,7 @@ a command that was not executed in that state.
 - [x] Portable exe launches standalone (no install), same isolated data
       folder behaviour verified
 
-## 6. Repository hygiene before commit
+### 6. Repository hygiene before commit
 
 - [x] No `.env`, `secure-config.json`, keys, or `resources-stage/` contents
       staged (all gitignored / untracked)

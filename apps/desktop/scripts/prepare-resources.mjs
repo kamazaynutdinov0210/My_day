@@ -3,9 +3,9 @@
  * Build + stage the server resources the Electron shell spawns at runtime:
  *
  *   resources-stage/
- *     api/                  Nest API (pnpm deploy --prod + dist + SQLite Prisma client + Prisma CLI)
- *     web/                  Next.js standalone server (+ .next/static + public)
- *     workers/reminders/    reminders worker (pnpm deploy --prod + dist + SQLite Prisma client)
+ *     api/                  Nest API (locked prod deps + dist + SQLite Prisma client + Prisma CLI)
+ *     web/                  Next.js server (locked next/react + .next + public)
+ *     workers/reminders/    reminders worker (locked prod deps + dist + SQLite Prisma client)
  *     prisma/desktop/       SQLite schema + migrations (run by `prisma migrate deploy`)
  *     runtime/node.exe      bundled Node.js used for all child processes
  *
@@ -23,7 +23,6 @@ import {
   mkdirSync,
   readFileSync,
   readdirSync,
-  rmdirSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
@@ -133,64 +132,98 @@ function removeCompiledSpecs(dir) {
   return removed;
 }
 
-/**
- * pnpm deploy leaves a junction for the workspace package itself
- * (`.pnpm/node_modules/@my-day/<pkg>` -> the live source tree). Electron
- * Builder preserves that junction into win-unpacked and 7za then scans the
- * live source tree — slow, and it fails if a source file changes mid-build.
- * The staged runtime never resolves its own package by that name, so drop
- * the self-junction (the link only; rmdir on a Windows junction does not
- * touch the target).
- */
-function removeSelfJunction(stagePkgRoot, packageName) {
-  const link = path.join(
-    stagePkgRoot,
-    'node_modules',
-    '.pnpm',
-    'node_modules',
-    '@my-day',
-    packageName,
-  );
-  if (!existsSync(link)) return;
-  try {
-    rmdirSync(link);
-  } catch {
-    rmSync(link, { recursive: true, force: true });
+/** Keep only this package's importer in the lockfile, reduced to `names`. */
+function singleImporterLockfile(importer, names) {
+  const lock = readFileSync(path.join(repoRoot, 'pnpm-lock.yaml'), 'utf8').replace(/\r\n/g, '\n');
+  const start = lock.indexOf('\nimporters:\n') + 1;
+  const end = lock.indexOf('\npackages:\n') + 1;
+  if (start === 0 || end === 0) throw new Error('Unrecognised pnpm-lock.yaml layout.');
+  const block = lock
+    .slice(start, end)
+    .split(/^(?= {2}\S)/m)
+    .find((part) => part.startsWith(`  ${importer}:\n`));
+  const section = block?.split(/^(?= {4}\S)/m).find((part) => part.startsWith('    dependencies:\n'));
+  const entries = (section ?? '')
+    .split(/^(?= {6}\S)/m)
+    .slice(1)
+    .filter((entry) => names.includes(/^ {6}'?([^':]+)'?:/.exec(entry)?.[1]));
+  if (entries.length !== names.length) {
+    throw new Error(`pnpm-lock.yaml has ${entries.length} of ${names.length} dependencies for ${importer}.`);
   }
-  console.log(`--- removed workspace self-junction @my-day/${packageName} from staged ${path.basename(stagePkgRoot)}`);
+  return `${lock.slice(0, start)}importers:\n\n  .:\n    dependencies:\n${entries.join('').trimEnd()}\n\n${lock.slice(end)}`;
 }
 
-function stageDeployedPackage({ filter, destDir, distSrc }) {  console.log(`\n--- staging ${filter} -> ${destDir}`);
-  mkdirSync(path.dirname(destDir), { recursive: true });
-  // pnpm deploy renames @prisma/client inside the destination; a leftover or
-  // antivirus-scanned file makes that rename fail with EBUSY on Windows.
-  // Start from an empty directory and retry a couple of times.
-  // `--config.node-linker=hoisted` is load-bearing: the default isolated
-  // pnpm layout only works while junctions survive. electron-builder/NSIS
-  // (7za) dereference them into real copies, which drops the `.pnpm`
-  // sibling context (e.g. Next's `styled-jsx` lives next to Next's `.pnpm`
-  // entry, not at the top level) and the installed app dies with
-  // MODULE_NOT_FOUND. The flat hoisted layout resolves identically before
-  // and after dereferencing, so the presets below always deploy hoisted.
-  let lastError;
-  for (let attempt = 1; attempt <= 3; attempt += 1) {
+/**
+ * Install one workspace package's production dependencies into destDir,
+ * exactly as pinned in pnpm-lock.yaml.
+ *
+ * Not `pnpm deploy`: pnpm 9 ignores the lockfile there and resolves every
+ * range afresh, so the app would ship versions that were never tested or
+ * audited. Instead destDir becomes a one-package workspace whose lockfile is
+ * cut from ours, and `--frozen-lockfile` fails on any mismatch.
+ *
+ * `node-linker=hoisted` is load-bearing: the default isolated layout only
+ * works while junctions survive. electron-builder/NSIS (7za) dereference them
+ * into real copies, which loses the `.pnpm` sibling context and the installed
+ * app dies with MODULE_NOT_FOUND. A flat layout resolves the same either way.
+ */
+function installLocked({ importer, destDir, only }) {
+  console.log(`\n--- installing locked dependencies of ${importer} -> ${destDir}`);
+  const pkgFile = path.join(repoRoot, importer, 'package.json');
+  const pkg = JSON.parse(readFileSync(pkgFile, 'utf8'));
+  const rootPkg = JSON.parse(readFileSync(path.join(repoRoot, 'package.json'), 'utf8'));
+  const names = only ?? Object.keys(pkg.dependencies).filter((name) => !pkg.dependencies[name].startsWith('workspace:'));
+  const manifest = {
+    name: pkg.name,
+    private: true,
+    packageManager: rootPkg.packageManager,
+    dependencies: Object.fromEntries(names.map((name) => [name, pkg.dependencies[name]])),
+    pnpm: rootPkg.pnpm,
+  };
+  // A leftover or antivirus-scanned file can fail the install with EBUSY on
+  // Windows, so start from an empty directory and retry a couple of times.
+  for (let attempt = 1; ; attempt += 1) {
     try {
       rmSync(destDir, { recursive: true, force: true });
       mkdirSync(destDir, { recursive: true });
-      pnpm(['--filter', filter, 'deploy', '--prod', '--ignore-scripts', '--config.node-linker=hoisted', destDir]);
-      lastError = undefined;
+      writeFileSync(path.join(destDir, 'package.json'), JSON.stringify(manifest, null, 2));
+      writeFileSync(path.join(destDir, 'pnpm-lock.yaml'), singleImporterLockfile(importer, names));
+      // Own workspace root, otherwise pnpm walks up and installs the monorepo.
+      writeFileSync(path.join(destDir, 'pnpm-workspace.yaml'), 'packages: []\n');
+      pnpm(['install', '--prod', '--frozen-lockfile', '--ignore-scripts', '--config.node-linker=hoisted'], {
+        cwd: destDir,
+      });
       break;
     } catch (err) {
-      lastError = err;
-      console.log(`! deploy for ${filter} failed (attempt ${attempt}/3); retrying after a short pause`);
+      if (attempt === 3) throw err;
+      console.log(`! install for ${importer} failed (attempt ${attempt}/3); retrying after a short pause`);
       sleepSync(3000);
     }
   }
-  if (lastError) throw lastError;
-  // Deploy copies package sources too; the compiled output replaces them.
-  rmSync(path.join(destDir, 'src'), { recursive: true, force: true });
-  rmSync(path.join(destDir, 'apps'), { recursive: true, force: true });
-  copyIfExists(distSrc, path.join(destDir, 'dist'));
+  rmSync(path.join(destDir, 'pnpm-lock.yaml'));
+  rmSync(path.join(destDir, 'pnpm-workspace.yaml'));
+  cpSync(pkgFile, path.join(destDir, 'package.json'));
+}
+
+/** Remove installed packages the packaged app never loads. */
+function prunePackages(stagePkgRoot, names) {
+  for (const name of names) {
+    rmSync(path.join(stagePkgRoot, 'node_modules', name), { recursive: true, force: true });
+  }
+}
+
+/** Source maps, type declarations and Prisma's unused WASM engines: never loaded at runtime. */
+function removeNonRuntimeFiles(dir) {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) removeNonRuntimeFiles(full);
+    else if (/\.map$|\.d\.[cm]?ts$|^query_engine_bg\./.test(entry.name)) rmSync(full, { force: true });
+  }
+}
+
+function stageServerPackage({ importer, destDir }) {
+  installLocked({ importer, destDir });
+  cpSync(path.join(repoRoot, importer, 'dist'), path.join(destDir, 'dist'), { recursive: true });
   const clientDest = path.join(destDir, 'node_modules', '.prisma', 'client');
   mkdirSync(path.dirname(clientDest), { recursive: true });
   cpSync(findGeneratedClient(), clientDest, { recursive: true, dereference: true });
@@ -233,24 +266,25 @@ try {
   rmSync(stage, { recursive: true, force: true });
   mkdirSync(stage, { recursive: true });
 
-  console.log('\n=== 4/6 Stage API + reminders worker (pnpm deploy) ===');
-  stageDeployedPackage({
-    filter: '@my-day/api',
-    destDir: path.join(stage, 'api'),
-    distSrc: path.join(repoRoot, 'apps', 'api', 'dist'),
-  });
-  stageDeployedPackage({
-    filter: '@my-day/worker-reminders',
-    destDir: path.join(stage, 'workers', 'reminders'),
-    distSrc: path.join(repoRoot, 'workers', 'reminders', 'dist'),
-  });
+  console.log('\n=== 4/6 Stage API + reminders worker ===');
+  const apiStage = path.join(stage, 'api');
+  const workerStage = path.join(stage, 'workers', 'reminders');
+  stageServerPackage({ importer: 'apps/api', destDir: apiStage });
+  stageServerPackage({ importer: 'workers/reminders', destDir: workerStage });
+  // The API's only workspace dependency; not in the lockfile install above.
+  for (const item of ['package.json', 'dist']) {
+    cpSync(path.join(repoRoot, 'packages', 'types', item), path.join(apiStage, 'node_modules', '@my-day', 'types', item), {
+      recursive: true,
+    });
+  }
+  // Swagger UI is only served outside production; the worker never migrates.
+  prunePackages(apiStage, ['swagger-ui-dist']);
+  prunePackages(workerStage, ['prisma']);
   // Compiled unit tests are build output, not runtime code: never ship them.
   const removedSpecs =
     removeCompiledSpecs(path.join(stage, 'api', 'dist')) +
     removeCompiledSpecs(path.join(stage, 'workers', 'reminders', 'dist'));
   console.log(`--- removed ${removedSpecs} compiled test file(s) from the staged servers`);
-  removeSelfJunction(path.join(stage, 'api'), 'api');
-  removeSelfJunction(path.join(stage, 'workers', 'reminders'), 'worker-reminders');
 
   console.log('\n--- copying Prisma CLI into the staged API');
   const prismaStoreEntry = findPnpmPackage('prisma@5.22.0');
@@ -278,33 +312,33 @@ try {
     if (!existsSync(siblingsDir)) continue;
     for (const entry of readdirSync(siblingsDir, { withFileTypes: true })) {
       const dest = path.join(stage, 'api', 'node_modules', '@prisma', entry.name);
-      // Remove first: dest may be a pnpm junction copied by `deploy`, which
-      // cpSync refuses to overwrite with a (dereferenced) directory.
       rmSync(dest, { recursive: true, force: true });
-      cpSync(path.join(siblingsDir, entry.name), dest, { recursive: true, dereference: true, force: true });
+      cpSync(path.join(siblingsDir, entry.name), dest, {
+        recursive: true,
+        dereference: true,
+        // @prisma/engines keeps a second copy of its binaries in a download cache.
+        filter: (src) => path.basename(src) !== '.cache',
+      });
     }
   }
+  // Prisma looks for the query engine in @prisma/engines first, so the copy
+  // next to the CLI is dead weight. Do not remove the @prisma/engines one:
+  // `migrate deploy` would then try to download it and fail offline.
+  rmSync(path.join(prismaDest, 'query_engine-windows.dll.node'), { force: true });
 
   console.log('\n=== 5/6 Stage web server + Prisma schema/migrations ===');
   // Next's standalone tracing does not materialize node_modules on this
   // Windows/pnpm workspace (standalone/node_modules ends up empty and its
-  // server.js fails with "Cannot find module 'next'"). Mirror the Docker
-  // web image instead: `pnpm deploy --prod` for the runtime deps, copy the
-  // full .next build output, and ship a tiny programmatic server launcher
-  // (server.js) honoring PORT/HOSTNAME like the standalone server does.
-  pnpm([
-    '--filter',
-    '@my-day/web',
-    'deploy',
-    '--prod',
-    '--ignore-scripts',
-    // Hoisted (flat) layout — see stageDeployedPackage: the isolated pnpm
-    // layout breaks once NSIS dereferences junctions (styled-jsx not found
-    // next to the installed copy of Next).
-    '--config.node-linker=hoisted',
-    path.join(stage, 'web'),
-  ]);
-  rmSync(path.join(stage, 'web', 'src'), { recursive: true, force: true });
+  // server.js fails with "Cannot find module 'next'"). Install the runtime
+  // deps, copy the full .next build output, and ship a tiny programmatic
+  // server launcher (server.js) honoring PORT/HOSTNAME like the standalone
+  // server does. Every other web dependency is already bundled into .next.
+  const webStage = path.join(stage, 'web');
+  installLocked({ importer: 'apps/web', destDir: webStage, only: ['next', 'react', 'react-dom'] });
+  // Build-time compiler, image optimizer (next/image is not used) and an
+  // optional test peer of Next: none are loaded by the production server.
+  prunePackages(webStage, ['@next/swc-win32-x64-msvc', 'sharp', '@img', '@playwright', 'playwright', 'playwright-core']);
+  cpSync(path.join(repoRoot, 'apps', 'web', 'next.config.mjs'), path.join(webStage, 'next.config.mjs'));
   const builtNextDir = path.join(repoRoot, 'apps', 'web', '.next');
   if (!existsSync(path.join(builtNextDir, 'BUILD_ID'))) {
     throw new Error(`Next build output not found at ${builtNextDir} (web build failed?).`);
@@ -314,7 +348,7 @@ try {
   rmSync(path.join(stage, 'web', '.next', 'standalone'), { recursive: true, force: true });
   copyIfExists(path.join(repoRoot, 'apps', 'web', 'public'), path.join(stage, 'web', 'public'));
   writeFileSync(path.join(stage, 'web', 'server.js'), WEB_SERVER_LAUNCHER);
-  removeSelfJunction(path.join(stage, 'web'), 'web');
+  for (const dir of [apiStage, workerStage, webStage]) removeNonRuntimeFiles(path.join(dir, 'node_modules'));
 
   copyIfExists(
     path.join(repoRoot, 'prisma', 'desktop', 'schema.prisma'),
@@ -334,8 +368,12 @@ try {
     path.join(stage, 'api', 'dist', 'main.js'),
     path.join(stage, 'api', 'node_modules', 'prisma', 'build', 'index.js'),
     path.join(stage, 'api', 'node_modules', '.prisma', 'client', 'index.js'),
+    path.join(stage, 'api', 'node_modules', '@my-day', 'types', 'dist', 'index.js'),
+    path.join(stage, 'api', 'node_modules', '@prisma', 'engines', 'query_engine-windows.dll.node'),
+    path.join(stage, 'api', 'node_modules', '@prisma', 'engines', 'schema-engine-windows.exe'),
     path.join(stage, 'web', 'server.js'),
     path.join(stage, 'web', '.next', 'BUILD_ID'),
+    path.join(stage, 'web', 'next.config.mjs'),
     path.join(stage, 'web', 'node_modules', 'next', 'package.json'),
     path.join(stage, 'workers', 'reminders', 'dist', 'index.js'),
     path.join(stage, 'prisma', 'desktop', 'schema.prisma'),

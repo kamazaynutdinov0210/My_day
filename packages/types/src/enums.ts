@@ -58,6 +58,7 @@ export type RecurrenceFrequency = (typeof RECURRENCE_FREQUENCY)[number];
 
 export const REMINDER_STATUS = [
   "SCHEDULED",
+  "PROCESSING",
   "SENT",
   "DISMISSED",
   "FAILED",

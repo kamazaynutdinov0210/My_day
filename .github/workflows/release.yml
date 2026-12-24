@@ -4,6 +4,7 @@ on:
   push:
     tags:
       - "v*.*.*"
+  # Manual run = rehearsal: builds and verifies, creates no release.
   workflow_dispatch:
 
 permissions:
@@ -15,12 +16,14 @@ concurrency:
 
 jobs:
   build-and-release:
-    name: Build Windows app and publish release
+    name: Build, verify and draft the Windows release
     runs-on: windows-latest
     timeout-minutes: 90
     env:
       TURBO_TELEMETRY_DISABLED: "1"
       NEXT_TELEMETRY_DISABLED: "1"
+      # Unsigned build: never go looking for a code-signing certificate.
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
@@ -31,10 +34,32 @@ jobs:
           node-version: 22
           cache: pnpm
 
+      - name: Tag, app version and changelog agree
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(node -p "require('./apps/desktop/package.json').version")
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match apps/desktop version $version"
+            exit 1
+          fi
+          if ! grep -qF "## $version " CHANGELOG.md; then
+            echo "::error::CHANGELOG.md has no '## $version — <date>' section"
+            exit 1
+          fi
+
       - run: pnpm install --frozen-lockfile
+
+      - name: No high or critical advisories in production dependencies
+        run: pnpm audit --prod --audit-level=high
 
       - name: Build Windows installer and portable exe
         run: pnpm --filter @my-day/desktop package:win
+
+      # Backup, restore, restart and offline flows on the build being released.
+      - name: Verify the packaged app
+        run: node apps/desktop/scripts/verify-packaged-e2e.mjs
 
       - name: Generate SHA256SUMS.txt
         shell: bash
@@ -51,9 +76,13 @@ jobs:
           echo "--- SHA256SUMS.txt ---"
           cat SHA256SUMS.txt
 
-      - name: Publish to GitHub Release
+      # A draft is invisible to users until the owner has tested and published it.
+      - name: Create draft GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@c95fe1489396fe8a9eb87c0abf8aa5b2ef267fda # v2.2.1
         with:
+          draft: true
+          fail_on_unmatched_files: true
           generate_release_notes: true
           files: |
             apps/desktop/dist-installer/*.exe

@@ -264,7 +264,7 @@ export default function AiPage() {
 
             {entries.map((entry) =>
               entry.role === "user" ? (
-                <div key={entry.id} className="animate-content-in ml-auto max-w-[85%] rounded-2xl rounded-br-md bg-btn px-3.5 py-2.5 text-sm text-btn-fg">
+                <div key={entry.id} className="animate-content-in ml-auto max-w-[85%] rounded-lg rounded-br-md bg-btn px-3.5 py-2.5 text-sm text-btn-fg">
                   {entry.text}
                 </div>
               ) : (
@@ -272,7 +272,7 @@ export default function AiPage() {
                   key={entry.id}
                   role={entry.role === "error" ? "alert" : undefined}
                   className={cn(
-                    "animate-content-in max-w-[92%] rounded-2xl rounded-bl-md border px-3.5 py-2.5 text-sm",
+                    "animate-content-in max-w-[92%] rounded-lg rounded-bl-md border px-3.5 py-2.5 text-sm",
                     entry.role === "error" ? "border-bad/40 bg-bad/10 text-bad" : "border-line bg-elevated/60 text-fg",
                   )}
                 >

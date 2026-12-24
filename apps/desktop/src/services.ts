@@ -106,6 +106,16 @@ export class DesktopServices {
       throw new Error('Database migration tooling is missing from this installation. Reinstall My Day and try again.');
     }
     const bundledVersion = this.bundledSchemaVersion();
+    // Fast path: the local database already records the newest bundled
+    // migration and is a valid SQLite file. Spawning `prisma migrate deploy`
+    // on every launch costs several seconds for nothing.
+    if (
+      bundledVersion &&
+      verifySqliteFile(this.paths.databaseFile) &&
+      readDatabaseMetadata(this.paths).schemaVersion === bundledVersion
+    ) {
+      return;
+    }
     const env: NodeJS.ProcessEnv = {
       ...process.env,
       NODE_ENV: 'production',
@@ -182,7 +192,7 @@ export class DesktopServices {
       } catch (err) {
         lastError = err;
       }
-      await new Promise((resolve) => setTimeout(resolve, 400));
+      await new Promise((resolve) => setTimeout(resolve, 100));
     }
     throw lastError instanceof Error ? lastError : new Error(`Timed out waiting for ${label}`);
   }
@@ -239,15 +249,20 @@ export class DesktopServices {
       PORT: String(this.webPort),
       HOSTNAME: '127.0.0.1',
     };
+    // Start the Next server and the API together and wait for both health
+    // checks in parallel — startup is roughly half the sequential latency.
+    const api = this.startApiChild();
     this.webChild = spawnRuntime(this.layout, this.layout.webEntry, {
       cwd: this.layout.webCwd,
       env: webEnv,
       paths: this.paths,
       label: 'web',
     });
-    await this.waitForChild(this.webChild, `http://127.0.0.1:${this.webPort}/`, {}, 'Web server');
-
-    await this.startApiAndWorker();
+    await Promise.all([
+      this.waitForChild(this.webChild, `http://127.0.0.1:${this.webPort}/`, {}, 'Web server'),
+      this.waitForChild(api, this.apiHealthUrl, { 'x-myday-local-token': this.token }, 'Local API'),
+    ]);
+    this.startWorkerChild();
 
     this.proxy = await startLocalProxy({
       apiPort: this.apiPort,

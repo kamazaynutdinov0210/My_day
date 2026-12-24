@@ -1,0 +1,104 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "packages/types/src/time.ts",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "time-rs",
+  "exports": [
+    {
+      "name": "zonedLocalToUtc",
+      "file": "packages/types/src/time.ts",
+      "line": 16,
+      "params": [
+        {
+          "name": "localDateTimeStr",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "timezone",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "Date",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "isValidIanaTimezone",
+      "file": "packages/types/src/time.ts",
+      "line": 47,
+      "params": [
+        {
+          "name": "timezone",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "zonedDayRange",
+      "file": "packages/types/src/time.ts",
+      "line": 79,
+      "params": [
+        {
+          "name": "tz",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "now",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false
+        }
+      ],
+      "returns": "{ from: string; to: string }",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "zonedYmd",
+      "file": "packages/types/src/time.ts",
+      "line": 96,
+      "params": [
+        {
+          "name": "iso",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "tz",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "messages": true,
+  "end_state": "scaffold"
+}

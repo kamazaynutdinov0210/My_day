@@ -6,6 +6,7 @@ import { useMemo } from "react";
 import { useI18n } from "@/lib/i18n";
 import { useHabits, useSetHabitLog, useClearHabitLog } from "../queries";
 import { useHabitMatrix } from "../queries";
+import { habitGlyph } from "../habit-glyph";
 
 export function TodaysHabitsCard({ tz }: { tz: string }) {
   const { t } = useI18n();
@@ -75,10 +76,10 @@ export function TodaysHabitsCard({ tz }: { tz: string }) {
               </button>
               <span
                 className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded text-xs"
-                style={{ backgroundColor: `${habit.color}22`, color: habit.color }}
+                style={{ backgroundColor: `${habit.color}33` }}
                 aria-hidden="true"
               >
-                {habit.icon || "•"}
+                {habitGlyph(habit.icon)}
               </span>
               <span className={cn("truncate", completed && "text-muted line-through")}>{habit.name}</span>
             </li>

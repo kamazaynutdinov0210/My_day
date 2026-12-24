@@ -37,6 +37,9 @@ if (!fs.existsSync(exe)) {
 }
 
 const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'myday-e2e-'));
+// MYDAY_DATA_DIR does not cover Electron's own profile: without this the run
+// would share cookies and the single-instance lock with the installed app.
+const profileDir = fs.mkdtempSync(path.join(os.tmpdir(), 'myday-e2e-profile-'));
 const shotDir = path.join(os.tmpdir(), 'myday-packaged-e2e');
 fs.mkdirSync(shotDir, { recursive: true });
 
@@ -71,7 +74,7 @@ const shot = async (label) => {
 async function launch() {
   const app = await electron.launch({
     executablePath: exe,
-    args: [],
+    args: [`--user-data-dir=${profileDir}`],
     env: { ...process.env, MYDAY_DATA_DIR: dataDir },
     timeout: 120000,
   });

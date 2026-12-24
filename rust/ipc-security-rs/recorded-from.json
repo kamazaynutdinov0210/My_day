@@ -1,0 +1,88 @@
+{
+  "unit": "apps/desktop/src/ipc-security.ts",
+  "files": 1,
+  "fingerprint": "c805aa5b556b7f6a",
+  "file_sha256": {
+    "apps/desktop/src/ipc-security.ts": "235d90a7524793de9e4742380629d0fb014bd1ebce38b3ba3cec52ac5ee77bb9"
+  },
+  "closure": 2,
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": false,
+    "no_messages": false
+  },
+  "time_zone": {
+    "TZ": null
+  },
+  "locale": {
+    "LC_ALL": null,
+    "LC_CTYPE": null,
+    "LC_MESSAGES": null,
+    "LANG": null
+  },
+  "cases": 1458,
+  "cases_hash": "42bded83435916c2",
+  "coverage": {
+    "lines": 55,
+    "reached": 55,
+    "files": [
+      {
+        "file": "apps/desktop/src/ipc-security.ts",
+        "lines": 55,
+        "reached": 55,
+        "missed": ""
+      }
+    ]
+  },
+  "generated": 1458,
+  "dropped": 0,
+  "inapplicable": 0,
+  "explored": [
+    {
+      "class": "PendingDialogSelection",
+      "states": 4,
+      "transitions": 20,
+      "scenarios": 17,
+      "deepest": 1,
+      "calls": 5,
+      "checked": 20,
+      "bounds": {
+        "states": 100,
+        "depth": 8
+      }
+    }
+  ],
+  "sources": true,
+  "ran": [
+    "apps/desktop/src/ipc-security.ts"
+  ],
+  "runtime": {
+    "program": "node",
+    "version": "v26.15.1",
+    "v8": "14.6.202.34-node.59",
+    "icu": "78.3",
+    "unicode": "17.0",
+    "tz": "2026e",
+    "cldr": "48.0",
+    "intl_locale": "en-US"
+  },
+  "invocation": {
+    "args": [
+      "record",
+      "rust/ipc-security-rs",
+      "--inputs",
+      "rust/ipc-security-rs/inputs/all.jsonl",
+      "--from-tests",
+      "--",
+      "pnpm.cmd",
+      "--filter",
+      "@my-day/desktop",
+      "exec",
+      "vitest",
+      "run",
+      "test/ipc-security.test.ts"
+    ],
+    "cwd": "../.."
+  }
+}

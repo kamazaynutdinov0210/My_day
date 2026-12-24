@@ -16,7 +16,31 @@ export class ProjectsService {
       this.prisma.project.findMany({ where, orderBy: { updatedAt: 'desc' }, skip, take: pageSize }),
       this.prisma.project.count({ where }),
     ]);
-    const items = await Promise.all(projects.map((project) => this.withProgress(project.id, project)));
+    // One aggregate query for every project instead of two count queries per
+    // project (N+1 on larger workspaces).
+    const ids = projects.map((project) => project.id);
+    const tasks = ids.length
+      ? await this.prisma.task.findMany({
+          where: { projectId: { in: ids } },
+          select: { projectId: true, status: true },
+        })
+      : [];
+    const statsByProject = new Map<string, { total: number; completed: number }>();
+    for (const task of tasks) {
+      if (!task.projectId) continue;
+      const stats = statsByProject.get(task.projectId) ?? { total: 0, completed: 0 };
+      stats.total += 1;
+      if (task.status === 'COMPLETED') stats.completed += 1;
+      statsByProject.set(task.projectId, stats);
+    }
+    const items = projects.map((project) => {
+      const stats = statsByProject.get(project.id) ?? { total: 0, completed: 0 };
+      return {
+        ...project,
+        progress: stats.total === 0 ? 0 : Math.round((stats.completed / stats.total) * 10000) / 100,
+        taskStats: { total: stats.total, completed: stats.completed },
+      };
+    });
     return { items, page, pageSize, total };
   }
 
@@ -76,8 +100,8 @@ export class ProjectsService {
       include: { project: true },
     });
     if (!membership) throw new NotFoundException('Project not found or access denied');
-    const RANK = { VIEWER: 0, EDITOR: 1, OWNER: 2 } as const;
-    if (RANK[membership.role] < RANK[minRole]) {
+    const RANK: Record<string, number> = { VIEWER: 0, EDITOR: 1, OWNER: 2 };
+    if ((RANK[membership.role] ?? -1) < RANK[minRole]!) {
       throw new ForbiddenException('Insufficient project role');
     }
     return membership.project;
