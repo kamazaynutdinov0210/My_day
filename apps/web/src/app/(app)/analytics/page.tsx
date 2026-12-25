@@ -155,10 +155,10 @@ export default function AnalyticsPage() {
                       {/* The wrapper is role="img" with a summary label, so the SVG must not
                           be a separate (unnamed) focus stop inside it. */}
                       <LineChart data={trend} margin={{ top: 8, right: 4, bottom: 0, left: -16 }} accessibilityLayer={false}>
-                        <CartesianGrid strokeDasharray="3 3" className="stroke-line/50" />
-                        <XAxis dataKey="label" tick={{ fontSize: 11 }} className="fill-muted" />
-                        <YAxis yAxisId="tasks" tick={{ fontSize: 11 }} className="fill-muted" allowDecimals={false} />
-                        <YAxis yAxisId="focus" orientation="right" tick={{ fontSize: 11 }} className="fill-muted" />
+                        <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--line))" />
+                        <XAxis dataKey="label" tick={{ fontSize: 11, fill: "rgb(var(--muted))" }} stroke="rgb(var(--control))" />
+                        <YAxis yAxisId="tasks" tick={{ fontSize: 11, fill: "rgb(var(--muted))" }} stroke="rgb(var(--control))" allowDecimals={false} />
+                        <YAxis yAxisId="focus" orientation="right" tick={{ fontSize: 11, fill: "rgb(var(--muted))" }} stroke="rgb(var(--control))" />
                         <Tooltip
                           contentStyle={tooltipStyle}
                           labelFormatter={(_label, payload) => payload?.[0]?.payload?.date ?? String(_label)}

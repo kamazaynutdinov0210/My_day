@@ -153,7 +153,7 @@ export function ToastProvider({ children, dismissLabel = "Dismiss" }: { children
                   t.action?.onClick();
                   dismiss(t.id);
                 }}
-                className="inline-flex h-7 shrink-0 cursor-pointer items-center rounded-md border border-line px-2.5 text-xs font-medium text-fg transition-colors duration-[var(--t-fast)] hover:bg-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-strong"
+                className="inline-flex h-7 shrink-0 cursor-pointer items-center rounded-md border border-control px-2.5 text-xs font-medium text-fg transition-colors duration-[var(--t-fast)] hover:bg-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-strong"
               >
                 {t.action.label}
               </button>

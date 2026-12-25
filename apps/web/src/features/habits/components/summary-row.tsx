@@ -14,7 +14,7 @@ function RingGauge({ value, label, sub }: { value: number | null; label: string;
     <div className="flex items-center gap-3">
       <div className="relative h-16 w-16 shrink-0" role="img" aria-label={`${label}: ${value === null ? "—" : `${pct}%`}`}>
         <svg viewBox="0 0 64 64" className="h-16 w-16 -rotate-90">
-          <circle cx="32" cy="32" r={r} fill="none" strokeWidth="6" className="stroke-line/40" />
+          <circle cx="32" cy="32" r={r} fill="none" strokeWidth="6" className="stroke-line" />
           <circle
             cx="32"
             cy="32"

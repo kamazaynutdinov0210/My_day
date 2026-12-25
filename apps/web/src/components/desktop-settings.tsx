@@ -19,7 +19,7 @@ type PendingAction =
   | { type: "import"; candidate: ImportCandidate }
   | { type: "remove-key" };
 
-const inputClass = "mt-1 h-10 w-full rounded-md border border-line bg-input px-3 text-sm";
+const inputClass = "mt-1 h-10 w-full rounded-md border border-control bg-input px-3 text-sm";
 const sectionClass = "rounded-lg border border-line bg-card p-4 space-y-3";
 
 function formatBytes(bytes: number, locale: string): string {

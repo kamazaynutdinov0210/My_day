@@ -18,7 +18,7 @@
 
 1. **Flat, not glassy.** Solid token surfaces (`bg-card` / `bg-elevated` / `bg-sidebar`). No `.glass` utility, no backdrop blur panels.
 2. **Hairlines everywhere.** Panels, rows, headers, and dividers use 1 px `border-line` (`--line`) borders. Elevation is intentionally subtle; see Shadow Depths.
-3. **Dense by default.** Navigation items ~27 px, list rows 32–34 px, card headers ~33 px. Tight padding, compact gaps (`gap-1`–`gap-3`).
+3. **Dense by default.** Navigation items 32 px (40 px in the phone drawer), list rows 32–34 px, card headers ~33 px. Tight padding, compact gaps (`gap-1`–`gap-3`).
 4. **Radius scale.** Cards `12px` (`--radius-card`), buttons `9–10px` (`--radius-control`), inputs `9px`, status pills `9999px`.
 5. **Monospace metadata.** Numbers, times, counts, streaks, percentages, badges, and KPIs use the system monospace stack with `tabular-nums` (`font-mono tabular-nums`, utility `.num`). Prose, labels, and headings stay sans.
 6. **5 themes × 6 accents.** Theme and accent are independent, stored in `localStorage` (`my-day:theme`, `my-day:accent`) and applied to `<html>` via `data-theme` / `data-accent` before first paint by an inline `<head>` script. Accent selectable values: Sage, Lavender, Ocean, Terracotta, Amber, Rose (plus unset = theme default).
@@ -26,7 +26,7 @@
 
 ### Color Tokens (WCAG-AA corrected)
 
-Source of truth for every hex: `MyDay-redesign/03-theme-system.html` (`THEMES` / `ACCENTS` maps). In `apps/web/src/app/globals.css` all tokens are stored as `R G B` channel triplets so Tailwind can apply opacity modifiers (`rgb(var(--token) / <alpha-value>)`). Alias tokens preserve existing component names:
+Cream and Midnight: source of truth is `apps/web/src/app/globals.css`. Other themes and accents: `MyDay-redesign/03-theme-system.html` (`THEMES` / `ACCENTS` maps). `--line` is for hairlines; `--control` is for borders of inputs, buttons and chips (at least 3:1 in Cream and Midnight). In Midnight, yellow is the accent only and always carries dark `--btn-fg` text. In Cream, `--accent` (honey) is never a text colour; use `--accent-strong`. In `apps/web/src/app/globals.css` all tokens are stored as `R G B` channel triplets so Tailwind can apply opacity modifiers (`rgb(var(--token) / <alpha-value>)`). Alias tokens preserve existing component names:
 
 - `--surface` → `var(--card)`
 - `--raised` → `var(--elevated)`
@@ -35,30 +35,31 @@ Source of truth for every hex: `MyDay-redesign/03-theme-system.html` (`THEMES` /
 
 #### Themes
 
-| Token | Midnight (default dark) | Graphite (dark) | Cream (light) | Mist (light) | Porcelain (light) |
+| Token | Midnight (default dark) | Graphite (dark) | Cream (default light) | Mist (light) | Porcelain (light) |
 |-------|-------------------------|-----------------|---------------|--------------|-------------------|
-| `--bg` | `#090A0C` | `#17191D` | `#F2EBDD` | `#E9EFF0` | `#F5F6F7` |
-| `--sidebar` | `#101215` | `#1E2126` | `#EAE1D1` | `#DEE7E8` | `#EBEDF0` |
-| `--card` (`--surface`) | `#171A1E` | `#22252A` | `#FFFCF5` | `#FFFFFF` | `#FFFFFF` |
-| `--card-2` | `#1C2025` | `#292D33` | `#F8F3E9` | `#F3F7F6` | `#F9FAFB` |
-| `--elevated` (`--raised`) | `#252A30` | `#30343B` | `#FFFDF8` | `#FAFCFB` | `#FFFFFF` |
-| `--input` | `#14171B` | `#1C1F24` | `#F4EEE2` | `#E4EBEC` | `#F0F1F3` |
-| `--hover` | `#22262C` | `#2B3037` | `#EDE4D5` | `#DDE7E8` | `#E9EBEE` |
-| `--active` | `#2B3037` | `#353B44` | `#E4DAC8` | `#D1DFE0` | `#DFE2E6` |
-| `--fg` | `#F1F0EC` | `#F0F0EE` | `#40392F` | `#26373A` | `#30343A` |
-| `--fg-2` | `#A2A19B` | `#A0A1A3` | `#6E6253` | `#66797C` | `#6A727C` |
-| `--muted` | `#868B92` | `#888E97` | `#776C5B` | `#5F7072` | `#6E7580` |
-| `--line` | `#30363D` | `#3A3F47` | `#E6DCCB` | `#D0DCDE` | `#DDE0E4` |
-| `--selection` | `#29372C` | `#303B49` | `#DFE5D7` | `#D7E6E4` | `#E0E8F0` |
-| `--accent` | `#91A58A` | `#8D9BAA` | `#89977C` | `#668A8C` | `#667F9E` |
-| `--accent-strong` | `#91A58A` | `#8D9BAA` | `#566348` | `#4C6D6F` | `#4F6A8A` |
-| `--btn` | `#91A58A` | `#8D9BAA` | `#566348` | `#4C6D6F` | `#4F6A8A` |
-| `--btn-fg` (`--accent-fg`) | `#101510` | `#17191D` | `#FFFFFF` | `#FFFFFF` | `#FFFFFF` |
-| `--success` (`--good`) | `#86B88C` | `#86B88C` | `#648568` | `#52816D` | `#438366` |
-| `--warning` (`--warn`) | `#E3B568` | `#E3B568` | `#AD803D` | `#A77C39` | `#A87932` |
-| `--danger` (`--bad`) | `#E18A83` | `#E18A83` | `#B7655E` | `#B65F62` | `#B94E55` |
-| `--info` | `#89ACCF` | `#89ACCF` | `#6685A0` | `#56889B` | `#527FA9` |
-| `--priority` | `#DFA477` | `#DFA477` | `#B67B4E` | `#B47753` | `#B8754A` |
+| `--bg` | `#0D0C0A` | `#17191D` | `#F8F1E2` | `#E9EFF0` | `#F5F6F7` |
+| `--sidebar` | `#13120F` | `#1E2126` | `#F1E8D4` | `#DEE7E8` | `#EBEDF0` |
+| `--card` (`--surface`) | `#191814` | `#22252A` | `#FFFCF4` | `#FFFFFF` | `#FFFFFF` |
+| `--card-2` | `#1F1D18` | `#292D33` | `#FBF6EA` | `#F3F7F6` | `#F9FAFB` |
+| `--elevated` (`--raised`) | `#25231D` | `#30343B` | `#FFFDF7` | `#FAFCFB` | `#FFFFFF` |
+| `--input` | `#12110E` | `#1C1F24` | `#FCF7EC` | `#E4EBEC` | `#F0F1F3` |
+| `--hover` | `#27241D` | `#2B3037` | `#EEE2C9` | `#DDE7E8` | `#E9EBEE` |
+| `--active` | `#382F15` | `#353B44` | `#F6DC9E` | `#D1DFE0` | `#DFE2E6` |
+| `--fg` | `#F5F1E6` | `#F0F0EE` | `#33291D` | `#26373A` | `#30343A` |
+| `--fg-2` | `#BEB8A8` | `#A0A1A3` | `#64543E` | `#66797C` | `#6A727C` |
+| `--muted` | `#AAA494` | `#888E97` | `#60513C` | `#5F7072` | `#6E7580` |
+| `--line` | `#363229` | `#3A3F47` | `#E0D3BA` | `#D0DCDE` | `#DDE0E4` |
+| `--control` | `#847D6B` | = `--line` | `#8B795D` | = `--line` | = `--line` |
+| `--selection` | `#544514` | `#303B49` | `#F6DEA0` | `#D7E6E4` | `#E0E8F0` |
+| `--accent` | `#F5C842` | `#8D9BAA` | `#AD7210` | `#668A8C` | `#667F9E` |
+| `--accent-strong` | `#F5C842` | `#8D9BAA` | `#744908` | `#4C6D6F` | `#4F6A8A` |
+| `--btn` | `#F5C842` | `#8D9BAA` | `#4A341F` | `#4C6D6F` | `#4F6A8A` |
+| `--btn-fg` (`--accent-fg`) | `#1A1504` | `#17191D` | `#FFF8E8` | `#FFFFFF` | `#FFFFFF` |
+| `--success` (`--good`) | `#8BC28A` | `#86B88C` | `#385C38` | `#52816D` | `#438366` |
+| `--warning` (`--warn`) | `#F4A460` | `#E3B568` | `#88410A` | `#A77C39` | `#A87932` |
+| `--danger` (`--bad`) | `#F28E84` | `#E18A83` | `#982E28` | `#B65F62` | `#B94E55` |
+| `--info` | `#8FB6D9` | `#89ACCF` | `#2E5676` | `#56889B` | `#527FA9` |
+| `--priority` | `#E2A086` | `#DFA477` | `#804022` | `#B47753` | `#B8754A` |
 
 #### Selectable accents (`[data-accent="…"]` on `<html>`)
 
@@ -76,7 +77,7 @@ Each accent overrides the theme's `--accent`, `--accent-strong`, and `--btn`; `-
 #### Persistence & defaults
 
 - Keys: `localStorage["my-day:theme"]` (`cream | midnight | mist | porcelain | graphite`), `localStorage["my-day:accent"]` (one of the six, or absent = theme default).
-- First run: `prefers-color-scheme: dark` → `graphite`, otherwise `porcelain`; accent unset.
+- First run: `prefers-color-scheme: dark` → `midnight` (near-black with yellow), otherwise `cream`; accent unset. The topbar toggle switches between the same two. A saved choice always wins.
 - An inline, dependency-free `<head>` script in `app/layout.tsx` applies both attributes before first paint (no flash). `Providers` hydrates the Zustand store in `stores/ui.ts` after mount.
 - Settings → Appearance has a 5-theme picker and a 6-accent picker (plus Default), independent of each other and of profile save. Topbar theme toggle jumps between dark/light families and the palette button cycles accents.
 
@@ -100,7 +101,7 @@ Each accent overrides the theme's `--accent`, `--accent-strong`, and `--btn`; `-
 | `--space-lg` | `20–24px` | Section padding |
 | `--space-xl` | `32px` / `2rem` | Page section gaps |
 
-**Density targets:** nav item ≈ 27 px; list row 32–34 px; card header ≈ 33 px.
+**Density targets:** nav item 32 px (40 px in the phone drawer); list row 32–34 px; card header ≈ 33 px.
 
 ### Radii
 
@@ -144,7 +145,7 @@ Theme-scoped subtle shadows live in `globals.css` (`--shadow-card`, `--shadow-po
 .btn-outline:hover { background: rgb(var(--hover)); }
 ```
 
-Sizes: sm `h-7 px-2.5 text-xs`, md `h-9 px-3.5 text-[13px]`, lg `h-10 px-4 text-sm`, icon `h-8 w-8`. Destructive buttons use a tinted hairline (`border-bad/50 bg-bad/10 text-fg`) so text stays AA in every theme.
+Sizes: sm `h-7 px-2.5 text-xs`, md `h-9 px-3.5 text-[13px]`, lg `h-10 px-4 text-sm`, icon `h-8 w-8`. Destructive buttons use a tinted hairline (`border-bad/80 bg-bad/10 text-fg`) so text stays AA in every theme.
 Focus: global `*:focus-visible` ring, plus `focus-visible:outline-accent-strong` (`--accent-strong`, 2 px, 2 px offset). Never use pastel `--accent` for focus rings.
 
 ### Cards
@@ -186,7 +187,7 @@ Secondary cards use `bg-card-2`; no glass/blur. Card headers: `flex flex-col jus
 ### Selection & rows
 
 - Hover rows `bg-hover`; pressed `bg-active`; selected `bg-selection`.
-- Sidebar uses `bg-sidebar` separated by `border-line`; active nav item gets `bg-active`, medium weight, and a 2 px `accent-strong` left bar that slides between items (`var(--t-base) var(--ease)`).
+- Sidebar uses `bg-sidebar` separated by `border-line`; the active nav item has medium weight, an `accent-strong` icon, and a `bg-active` highlight with a 3 px `accent-strong` left bar. The highlight is one element that slides between items.
 
 ### Modals / Dialogs
 
@@ -246,7 +247,7 @@ Tones: accent / success / danger / warning / muted / outline. `font-mono tabular
 ```
 
 - Animate transform/opacity only (plus the one task-row collapse via max-height); GPU-friendly, 60 fps.
-- Sidebar/nav: active 2 px `accent-strong` bar slides between items (`top`/height, `var(--t-base) var(--ease)`); hover bg/color `var(--t-fast)`; mobile drawer `drawer-in`.
+- Sidebar/nav: the active highlight slides between items (`transform`, `var(--t-base) var(--ease)`). On hover the icon scales to 1.1 and the label moves 2 px (`var(--t-fast)`). Collapsing animates the width (`var(--t-base)`) while labels fade (`var(--t-fast)`); icons keep their position and labels stay in the DOM as link names. Mobile drawer: `drawer-in`, and a faster `drawer-out`; it is `inert` while closing.
 - Dashboard entrance: stable `data-enter` keys, opacity + y8→0, `var(--t-base) var(--ease)`, 30 ms stagger capped at 8, runs once on mount.
 - Card hover: `translateY(-2px)` + hairline border shift + subtle shadow, `var(--t-fast)`; press back to 0.
 - Task completion: checkbox SVG check draws via `stroke-dashoffset` (`var(--t-base)` + 60 ms), label strike/color, row collapses after ~500 ms (`var(--t-slow)`, max-height/opacity) when completed items hide; reversible.
@@ -296,7 +297,7 @@ Tones: accent / success / danger / warning / muted / outline. `font-mono tabular
 - [ ] Solid buttons/selected chips use `bg-btn text-btn-fg`; accent text/icons use `text-accent-strong`
 - [ ] Focus rings use `--accent-strong`
 - [ ] Flat token surfaces + 1 px `border-line` hairlines
-- [ ] Dense spacing: nav ≈ 27 px, rows 32–34 px, card header ≈ 33 px
+- [ ] Dense spacing: nav 32 px, rows 32–34 px, card header ≈ 33 px
 - [ ] Radii: cards 12 px, controls 9–10 px, pills full
 - [ ] Numbers/times/counts/streaks/badges/KPIs use `font-mono tabular-nums`
 - [ ] Theme + accent persist in `localStorage`; inline head script prevents flash

@@ -71,7 +71,7 @@ export function TodaysHabitsCard({ tz }: { tz: string }) {
                 }
                 className={cn(
                   "inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border text-xs",
-                  completed ? "border-transparent bg-btn text-btn-fg" : "border-line text-transparent hover:border-accent-strong",
+                  completed ? "border-transparent bg-btn text-btn-fg" : "border-control text-transparent hover:border-accent-strong",
                 )}
               >
                 ✓

@@ -5,6 +5,13 @@ workflow refuses a tag without one. Work in progress goes under Unreleased.
 
 ## Unreleased
 
+### Look
+
+- New default look: Cream in light mode, near-black with yellow in dark mode.
+  A theme you already chose stays; all five themes are still in Settings.
+- The sidebar moves: the highlight slides to the open page, the sidebar folds
+  smoothly to icons, and the phone menu slides out when it closes.
+
 ### Desktop
 
 - Smaller download and install: the installer went from at least 303 MB to

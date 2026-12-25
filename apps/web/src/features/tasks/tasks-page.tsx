@@ -123,11 +123,11 @@ export function TasksPage() {
       </header>
 
       <div className="flex flex-wrap items-center gap-3 rounded-lg border border-line bg-card p-3">
-        <div role="group" aria-label={t("tasks.tabGroup")} className="flex rounded-md border border-line p-0.5">
+        <div role="group" aria-label={t("tasks.tabGroup")} className="flex rounded-md border border-control p-0.5">
           {TABS.map((tabKey) => (
             <button key={tabKey} type="button" aria-pressed={tab === tabKey} onClick={() => { setTab(tabKey); setPage(1); }}
               className={cn("rounded px-3 py-1.5 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-strong",
-                tab === tabKey ? "bg-elevated font-medium text-fg" : "text-muted hover:text-fg")}>
+                tab === tabKey ? "bg-active font-medium text-fg" : "text-muted hover:text-fg")}>
               {t(TAB_KEY[tabKey])}
             </button>
           ))}

@@ -59,7 +59,7 @@ export function LegalPage({ kind }: { kind: LegalKind }) {
           </Link>
           <Link
             href="/"
-            className="ml-auto inline-flex h-9 items-center rounded-md border border-line px-3 text-sm transition-colors hover:border-accent-strong hover:text-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
+            className="ml-auto inline-flex h-9 items-center rounded-md border border-control px-3 text-sm transition-colors hover:border-accent-strong hover:text-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
           >
             {doc.back}
           </Link>

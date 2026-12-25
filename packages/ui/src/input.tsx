@@ -7,7 +7,7 @@ import { cn } from "./cn";
  * visible 2px accent-strong ring, bad border when aria-invalid.
  */
 export const fieldClass =
-  "h-9 w-full rounded-md border border-line bg-input px-3 text-sm text-fg placeholder:text-muted " +
+  "h-9 w-full rounded-md border border-control bg-input px-3 text-sm text-fg placeholder:text-muted " +
   "transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-strong " +
   "disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-bad";
 
@@ -19,7 +19,7 @@ export function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTex
   return (
     <textarea
       className={cn(
-        "w-full rounded-md border border-line bg-input px-3 py-2 text-sm text-fg placeholder:text-muted " +
+        "w-full rounded-md border border-control bg-input px-3 py-2 text-sm text-fg placeholder:text-muted " +
           "transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-strong " +
           "disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-bad",
         className,

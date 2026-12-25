@@ -16,6 +16,7 @@ const config: Config = {
         hover: c("hover"),
         active: c("active"),
         line: c("line"),
+        control: c("control"),
         selection: c("selection"),
         fg: c("fg"),
         "fg-2": c("fg-2"),

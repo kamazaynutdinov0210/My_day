@@ -60,9 +60,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   // Apply the persisted theme + accent before first paint (no flash on reload).
   // Kept inline and dependency-free so the offline desktop bundle needs no request.
-  const themeBoot = `(function(){try{var d=document.documentElement;var t=localStorage.getItem("my-day:theme");var ts=["cream","midnight","mist","porcelain","graphite"];if(ts.indexOf(t)<0){t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"graphite":"porcelain";}d.dataset.theme=t;var a=localStorage.getItem("my-day:accent");var as=["sage","lavender","ocean","terracotta","amber","rose"];if(a&&as.indexOf(a)>=0){d.dataset.accent=a;}else{d.removeAttribute("data-accent");}}catch(e){}})();`;
+  const themeBoot = `(function(){try{var d=document.documentElement;var t=localStorage.getItem("my-day:theme");var ts=["cream","midnight","mist","porcelain","graphite"];if(ts.indexOf(t)<0){t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"midnight":"cream";}d.dataset.theme=t;var a=localStorage.getItem("my-day:accent");var as=["sage","lavender","ocean","terracotta","amber","rose"];if(a&&as.indexOf(a)>=0){d.dataset.accent=a;}else{d.removeAttribute("data-accent");}}catch(e){}})();`;
   return (
-    <html lang={htmlLangOf(locale)} data-theme="graphite" className={`${sansCyrillic.variable} ${sans.variable}`} suppressHydrationWarning>
+    <html lang={htmlLangOf(locale)} data-theme="midnight" className={`${sansCyrillic.variable} ${sans.variable}`} suppressHydrationWarning>
       <head>
         <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: themeBoot }} />
       </head>

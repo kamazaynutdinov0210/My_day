@@ -53,7 +53,7 @@ export function TagPicker({ value, onChange }: { value: string[]; onChange: (tag
                 TAG_CHIP,
                 active
                   ? "border-accent-strong bg-accent/15 text-accent-strong"
-                  : "border-line text-muted hover:border-accent-strong hover:text-accent-strong",
+                  : "border-control text-muted hover:border-accent-strong hover:text-accent-strong",
               )}
             >
               {tag.color && <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: tag.color }} aria-hidden />}

@@ -99,7 +99,7 @@ export default function NotesPage() {
                   TAG_CHIP,
                   active
                     ? "border-accent-strong bg-btn text-btn-fg"
-                    : "border-line text-muted hover:border-accent-strong hover:text-accent-strong",
+                    : "border-control text-muted hover:border-accent-strong hover:text-accent-strong",
                 )}
               >
                 {tag.color && (

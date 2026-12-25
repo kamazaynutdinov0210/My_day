@@ -111,7 +111,7 @@ function DraggableEvent({
             keyboardPick.current = false;
             setPendingMove("");
           }}
-          className="mt-1 h-6 w-full cursor-pointer rounded-[3px] border border-line bg-input px-1 text-[10.5px] text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
+          className="mt-1 h-6 w-full cursor-pointer rounded-[3px] border border-control bg-input px-1 text-[10.5px] text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
         >
           <option value="">{moveLabel}</option>
           {moveOptions.map((o) => (
@@ -258,7 +258,7 @@ export default function CalendarPage() {
   };
 
   const inputClass =
-    "mt-1 h-9 w-full rounded-md border border-line bg-input px-3 text-sm text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong";
+    "mt-1 h-9 w-full rounded-md border border-control bg-input px-3 text-sm text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong";
   const smallButtonClass =
     "shrink-0 rounded px-2 py-1 text-xs text-muted hover:text-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong";
 
@@ -379,7 +379,7 @@ export default function CalendarPage() {
               aria-pressed={view === v}
               onClick={() => setView(v)}
               className={`rounded-md px-3 py-1.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong ${
-                view === v ? "bg-btn text-btn-fg" : "border border-line text-muted hover:text-fg"
+                view === v ? "bg-btn text-btn-fg" : "border border-control text-muted hover:text-fg"
               }`}
             >
               {t(v === "month" ? "calendar.viewMonth" : v === "week" ? "calendar.viewWeek" : "calendar.viewAgenda")}

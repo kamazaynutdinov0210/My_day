@@ -434,7 +434,7 @@ function TimeTrackingSection({ tz, range }: { tz: string; range: { from: string;
             <label className="block text-sm">
               <span className="text-muted">{t("dashboard.timeTaskLabel")}</span>
               <select
-                className="mt-1 block h-10 max-w-full rounded-md border border-line bg-input px-3 text-sm"
+                className="mt-1 block h-10 max-w-full rounded-md border border-control bg-input px-3 text-sm"
                 value={taskId}
                 onChange={(e) => setTaskId(e.target.value)}
                 disabled={Boolean(running)}
@@ -448,7 +448,7 @@ function TimeTrackingSection({ tz, range }: { tz: string; range: { from: string;
             <label className="block min-w-48 flex-1 text-sm">
               <span className="text-muted">{t("dashboard.timeNotePlaceholder")}</span>
               <input
-                className="mt-1 h-10 w-full rounded-md border border-line bg-input px-3 text-sm"
+                className="mt-1 h-10 w-full rounded-md border border-control bg-input px-3 text-sm"
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 placeholder={t("dashboard.timeNotePlaceholder")}

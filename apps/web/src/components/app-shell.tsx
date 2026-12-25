@@ -4,7 +4,7 @@ import { ApiError } from "@my-day/api-client";
 import { Button, DropdownMenu, Skeleton, StateMessage, Tooltip, cn, menuItemClass } from "@my-day/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  Bell, ChevronRight, ChevronsLeft, ChevronsRight, LogOut, Menu, Moon, Palette, Search, Settings, Sun, Sunrise, X,
+  Bell, ChevronRight, ChevronsLeft, LogOut, Menu, Moon, Palette, Search, Settings, Sun, Sunrise, X,
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
@@ -23,95 +23,89 @@ import { TabStrip } from "./tab-strip";
 
 const ACCENT_CYCLE: Accent[] = ["none", ...ACCENTS];
 
+/** Text that fades out while the sidebar narrows to the icon rail. It stays in the DOM, so it still names its link. */
+const railText = (collapsed: boolean) =>
+  cn(
+    "whitespace-nowrap transition-[opacity,transform] duration-[var(--t-fast)] ease-[var(--ease)]",
+    collapsed ? "-translate-x-1 opacity-0" : "delay-75",
+  );
+
 function Logo({ collapsed = false }: { collapsed?: boolean }) {
   return (
     <span className="flex items-center gap-2">
-      <span className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-md bg-btn text-btn-fg">
+      <span
+        className={cn(
+          "flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-md bg-btn text-btn-fg transition-opacity duration-[var(--t-fast)] ease-[var(--ease)]",
+          collapsed && "opacity-0",
+        )}
+      >
         <Sunrise className="h-3.5 w-3.5" aria-hidden />
       </span>
-      {!collapsed && <span className="text-[13px] font-semibold tracking-tight text-fg">My Day</span>}
+      <span className={cn("text-[13px] font-semibold tracking-tight text-fg", railText(collapsed))}>My Day</span>
     </span>
   );
 }
 
-function NavList({
-  collapsed = false,
-  onNavigate,
-  counts,
-}: {
-  collapsed?: boolean;
-  onNavigate?: () => void;
-  counts?: Record<string, number>;
-}) {
+function NavList({ collapsed = false, counts }: { collapsed?: boolean; counts?: Record<string, number> }) {
   const pathname = usePathname();
   const { t } = useI18n();
-  const reduced = usePrefersReducedMotion();
   const navRef = useRef<HTMLElement>(null);
   const activeRef = useRef<HTMLAnchorElement>(null);
-  const [indicator, setIndicator] = useState<{ top: number; height: number } | null>(null);
-  const [indicatorReady, setIndicatorReady] = useState(false);
+  const [pill, setPill] = useState<{ top: number; height: number; visible: boolean } | null>(null);
+  // The first placement must not slide in from the top.
+  const [pillReady, setPillReady] = useState(false);
 
   useLayoutEffect(() => {
     const measure = () => {
-      const nav = navRef.current;
       const link = activeRef.current;
-      if (!nav || !link) {
-        setIndicator(null);
-        return;
-      }
-      const navRect = nav.getBoundingClientRect();
-      const linkRect = link.getBoundingClientRect();
-      if (linkRect.height === 0) return;
-      const height = Math.min(18, Math.max(10, linkRect.height - 8));
-      setIndicator({
-        top: linkRect.top - navRect.top + nav.scrollTop + (linkRect.height - height) / 2,
-        height,
-      });
+      if (link && link.offsetHeight > 0) setPill({ top: link.offsetTop, height: link.offsetHeight, visible: true });
+      else setPill((prev) => prev && { ...prev, visible: false });
     };
     measure();
     const ro = new ResizeObserver(measure);
     if (navRef.current) ro.observe(navRef.current);
-    if (!reduced) {
-      const raf = requestAnimationFrame(() => setIndicatorReady(true));
-      window.addEventListener("resize", measure);
-      return () => {
-        cancelAnimationFrame(raf);
-        ro.disconnect();
-        window.removeEventListener("resize", measure);
-      };
-    }
-    window.addEventListener("resize", measure);
-    setIndicatorReady(true);
-    return () => {
-      ro.disconnect();
-      window.removeEventListener("resize", measure);
-    };
-  }, [pathname, collapsed, reduced]);
+    return () => ro.disconnect();
+  }, [pathname]);
+
+  const placed = pill !== null;
+  useEffect(() => {
+    if (!placed) return;
+    const raf = requestAnimationFrame(() => setPillReady(true));
+    return () => cancelAnimationFrame(raf);
+  }, [placed]);
 
   return (
-    <nav ref={navRef} aria-label={t("nav.mainLabel")} className="relative flex-1 overflow-y-auto px-2 py-2">
-      {indicator && (
+    <nav ref={navRef} aria-label={t("nav.mainLabel")} className="relative flex-1 overflow-y-auto overflow-x-hidden p-2">
+      {pill && (
         <span
           aria-hidden
-          className="pointer-events-none absolute left-2 w-0.5 rounded-full bg-accent-strong"
-          style={{
-            top: indicator.top,
-            height: indicator.height,
-            transition: indicatorReady
-              ? "top var(--t-base) var(--ease), height var(--t-fast) var(--ease)"
-              : "none",
-          }}
-        />
+          className={cn(
+            "pointer-events-none absolute inset-x-2 top-0 rounded-md bg-active",
+            pillReady && "transition-[transform,opacity] duration-[var(--t-base)] ease-[var(--ease)]",
+            !pill.visible && "opacity-0",
+          )}
+          style={{ height: pill.height, transform: `translateY(${pill.top}px)` }}
+        >
+          <span className="absolute inset-y-2 left-0 w-[3px] rounded-full bg-accent-strong" />
+        </span>
       )}
       {NAV.map((group, gi) => (
-        <div key={group.section} className={cn(gi > 0 && "mt-3.5")}>
-          {collapsed ? (
-            gi > 0 && <div className="mx-2 mb-1.5 border-t border-line" aria-hidden />
-          ) : (
-            <p className="mb-1 px-2 text-[9.5px] font-semibold tracking-[0.14em] text-muted uppercase">
+        <div key={group.section} className={cn(gi > 0 && "mt-3")}>
+          {/* Same height in both states, so the icons do not move when the sidebar collapses. */}
+          <div className="relative mb-1 flex h-4 items-center px-3">
+            <p className={cn("text-[9.5px] font-semibold tracking-[0.14em] text-muted uppercase", railText(collapsed))}>
               {t(group.section)}
             </p>
-          )}
+            {gi > 0 && (
+              <span
+                aria-hidden
+                className={cn(
+                  "absolute inset-x-2 top-1/2 h-px bg-line transition-opacity duration-[var(--t-fast)] ease-[var(--ease)]",
+                  !collapsed && "opacity-0",
+                )}
+              />
+            )}
+          </div>
           <div className="flex flex-col gap-0.5">
             {group.items.map((item) => {
               const active = isActivePath(pathname, item.href);
@@ -122,21 +116,31 @@ function NavList({
                   key={item.href}
                   ref={active ? activeRef : undefined}
                   href={item.href}
-                  onClick={onNavigate}
                   aria-current={active ? "page" : undefined}
-                  aria-label={collapsed ? t(item.label) : undefined}
                   title={collapsed ? t(item.label) : undefined}
                   className={cn(
-                    "relative flex h-7 items-center gap-2.5 rounded-md px-2 text-[12.5px] transition-[background-color,color] duration-[var(--t-fast)] ease-[var(--ease)]",
-                    collapsed && "justify-center px-0",
-                    "hover:bg-hover hover:text-fg",
-                    active ? "bg-active font-medium text-fg" : "text-muted",
+                    "group/nav relative flex h-10 items-center gap-2.5 overflow-hidden rounded-md px-3 text-[12.5px] transition-colors duration-[var(--t-fast)] ease-[var(--ease)] md:h-8",
+                    active ? "font-medium text-fg" : "text-muted hover:bg-hover hover:text-fg",
                   )}
                 >
-                  <Icon className={cn("h-[15px] w-[15px] shrink-0 transition-colors duration-[var(--t-fast)]", active ? "text-accent-strong" : "opacity-85")} aria-hidden />
-                  {!collapsed && <span className="truncate">{t(item.label)}</span>}
-                  {!collapsed && count > 0 && (
-                    <span className="ml-auto font-mono text-[10.5px] tabular-nums text-muted">{count > 9 ? "9+" : count}</span>
+                  <Icon
+                    className={cn(
+                      "h-4 w-4 shrink-0 transition-[color,transform] duration-[var(--t-fast)] ease-[var(--ease)]",
+                      "motion-safe:group-hover/nav:scale-110 motion-safe:group-active/nav:scale-95",
+                      active && "text-accent-strong",
+                    )}
+                    aria-hidden
+                  />
+                  {/* Fixed width: the label is clipped as the rail narrows and never re-wraps. */}
+                  <span className={cn("w-[8.25rem] shrink-0", railText(collapsed))}>
+                    <span className="block truncate transition-transform duration-[var(--t-fast)] ease-[var(--ease)] motion-safe:group-hover/nav:translate-x-0.5">
+                      {t(item.label)}
+                    </span>
+                  </span>
+                  {count > 0 && (
+                    <span className={cn("absolute right-3 font-mono text-[10.5px] tabular-nums", railText(collapsed))}>
+                      {count > 9 ? "9+" : count}
+                    </span>
                   )}
                 </Link>
               );
@@ -146,6 +150,22 @@ function NavList({
       ))}
     </nav>
   );
+}
+
+const DRAWER_EXIT_MS = 180;
+
+/** True while `open`, and for `ms` after it turns false, so a closing panel can play its exit. */
+function useDelayedUnmount(open: boolean, ms: number): boolean {
+  const [mounted, setMounted] = useState(open);
+  useEffect(() => {
+    if (open) {
+      setMounted(true);
+      return;
+    }
+    const id = window.setTimeout(() => setMounted(false), ms);
+    return () => window.clearTimeout(id);
+  }, [open, ms]);
+  return open || mounted;
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -181,6 +201,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   // Mobile drawer: Escape closes, Tab stays inside, focus returns to the opener.
   const drawerRef = useRef<HTMLDivElement>(null);
   useModalFocus(drawerRef, navOpen, () => setNavOpen(false));
+  const reducedMotion = usePrefersReducedMotion();
+  const drawerMounted = useDelayedUnmount(navOpen, reducedMotion ? 0 : DRAWER_EXIT_MS);
 
   const resolvedDark = theme === "midnight" || theme === "graphite";
   const nextAccent = ACCENT_CYCLE[(ACCENT_CYCLE.indexOf(accent) + 1) % ACCENT_CYCLE.length] ?? "none";
@@ -222,44 +244,38 @@ export function AppShell({ children }: { children: ReactNode }) {
   const initial = me.data?.name?.charAt(0)?.toUpperCase() ?? "U";
 
   const userFooter = (collapsed: boolean) => (
-    <div className={cn("flex flex-col gap-2", collapsed ? "items-center" : "")}>
-      <div className={cn("flex items-center gap-2", collapsed && "flex-col")}>
+    <div className="flex flex-col border-t border-line px-3.5 py-2.5">
+      <div className="flex items-center gap-2 overflow-hidden">
         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line bg-accent/20 text-[11px] font-semibold text-fg" aria-hidden>
           {initial}
         </span>
-        {!collapsed && (
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-[12.5px] font-medium text-fg">{me.data?.name}</span>
-            <span className="block truncate text-[11px] text-muted">{me.data?.email}</span>
-          </span>
-        )}
+        <span className={cn("w-[9.25rem] shrink-0", railText(collapsed))}>
+          <span className="block truncate text-[12.5px] font-medium text-fg">{me.data?.name}</span>
+          <span className="block truncate text-[11px] text-muted">{me.data?.email}</span>
+        </span>
       </div>
-      {!collapsed && <LanguageSwitcher className="w-full" />}
-      {collapsed ? (
-        <Tooltip label={t("shell.signOut")}>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={t("shell.signOut")}
-            disabled={logout.isPending}
-            onClick={() => logout.mutate()}
-            className="text-muted hover:text-bad"
-          >
-            <LogOut className="h-4 w-4" aria-hidden />
-          </Button>
-        </Tooltip>
-      ) : (
-        <Button
-          variant="ghost"
-          size="sm"
-          className="h-7 w-full justify-start text-xs text-muted hover:text-bad"
-          disabled={logout.isPending}
-          onClick={() => logout.mutate()}
-        >
-          <LogOut className="h-3.5 w-3.5" aria-hidden />
-          {logout.isPending ? t("shell.signingOut") : t("shell.signOut")}
-        </Button>
-      )}
+      <div
+        className={cn(
+          "-mx-0.5 grid transition-[grid-template-rows,opacity,visibility] duration-[var(--t-base)] ease-[var(--ease)]",
+          collapsed ? "invisible grid-rows-[0fr] opacity-0" : "grid-rows-[1fr]",
+        )}
+      >
+        {/* The padding keeps the focus ring inside the clipped area. */}
+        <div className="overflow-hidden px-0.5">
+          <LanguageSwitcher className="mt-2 mb-0.5 h-10 w-full md:h-8" />
+        </div>
+      </div>
+      <Button
+        variant="ghost"
+        size="sm"
+        className="mt-1.5 h-10 w-full justify-start gap-2.5 overflow-hidden px-1.5 text-xs text-muted hover:text-bad md:h-8"
+        title={collapsed ? t("shell.signOut") : undefined}
+        disabled={logout.isPending}
+        onClick={() => logout.mutate()}
+      >
+        <LogOut className="h-4 w-4 shrink-0" aria-hidden />
+        <span className={railText(collapsed)}>{logout.isPending ? t("shell.signingOut") : t("shell.signOut")}</span>
+      </Button>
     </div>
   );
 
@@ -279,14 +295,12 @@ export function AppShell({ children }: { children: ReactNode }) {
           sidebarCollapsed ? "w-14" : "w-[13.5rem]",
         )}
       >
-        <div
-          className={cn(
-            "flex items-center border-b border-line",
-            sidebarCollapsed ? "flex-col gap-2 px-2 py-2.5" : "h-11 justify-between px-3.5",
-          )}
-        >
-          <Logo collapsed={sidebarCollapsed} />
-          <Tooltip label={t(sidebarCollapsed ? "shell.expandSidebar" : "shell.collapseSidebar")}>
+        <div className="relative flex h-11 shrink-0 items-center border-b border-line px-[17px]">
+          <span className="min-w-0 flex-1 overflow-hidden">
+            <Logo collapsed={sidebarCollapsed} />
+          </span>
+          {/* Pinned to the right edge: it follows the edge and ends up centred on the rail, in place of the logo. */}
+          <Tooltip className="absolute top-2 right-3.5" label={t(sidebarCollapsed ? "shell.expandSidebar" : "shell.collapseSidebar")}>
             <Button
               variant="ghost"
               size="icon"
@@ -295,38 +309,47 @@ export function AppShell({ children }: { children: ReactNode }) {
               aria-expanded={!sidebarCollapsed}
               onClick={toggleSidebar}
             >
-              {sidebarCollapsed ? <ChevronsRight className="h-4 w-4" aria-hidden /> : <ChevronsLeft className="h-4 w-4" aria-hidden />}
+              <ChevronsLeft
+                className={cn(
+                  "h-4 w-4 transition-transform duration-[var(--t-base)] ease-[var(--ease)]",
+                  sidebarCollapsed && "rotate-180",
+                )}
+                aria-hidden
+              />
             </Button>
           </Tooltip>
         </div>
         <NavList collapsed={sidebarCollapsed} counts={{ "/notifications": unreadCount }} />
-        <div className="border-t border-line px-2.5 py-2.5">{userFooter(sidebarCollapsed)}</div>
+        {userFooter(sidebarCollapsed)}
       </aside>
 
       {/* Mobile drawer */}
-      {navOpen && (
-        <div ref={drawerRef} className="fixed inset-0 z-50 md:hidden">
+      {drawerMounted && (
+        <div ref={drawerRef} inert={!navOpen} className={cn("fixed inset-0 z-50 md:hidden", !navOpen && "pointer-events-none")}>
           <button
             type="button"
             tabIndex={-1}
             aria-label={t("shell.closeNav")}
-            className="animate-content-in absolute inset-0 h-full w-full cursor-pointer bg-black/60"
+            className={cn("absolute inset-0 h-full w-full cursor-pointer bg-black/60", navOpen ? "animate-content-in" : "animate-content-out")}
             onClick={() => setNavOpen(false)}
           />
           <aside
             role="dialog"
             aria-modal="true"
             aria-label={t("nav.mainLabel")}
-            className="animate-drawer-in absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col border-r border-line bg-sidebar shadow-dialog"
+            className={cn(
+              "absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col border-r border-line bg-sidebar shadow-dialog",
+              navOpen ? "animate-drawer-in" : "animate-drawer-out",
+            )}
           >
-            <div className="flex h-11 items-center justify-between border-b border-line px-3.5">
+            <div className="flex h-11 shrink-0 items-center justify-between border-b border-line pr-1 pl-[17px]">
               <Logo />
               <Button variant="ghost" size="icon" aria-label={t("shell.closeNav")} className="h-10 w-10" onClick={() => setNavOpen(false)}>
                 <X className="h-4 w-4" aria-hidden />
               </Button>
             </div>
             <NavList counts={{ "/notifications": unreadCount }} />
-            <div className="border-t border-line px-2.5 py-2.5">{userFooter(false)}</div>
+            {userFooter(false)}
           </aside>
         </div>
       )}
@@ -368,7 +391,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <button
                 type="button"
                 onClick={() => setPaletteOpen(true)}
-                className="hidden h-7 w-64 max-w-[40vw] cursor-pointer items-center gap-2 rounded-md border border-line bg-input px-2.5 text-[12.5px] text-muted transition-colors hover:border-accent-strong/60 hover:text-fg md:flex"
+                className="hidden h-7 w-64 max-w-[40vw] cursor-pointer items-center gap-2 rounded-md border border-control bg-input px-2.5 text-[12.5px] text-muted transition-colors hover:border-accent-strong/60 hover:text-fg md:flex"
               >
                 <Search className="h-3.5 w-3.5 shrink-0" aria-hidden />
                 <span className="flex-1 truncate text-left">{t("shell.searchPlaceholder")}</span>
@@ -384,7 +407,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   size="icon"
                   className="h-10 w-10"
                   aria-label={t(resolvedDark ? "shell.themeToLight" : "shell.themeToDark")}
-                  onClick={() => setTheme(resolvedDark ? "porcelain" : "graphite")}
+                  onClick={() => setTheme(resolvedDark ? "cream" : "midnight")}
                 >
                   {resolvedDark ? <Sun className="h-4 w-4" aria-hidden /> : <Moon className="h-4 w-4" aria-hidden />}
                 </Button>

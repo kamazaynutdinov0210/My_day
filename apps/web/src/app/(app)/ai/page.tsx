@@ -254,7 +254,7 @@ export default function AiPage() {
                       key={key}
                       type="button"
                       onClick={() => setMessage(t(key))}
-                      className="cursor-pointer rounded-full border border-line px-3 py-1.5 text-xs text-muted transition-colors hover:border-accent-strong hover:text-accent-strong"
+                      className="cursor-pointer rounded-full border border-control px-3 py-1.5 text-xs text-muted transition-colors hover:border-accent-strong hover:text-accent-strong"
                     >
                       {t(key)}
                     </button>

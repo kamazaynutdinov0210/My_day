@@ -14,7 +14,7 @@ import { useCreateHabit, useHabits, useReorderHabits, useUpdateHabit } from "../
 import { habitGlyph } from "../habit-glyph";
 
 const FIELD =
-  "h-10 w-full rounded-md border border-line bg-input px-3 text-sm text-fg placeholder:text-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-strong";
+  "h-10 w-full rounded-md border border-control bg-input px-3 text-sm text-fg placeholder:text-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-strong";
 
 const COLOR_PRESETS = ["#8b5cf6", "#06b6d4", "#22c55e", "#f59e0b", "#ef4444", "#3b82f6", "#ec4899", "#14b8a6"];
 const ICON_PRESETS = ["star", "✓", "♥", "☀", "◆", "●", "▲", "✿"];
@@ -136,7 +136,7 @@ export function HabitDrawer() {
                     onClick={() => setIcon(ic)}
                     aria-pressed={icon === ic}
                     aria-label={ic}
-                    className={cn("h-9 w-9 rounded-md border text-sm", icon === ic ? "border-accent-strong bg-accent/10" : "border-line")}
+                    className={cn("h-9 w-9 rounded-md border text-sm", icon === ic ? "border-accent-strong bg-accent/10" : "border-control")}
                   >
                     {habitGlyph(ic)}
                   </button>
@@ -154,7 +154,7 @@ export function HabitDrawer() {
                     onClick={() => setColor(c)}
                     aria-pressed={color === c}
                     aria-label={c}
-                    className={cn("h-9 w-9 rounded-md border-2", color === c ? "border-fg" : "border-transparent")}
+                    className={cn("h-9 w-9 rounded-md border", color === c ? "border-card ring-2 ring-fg" : "border-control")}
                     style={{ backgroundColor: c }}
                   />
                 ))}
@@ -175,7 +175,7 @@ export function HabitDrawer() {
                   aria-label={`${t("habits.fieldSchedule")} ${weekdayName(d, dateLocale, "long")}`}
                   className={cn(
                     "h-9 flex-1 rounded-md border text-sm",
-                    schedule.includes(d) ? "border-accent-strong bg-btn text-btn-fg" : "border-line text-muted",
+                    schedule.includes(d) ? "border-accent-strong bg-btn text-btn-fg" : "border-control text-muted",
                   )}
                 >
                   {weekdayName(d, dateLocale)}
@@ -255,10 +255,10 @@ export function HabitDrawer() {
               <li key={h.id} className="flex items-center gap-2 rounded-md border border-line px-2 py-1.5 text-sm">
                 <span
                   className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded text-xs"
-                  style={{ backgroundColor: `${h.color}22`, color: h.color }}
+                  style={{ backgroundColor: `${h.color}33` }}
                   aria-hidden="true"
                 >
-                  {h.icon || "•"}
+                  {habitGlyph(h.icon)}
                 </span>
                 <span className={cn("min-w-0 flex-1 truncate", h.archivedAt && "text-muted line-through")}>{h.name}</span>
                 <button type="button" className="text-xs text-muted hover:text-fg" aria-label={`${t("habits.moveUp")}: ${h.name}`} onClick={() => move(h.id, -1)}>
