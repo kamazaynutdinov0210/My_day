@@ -66,11 +66,11 @@ function WeeklyBars({ weekly }: { weekly: HabitStatsResponse["weekly"] }) {
   );
 }
 
-export function HabitSummaryRow({ stats }: { stats: HabitStatsResponse }) {
+export function HabitSummaryRow({ stats, today }: { stats: HabitStatsResponse; today: string }) {
   const { t } = useI18n();
   const bestStreak = Math.max(0, ...Object.values(stats.streaks).map((s) => s.longest));
-  const today = stats.daily[stats.daily.length - 1];
-  const todayRate = today?.completionRate ?? null;
+  // `daily` covers the whole month, future days included; other months do not contain today.
+  const todayRate = stats.daily.find((d) => d.date === today)?.completionRate ?? null;
 
   const scheduledTotal = stats.weekly.reduce((s, w) => s + w.scheduled, 0);
   const completedTotal = stats.weekly.reduce((s, w) => s + w.completed, 0);

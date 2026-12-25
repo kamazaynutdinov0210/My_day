@@ -12,12 +12,13 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { api } from "@/lib/api";
 import { useI18n, type MessageKey } from "@/lib/i18n";
+import { flushPendingDeletes } from "@/lib/undoable-delete";
 import { useModalFocus } from "@/lib/use-modal-focus";
 import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
 import { ACCENTS, useUi, type Accent } from "@/stores/ui";
 import { CommandPalette } from "./command-palette";
 import { LanguageSwitcher } from "./language-switcher";
-import { NAV } from "./nav";
+import { NAV, isActivePath } from "./nav";
 import { TabStrip } from "./tab-strip";
 
 const ACCENT_CYCLE: Accent[] = ["none", ...ACCENTS];
@@ -113,7 +114,7 @@ function NavList({
           )}
           <div className="flex flex-col gap-0.5">
             {group.items.map((item) => {
-              const active = pathname === item.href;
+              const active = isActivePath(pathname, item.href);
               const Icon: LucideIcon = item.icon;
               const count = counts?.[item.href] ?? 0;
               return (
@@ -185,7 +186,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   const nextAccent = ACCENT_CYCLE[(ACCENT_CYCLE.indexOf(accent) + 1) % ACCENT_CYCLE.length] ?? "none";
 
   const logout = useMutation({
-    mutationFn: api.auth.logout,
+    mutationFn: async () => {
+      await flushPendingDeletes();
+      return api.auth.logout();
+    },
     onSuccess: () => {
       qc.clear();
       router.replace("/login");
@@ -214,7 +218,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   }
 
   const unreadCount = unread.data?.count ?? 0;
-  const currentLabelKey: MessageKey | undefined = NAV.flatMap((g) => g.items).find((i) => i.href === pathname)?.label;
+  const currentLabelKey: MessageKey | undefined = NAV.flatMap((g) => g.items).find((i) => isActivePath(pathname, i.href))?.label;
   const initial = me.data?.name?.charAt(0)?.toUpperCase() ?? "U";
 
   const userFooter = (collapsed: boolean) => (

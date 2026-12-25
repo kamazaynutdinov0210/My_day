@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { containsInsensitive } from '../common/sqlite-compat';
+import { searchFilters } from '../common/search-filter';
 
 @Injectable()
 export class SearchService {
@@ -16,10 +16,7 @@ export class SearchService {
       this.prisma.task.findMany({
         where: {
           userId,
-          OR: [
-            { title: containsInsensitive(term, this.prisma.isSqlite) },
-            { description: containsInsensitive(term, this.prisma.isSqlite) },
-          ],
+          OR: searchFilters(['title', 'description'], term, this.prisma.isSqlite),
         },
         take: 20,
         orderBy: { updatedAt: 'desc' },
@@ -31,10 +28,7 @@ export class SearchService {
             { members: { some: { userId } } },
           ],
           AND: {
-            OR: [
-              { name: containsInsensitive(term, this.prisma.isSqlite) },
-              { description: containsInsensitive(term, this.prisma.isSqlite) },
-            ],
+            OR: searchFilters(['name', 'description'], term, this.prisma.isSqlite),
           },
         },
         take: 20,
@@ -43,11 +37,7 @@ export class SearchService {
       this.prisma.calendarEvent.findMany({
         where: {
           userId,
-          OR: [
-            { title: containsInsensitive(term, this.prisma.isSqlite) },
-            { description: containsInsensitive(term, this.prisma.isSqlite) },
-            { location: containsInsensitive(term, this.prisma.isSqlite) },
-          ],
+          OR: searchFilters(['title', 'description', 'location'], term, this.prisma.isSqlite),
         },
         take: 20,
         orderBy: { startAt: 'desc' },
@@ -55,10 +45,7 @@ export class SearchService {
       this.prisma.note.findMany({
         where: {
           userId,
-          OR: [
-            { title: containsInsensitive(term, this.prisma.isSqlite) },
-            { content: containsInsensitive(term, this.prisma.isSqlite) },
-          ],
+          OR: searchFilters(['title', 'content'], term, this.prisma.isSqlite),
         },
         take: 20,
         orderBy: { updatedAt: 'desc' },
@@ -66,7 +53,7 @@ export class SearchService {
       this.prisma.message.findMany({
         where: {
           userId,
-          body: containsInsensitive(term, this.prisma.isSqlite),
+          OR: searchFilters(['body'], term, this.prisma.isSqlite),
         },
         take: 20,
         orderBy: { receivedAt: 'desc' },
@@ -74,11 +61,7 @@ export class SearchService {
       this.prisma.emailMessage.findMany({
         where: {
           userId,
-          OR: [
-            { subject: containsInsensitive(term, this.prisma.isSqlite) },
-            { bodyPreview: containsInsensitive(term, this.prisma.isSqlite) },
-            { from: containsInsensitive(term, this.prisma.isSqlite) },
-          ],
+          OR: searchFilters(['subject', 'bodyPreview', 'from'], term, this.prisma.isSqlite),
         },
         take: 20,
         orderBy: { receivedAt: 'desc' },

@@ -7,6 +7,7 @@ import { Bell, Check } from "lucide-react";
 import { useState } from "react";
 import { api } from "@/lib/api";
 import { useI18n, type MessageKey } from "@/lib/i18n";
+import { formatDate } from "@/lib/time";
 
 const PRIORITY_TONE: Record<NotificationPriority, "bad" | "warn" | "accent" | "muted"> = {
   URGENT: "bad",
@@ -69,7 +70,7 @@ export default function NotificationsPage() {
             {t("shell.unreadCount", { count: unreadCount })}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <div role="group" aria-label={t("notifications.filterLabel")} className="flex rounded-lg border border-line bg-card p-1">
             {(["all", "unread"] as const).map((f) => (
               <button
@@ -134,9 +135,7 @@ export default function NotificationsPage() {
                   <Badge tone={PRIORITY_TONE[n.priority]}>{t(`notif.priority.${n.priority}` as MessageKey)}</Badge>
                   <Badge tone="outline">{t(`notif.type.${n.type}` as MessageKey)}</Badge>
                   <time dateTime={n.createdAt} className="font-mono text-xs tabular-nums text-muted">
-                    {new Intl.DateTimeFormat(dateLocale, { timeZone: tz, dateStyle: "medium", timeStyle: "short" }).format(
-                      new Date(n.createdAt),
-                    )}
+                    {formatDate(n.createdAt, dateLocale, { timeZone: tz, dateStyle: "medium", timeStyle: "short" })}
                   </time>
                   {n.read ? (
                     <span className="text-xs text-muted">{t("notifications.readTag")}</span>

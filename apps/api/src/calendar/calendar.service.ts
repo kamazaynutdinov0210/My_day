@@ -6,7 +6,7 @@ import type { CreateEventDto } from './dto/create-event.dto';
 import type { ListEventsQuery } from './dto/list-events.query';
 import type { UpdateEventDto } from './dto/update-event.dto';
 import type { OverrideOccurrenceDto } from './dto/override-occurrence.dto';
-import { expandOccurrences, isOccurrenceStart, isRecurring } from './recurrence';
+import { expandOccurrences, isOccurrenceStart, isRecurring, remapOccurrenceStarts, type SeriesLike } from './recurrence';
 
 @Injectable()
 export class CalendarService {
@@ -168,7 +168,15 @@ export class CalendarService {
 
     if (dto.projectId) await this.ownership.assertProjectMembership(userId, dto.projectId);
 
-    const event = await this.prisma.calendarEvent.update({
+    const next: SeriesLike = {
+      startAt,
+      endAt,
+      timezone: dto.timezone ?? current.timezone,
+      recurrenceFreq: dto.recurrenceFreq ?? current.recurrenceFreq,
+      recurrenceRule: dto.recurrenceRule !== undefined ? dto.recurrenceRule : current.recurrenceRule,
+    };
+    const overrideMoves = await this.overrideMoves(id, current, next);
+    const updateEvent = this.prisma.calendarEvent.update({
       where: { id },
       data: {
         ...(dto.title !== undefined ? { title: dto.title.trim() } : {}),
@@ -185,6 +193,7 @@ export class CalendarService {
         ...(dto.projectId !== undefined ? { projectId: dto.projectId } : {}),
       },
     });
+    const [event] = await this.prisma.$transaction([updateEvent, ...overrideMoves]);
     await this.activity.create({
       userId,
       action: startAt.getTime() !== current.startAt.getTime() || endAt.getTime() !== current.endAt.getTime() ? 'EVENT_MOVED' : 'EVENT_UPDATED',
@@ -192,6 +201,25 @@ export class CalendarService {
       entityId: id,
     });
     return event;
+  }
+
+  /** Writes that keep skipped and moved occurrences attached when the series time changes. */
+  private async overrideMoves(id: string, before: SeriesLike, after: SeriesLike) {
+    const timeChanged = before.startAt.getTime() !== after.startAt.getTime() || before.timezone !== after.timezone;
+    if (!timeChanged || !isRecurring(before) || !isRecurring(after)) return [];
+    const overrides = await this.prisma.calendarEventOverride.findMany({ where: { seriesId: id } });
+    const starts = remapOccurrenceStarts(before, after, overrides.map((o) => o.occurrenceStartAt));
+    const moved = overrides
+      .map((override, i) => ({ override, occurrenceStartAt: starts[i]! }))
+      .filter(({ override, occurrenceStartAt }) => occurrenceStartAt.getTime() !== override.occurrenceStartAt.getTime());
+    if (moved.length === 0) return [];
+    // Delete and re-create: updating one by one can collide on (seriesId, occurrenceStartAt).
+    return [
+      this.prisma.calendarEventOverride.deleteMany({ where: { id: { in: moved.map((m) => m.override.id) } } }),
+      this.prisma.calendarEventOverride.createMany({
+        data: moved.map((m) => ({ ...m.override, occurrenceStartAt: m.occurrenceStartAt })),
+      }),
+    ];
   }
 
   async remove(userId: string, id: string) {

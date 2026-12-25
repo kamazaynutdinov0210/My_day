@@ -2,7 +2,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import type { Prisma } from '@prisma/client';
 import { DEFAULT_PAGE_SIZE } from '../common/api-response';
 import { PrismaService } from '../prisma/prisma.service';
-import { containsInsensitive } from '../common/sqlite-compat';
+import { searchFilters } from '../common/search-filter';
 import { ActivityService } from '../activity/activity.service';
 import type { CreateTaskDto } from './dto/create-task.dto';
 import type { ListTasksQuery } from './dto/list-tasks.query';
@@ -51,14 +51,7 @@ export class TasksService {
       ...(q.tagIds?.length ? { tags: { some: { tagId: { in: q.tagIds } } } } : {}),
       // A comparison on dueDate never matches tasks without a due date, so they are never "overdue".
       ...(Object.keys(due).length ? { dueDate: due } : {}),
-      ...(q.search
-        ? {
-            OR: [
-              { title: containsInsensitive(q.search, this.prisma.isSqlite) },
-              { description: containsInsensitive(q.search, this.prisma.isSqlite) },
-            ],
-          }
-        : {}),
+      ...(q.search ? { OR: searchFilters(['title', 'description'], q.search, this.prisma.isSqlite) } : {}),
     };
   }
 

@@ -3,8 +3,12 @@
 import type { Habit, HabitCellStatus } from "@my-day/types";
 import { Button, Skeleton, StateMessage, cn } from "@my-day/ui";
 import { Check, ChevronLeft, ChevronRight, Pencil, Plus, Repeat } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
+import { api } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
+import { formatDate, weekdayName, zonedYmd } from "@/lib/time";
+import { useDeletedIds } from "@/lib/undoable-delete";
 import { useHabitsUi } from "@/stores/habits";
 import { useClearHabitLog, useHabitMatrix, useHabitStats, useHabits, useSetHabitLog } from "./queries";
 import { HabitSummaryRow } from "./components/summary-row";
@@ -14,13 +18,9 @@ import { HabitDrawer } from "./components/habit-drawer";
 import { StarterPrompt } from "./components/starter-prompt";
 import { habitGlyph } from "./habit-glyph";
 
-const WEEKDAY_LETTERS = ["S", "M", "T", "W", "T", "F", "S"] as const;
-
 function monthLabel(monthKey: string, locale: string): string {
   const [y, m] = monthKey.split("-").map(Number);
-  return new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(
-    new Date(Date.UTC(y ?? 2026, (m ?? 1) - 1, 1)),
-  );
+  return formatDate(new Date(Date.UTC(y ?? 2026, (m ?? 1) - 1, 1)), locale, { timeZone: "UTC", month: "long", year: "numeric" });
 }
 
 function shiftMonth(monthKey: string, delta: number): string {
@@ -39,6 +39,9 @@ export function HabitsPage() {
   const { month, setMonth, setEditing, setStarterOpen, starterOpen, setManageOpen } = useHabitsUi();
   const [firstVisitChecked, setFirstVisitChecked] = useState(false);
 
+  const me = useQuery({ queryKey: ["me"], queryFn: api.auth.me });
+  const tz = me.data?.timezone ?? "Asia/Tashkent";
+  const today = zonedYmd(new Date().toISOString(), tz);
   const habits = useHabits(false);
   const matrix = useHabitMatrix(month);
   const stats = useHabitStats(month);
@@ -70,7 +73,8 @@ export function HabitsPage() {
   }, [matrix.data]);
 
   const days = matrix.data?.days ?? [];
-  const habitRows: Habit[] = matrix.data?.habits ?? [];
+  const deletedIds = useDeletedIds();
+  const habitRows: Habit[] = (matrix.data?.habits ?? []).filter((h) => !deletedIds.has(h.id));
 
   const handleCellClick = (habitId: string, date: string, status: HabitCellStatus, completed: boolean) => {
     if (status === "UPCOMING") return; // future cells are not clickable
@@ -92,11 +96,11 @@ export function HabitsPage() {
           <Button variant="outline" size="icon" className="h-8 w-8" aria-label={t("habits.prevMonth")} onClick={() => setMonth(shiftMonth(month, -1))}>
             <ChevronLeft className="h-4 w-4" aria-hidden />
           </Button>
-          <h1 className="min-w-40 text-center text-xl font-semibold tracking-tight capitalize">{monthLabel(month, dateLocale)}</h1>
+          <h1 className="min-w-40 text-center text-xl font-semibold tracking-tight first-letter:uppercase">{monthLabel(month, dateLocale)}</h1>
           <Button variant="outline" size="icon" className="h-8 w-8" aria-label={t("habits.nextMonth")} onClick={() => setMonth(shiftMonth(month, 1))}>
             <ChevronRight className="h-4 w-4" aria-hidden />
           </Button>
-          <Button variant="ghost" size="sm" onClick={() => setMonth(shiftMonth(month, 0))} className="hidden sm:inline-flex">
+          <Button variant="ghost" size="sm" onClick={() => setMonth(zonedYmd(new Date().toISOString(), tz).slice(0, 7))} className="hidden sm:inline-flex">
             {t("habits.today")}
           </Button>
         </div>
@@ -148,7 +152,7 @@ export function HabitsPage() {
         />
       )}
 
-      {stats.data && <HabitSummaryRow stats={stats.data} />}
+      {stats.data && <HabitSummaryRow stats={stats.data} today={today} />}
 
       {!isLoading && !isError && habitRows.length > 0 && (
         <>
@@ -165,8 +169,8 @@ export function HabitsPage() {
                       const wd = weekdayOf(day.date);
                       const dayNum = Number(day.date.slice(8));
                       return (
-                        <th key={day.date} scope="col" className="px-0.5 py-1 text-center" aria-label={`${t("habits.weekdayLabel")} ${WEEKDAY_LETTERS[wd]} ${t("habits.dateLabel")} ${dayNum}`}>
-                          <div className="text-[10px] leading-tight text-muted">{WEEKDAY_LETTERS[wd]}</div>
+                        <th key={day.date} scope="col" className="px-0.5 py-1 text-center" aria-label={`${t("habits.weekdayLabel")} ${weekdayName(wd, dateLocale, "long")} ${t("habits.dateLabel")} ${dayNum}`}>
+                          <div className="text-[10px] leading-tight text-muted">{weekdayName(wd, dateLocale)}</div>
                           <div className="font-mono leading-tight tabular-nums">{dayNum}</div>
                         </th>
                       );

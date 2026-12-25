@@ -6,6 +6,7 @@ import { PlugZap } from "lucide-react";
 import { useState } from "react";
 import { api } from "@/lib/api";
 import { useI18n, type MessageKey } from "@/lib/i18n";
+import { formatDate } from "@/lib/time";
 
 export default function IntegrationsPage() {
   const qc = useQueryClient();
@@ -27,7 +28,7 @@ export default function IntegrationsPage() {
   });
 
   const fmt = (iso: string | null) =>
-    iso ? new Intl.DateTimeFormat(dateLocale, { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso)) : null;
+    iso ? formatDate(iso, dateLocale, { dateStyle: "medium", timeStyle: "short" }) : null;
 
   const entries = catalog.data ?? [];
   const connectedCount = (accounts.data ?? []).filter((a) => a.status === "CONNECTED").length;

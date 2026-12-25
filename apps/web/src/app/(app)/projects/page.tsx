@@ -1,33 +1,25 @@
 "use client";
 
-import type { ProjectStatus, TaskPriority } from "@my-day/types";
-import { Badge, Button, Card, CardContent, Input, Progress, Skeleton, StateMessage, fieldClass, useToast } from "@my-day/ui";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { FolderKanban, Plus, Trash2 } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import type { Project, ProjectStatus } from "@my-day/types";
+import { Badge, Button, Card, CardContent, Progress, Skeleton, StateMessage, fieldClass } from "@my-day/ui";
+import { useQuery } from "@tanstack/react-query";
+import { FolderKanban, Pencil, Trash2 } from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
+import { EditDialog } from "@/components/edit-dialog";
+import { PROJECT_STATUSES, PROJECT_STATUS_TONE } from "@/features/projects/labels";
+import { ProjectForm } from "@/features/projects/project-form";
+import { useDeleteProject } from "@/features/projects/use-delete-project";
 import { api } from "@/lib/api";
 import { useI18n, type MessageKey } from "@/lib/i18n";
-import { endOfZonedDay } from "@/lib/time";
-
-const STATUSES: ProjectStatus[] = ["PLANNING", "ACTIVE", "ON_HOLD", "COMPLETED", "ARCHIVED"];
-const PRIORITIES: TaskPriority[] = ["LOW", "MEDIUM", "HIGH", "URGENT"];
-
-const STATUS_TONE: Record<ProjectStatus, "good" | "muted" | "warn" | "accent" | "outline"> = {
-  PLANNING: "muted",
-  ACTIVE: "good",
-  ON_HOLD: "warn",
-  COMPLETED: "accent",
-  ARCHIVED: "outline",
-};
+import { formatDate } from "@/lib/time";
+import { useDeletedIds } from "@/lib/undoable-delete";
 
 export default function ProjectsPage() {
-  const qc = useQueryClient();
-  const { toast } = useToast();
   const { t, dateLocale } = useI18n();
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
-  const [priority, setPriority] = useState<TaskPriority>("MEDIUM");
-  const [deadline, setDeadline] = useState("");
+  const deletedIds = useDeletedIds();
+  const deleteProject = useDeleteProject();
+  const [editing, setEditing] = useState<Project | null>(null);
   const [statusFilter, setStatusFilter] = useState<ProjectStatus | "">("");
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
 
@@ -39,41 +31,7 @@ export default function ProjectsPage() {
     queryFn: () => api.projects.list({ page: 1, pageSize: 50, status: statusFilter ? [statusFilter] : undefined }),
   });
 
-  const createMut = useMutation({
-    mutationFn: () =>
-      api.projects.create({
-        name: name.trim(),
-        ...(description.trim() ? { description: description.trim() } : {}),
-        priority,
-        ...(deadline ? { deadline: endOfZonedDay(deadline, tz) } : {}),
-      }),
-    onSuccess: () => {
-      setName("");
-      setDescription("");
-      setDeadline("");
-      setPriority("MEDIUM");
-      toast(t("projects.created"));
-      void qc.invalidateQueries({ queryKey: ["projects"] });
-    },
-    onError: (e) => toast(t("projects.createFailed"), { tone: "error", description: e.message }),
-  });
-
-  const deleteMut = useMutation({
-    mutationFn: (id: string) => api.projects.remove(id),
-    onSuccess: () => {
-      setConfirmingId(null);
-      toast(t("projects.deleted"));
-      void qc.invalidateQueries({ queryKey: ["projects"] });
-    },
-    onError: (e) => toast(t("projects.deleteFailed"), { tone: "error", description: e.message }),
-  });
-
-  const onSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    if (name.trim()) createMut.mutate();
-  };
-
-  const items = projects.data?.items ?? [];
+  const items = (projects.data?.items ?? []).filter((p) => !deletedIds.has(p.id));
 
   return (
     <div className="animate-fade-in mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 md:px-8 md:py-8">
@@ -91,7 +49,7 @@ export default function ProjectsPage() {
             className={`${fieldClass} w-auto min-w-36`}
           >
             <option value="">{t("projects.allStatuses")}</option>
-            {STATUSES.map((s) => (
+            {PROJECT_STATUSES.map((s) => (
               <option key={s} value={s}>
                 {t(`project.status.${s}` as MessageKey)}
               </option>
@@ -102,50 +60,7 @@ export default function ProjectsPage() {
 
       <Card>
         <CardContent className="pt-5">
-          <form onSubmit={onSubmit} className="grid gap-3 sm:grid-cols-2">
-            <label className="flex flex-col gap-1.5 text-sm sm:col-span-2">
-              <span className="font-medium text-muted">{t("projects.nameLabel")}</span>
-              <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("projects.namePlaceholder")} maxLength={200} />
-            </label>
-            <label className="flex flex-col gap-1.5 text-sm sm:col-span-2">
-              <span className="font-medium text-muted">
-                {t("projects.descriptionLabel")} <span className="font-normal">{t("common.optional")}</span>
-              </span>
-              <Input
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder={t("projects.descriptionPlaceholder")}
-                maxLength={500}
-              />
-            </label>
-            <label className="flex flex-col gap-1.5 text-sm">
-              <span className="font-medium text-muted">{t("projects.priorityLabel")}</span>
-              <select
-                aria-label={t("projects.priorityAria")}
-                value={priority}
-                onChange={(e) => setPriority(e.target.value as TaskPriority)}
-                className={fieldClass}
-              >
-                {PRIORITIES.map((p) => (
-                  <option key={p} value={p}>
-                    {t(`task.priority.${p}` as MessageKey)}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="flex flex-col gap-1.5 text-sm">
-              <span className="font-medium text-muted">
-                {t("projects.deadlineLabel")} <span className="font-normal">{t("common.optional")}</span>
-              </span>
-              <Input type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} />
-            </label>
-            <div className="sm:col-span-2">
-              <Button type="submit" disabled={!name.trim() || createMut.isPending}>
-                <Plus className="h-4 w-4" aria-hidden />
-                {createMut.isPending ? t("projects.creating") : t("projects.create")}
-              </Button>
-            </div>
-          </form>
+          <ProjectForm tz={tz} />
         </CardContent>
       </Card>
 
@@ -184,8 +99,15 @@ export default function ProjectsPage() {
           <Card key={p.id} className="flex flex-col">
             <CardContent className="flex flex-1 flex-col gap-3 pt-5">
               <div className="flex items-start justify-between gap-3">
-                <h2 className="min-w-0 font-medium break-words">{p.name}</h2>
-                <Badge tone={STATUS_TONE[p.status]} className="shrink-0">
+                <h2 className="min-w-0 font-medium break-words">
+                  <Link
+                    href={`/projects/view?id=${encodeURIComponent(p.id)}`}
+                    className="rounded-sm hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-strong"
+                  >
+                    {p.name}
+                  </Link>
+                </h2>
+                <Badge tone={PROJECT_STATUS_TONE[p.status]} className="shrink-0">
                   {t(`project.status.${p.status}` as MessageKey)}
                 </Badge>
               </div>
@@ -199,9 +121,7 @@ export default function ProjectsPage() {
                     <span>
                       {t("projects.due")}{" "}
                       <time dateTime={p.deadline} className="font-mono tabular-nums">
-                        {new Intl.DateTimeFormat(dateLocale, { timeZone: tz, day: "numeric", month: "short", year: "numeric" }).format(
-                          new Date(p.deadline),
-                        )}
+                        {formatDate(p.deadline, dateLocale, { timeZone: tz, day: "numeric", month: "short", year: "numeric" })}
                       </time>
                     </span>
                   )}
@@ -215,7 +135,7 @@ export default function ProjectsPage() {
                 {confirmingId === p.id ? (
                   <span className="flex items-center gap-1.5 text-xs">
                     <span className="text-bad">{t("projects.deleteAsk")}</span>
-                    <Button variant="destructive" size="sm" disabled={deleteMut.isPending} onClick={() => deleteMut.mutate(p.id)}>
+                    <Button variant="destructive" size="sm" onClick={() => { setConfirmingId(null); deleteProject(p); }}>
                       {t("common.delete")}
                     </Button>
                     <Button variant="ghost" size="sm" onClick={() => setConfirmingId(null)}>
@@ -223,6 +143,16 @@ export default function ProjectsPage() {
                     </Button>
                   </span>
                 ) : (
+                  <span className="flex items-center gap-1">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8 text-muted hover:text-fg"
+                    aria-label={t("projects.editAria", { name: p.name })}
+                    onClick={() => setEditing(p)}
+                  >
+                    <Pencil className="h-4 w-4" aria-hidden />
+                  </Button>
                   <Button
                     variant="ghost"
                     size="icon"
@@ -232,12 +162,19 @@ export default function ProjectsPage() {
                   >
                     <Trash2 className="h-4 w-4" aria-hidden />
                   </Button>
+                  </span>
                 )}
               </div>
             </CardContent>
           </Card>
         ))}
       </div>
+
+      <EditDialog target={editing} onClose={() => setEditing(null)} title={t("projects.edit")}>
+        {(item, form) => (
+          <ProjectForm project={item} tz={tz} onSaved={form.close} onCancel={form.cancel} onDirtyChange={form.onDirtyChange} />
+        )}
+      </EditDialog>
     </div>
   );
 }

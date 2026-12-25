@@ -8,6 +8,7 @@ import { useMemo, useState } from "react";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { api } from "@/lib/api";
 import { useI18n, type MessageKey } from "@/lib/i18n";
+import { formatDate } from "@/lib/time";
 import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
 
 const PRESETS: AnalyticsRangePreset[] = ["today", "yesterday", "this_week", "last_week", "this_month", "last_month"];
@@ -68,7 +69,7 @@ export default function AnalyticsPage() {
           <p className="mt-1 text-sm text-muted">
             {data
               ? t("analytics.range", {
-                  range: `${new Intl.DateTimeFormat(dateLocale).format(new Date(data.range.from))} – ${new Intl.DateTimeFormat(dateLocale).format(new Date(data.range.to))}`,
+                  range: `${formatDate(data.range.from, dateLocale)} – ${formatDate(data.range.to, dateLocale)}`,
                 })
               : t("analytics.subtitleEmpty")}
           </p>

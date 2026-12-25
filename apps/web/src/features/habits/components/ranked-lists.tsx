@@ -2,6 +2,7 @@
 
 import type { HabitStatsResponse } from "@my-day/types";
 import { useI18n } from "@/lib/i18n";
+import { useDeletedIds } from "@/lib/undoable-delete";
 import { habitGlyph } from "../habit-glyph";
 
 type RankedEntry = HabitStatsResponse["topHabits"][number];
@@ -51,10 +52,12 @@ function RankedList({ title, entries }: { title: string; entries: RankedEntry[] 
 
 export function HabitRankedLists({ stats }: { stats: HabitStatsResponse }) {
   const { t } = useI18n();
+  const deletedIds = useDeletedIds();
+  const visible = (entries: RankedEntry[]) => entries.filter((e) => !deletedIds.has(e.habit.id));
   return (
     <div className="grid gap-4 md:grid-cols-2">
-      <RankedList title={t("habits.topTitle")} entries={stats.topHabits} />
-      <RankedList title={t("habits.attentionTitle")} entries={stats.needsAttention} />
+      <RankedList title={t("habits.topTitle")} entries={visible(stats.topHabits)} />
+      <RankedList title={t("habits.attentionTitle")} entries={visible(stats.needsAttention)} />
     </div>
   );
 }

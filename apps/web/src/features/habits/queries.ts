@@ -46,14 +46,6 @@ export const useUpdateHabit = () => {
   });
 };
 
-export const useDeleteHabit = () => {
-  const refresh = useRefreshHabits();
-  return useMutation({
-    mutationFn: (id: string) => api.habits.remove(id),
-    onSuccess: refresh,
-  });
-};
-
 export const useReorderHabits = () => {
   const refresh = useRefreshHabits();
   return useMutation({

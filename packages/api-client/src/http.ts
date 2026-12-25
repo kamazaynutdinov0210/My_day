@@ -58,6 +58,8 @@ export function createHttp(opts: HttpOptions = {}) {
     try {
       res = await doFetch(`${baseUrl}${path}${toSearchParams(init.query)}`, {
         method,
+        // Lets a pending delete finish while the page is closing.
+        keepalive: method === "DELETE",
         credentials: "include",
         headers: {
           Accept: "application/json",

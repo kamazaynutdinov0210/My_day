@@ -10,6 +10,7 @@ import {
   type BackupInfo,
   type ImportCandidate,
 } from "@/lib/desktop";
+import { formatDate } from "@/lib/time";
 
 type PendingAction =
   | { type: "restore"; backup: BackupInfo }
@@ -134,7 +135,7 @@ export function DesktopSettings() {
   const info = storageInfo.data;
   const dateFmt = (iso: string | null) =>
     iso
-      ? new Intl.DateTimeFormat(dateLocale, { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso))
+      ? formatDate(iso, dateLocale, { dateStyle: "medium", timeStyle: "short" })
       : t("settings.never");
 
   function currentAiConfig(): AiConfig {

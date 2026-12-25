@@ -80,6 +80,12 @@ export function Dialog({
     [],
   );
 
+  // Browsers may close a modal on repeated Esc without asking. If the owner kept it
+  // open (unsaved changes), show it again instead of leaving it open but invisible.
+  useEffect(() => {
+    if (open && ref.current && !ref.current.open) ref.current.showModal();
+  });
+
   const onBackdropMouseDown = (e: MouseEvent<HTMLDialogElement>) => {
     if (e.target === e.currentTarget) onClose();
   };

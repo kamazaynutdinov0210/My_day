@@ -5,6 +5,7 @@ import type { AuthenticatedRequest } from '../common/decorators/current-user.dec
 import { CsrfGuard } from '../common/guards/csrf.guard';
 import { SessionAuthGuard } from '../common/guards/session-auth.guard';
 import { CreateProjectDto } from './dto/create-project.dto';
+import { ListProjectsQuery } from './dto/list-projects.query';
 import { UpdateProjectDto } from './dto/update-project.dto';
 import { ProjectsService } from './projects.service';
 
@@ -16,11 +17,10 @@ export class ProjectsController {
   @Get()
   async list(
     @CurrentUser() user: AuthenticatedRequest['user'],
-    @Query('page') page?: string,
-    @Query('pageSize') pageSize?: string,
+    @Query() query: ListProjectsQuery,
   ) {
-    const paging = parsePaging(page, pageSize);
-    const result = await this.projects.list(user.id, paging.page, paging.pageSize);
+    const paging = parsePaging(query.page, query.pageSize);
+    const result = await this.projects.list(user.id, paging.page, paging.pageSize, query);
     return paginated(result.items, result.page, result.pageSize, result.total);
   }
 

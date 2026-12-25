@@ -15,6 +15,7 @@ export interface Project extends Timestamped {
    * (completed / total). Never stored, never hardcoded (§11, §37).
    */
   progressPercent: number;
+  taskStats: { total: number; completed: number };
 }
 
 export interface ProjectMember {

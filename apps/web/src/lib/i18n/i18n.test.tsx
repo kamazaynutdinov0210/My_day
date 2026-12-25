@@ -40,4 +40,15 @@ describe("i18n", () => {
     render(<Probe />);
     expect(screen.getByText("ru|ru-RU|Найдено: 3|В календаре на сегодня: 1 ч")).toBeTruthy();
   });
+
+  it("picks the plural form for the number", () => {
+    const Plans = ({ count }: { count: number }) => <p>{useI18n().t("plans.countsLine", { count, done: 0 })}</p>;
+    render(<>{[1, 3, 11, 21].map((count) => <Plans key={count} count={count} />)}</>);
+    for (const text of ["1 план", "3 плана", "11 планов", "21 план"]) {
+      expect(screen.getByText(`${text} · выполнено: 0`)).toBeTruthy();
+    }
+    render(<I18nProvider initialLocale="en"><Plans count={1} /><Plans count={2} /></I18nProvider>);
+    expect(screen.getByText("1 plan · 0 done")).toBeTruthy();
+    expect(screen.getByText("2 plans · 0 done")).toBeTruthy();
+  });
 });

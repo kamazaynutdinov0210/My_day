@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { endOfZonedDay, safeTimezone, zonedDayRange, zonedYmd, zonedLocalToUtc } from "./time";
+import { describe, expect, it, vi } from "vitest";
+import { endOfZonedDay, formatDate, formatDueDate, safeTimezone, toZonedLocal, trackedMsWithin, weekdayName, zonedDayRange, zonedYmd, zonedLocalToUtc } from "./time";
 
 describe("safeTimezone", () => {
   it("keeps a valid IANA zone", () => {
@@ -72,5 +72,78 @@ describe("zonedLocalToUtc", () => {
   });
   it("throws on invalid format", () => {
     expect(() => zonedLocalToUtc("invalid", "UTC")).toThrow();
+  });
+});
+
+describe("screen helpers", () => {
+  it("round-trips a datetime-local value through the user's timezone", () => {
+    const local = toZonedLocal("2026-12-24T20:15:00.000Z", "Asia/Tashkent");
+    expect(local).toBe("2026-12-25T01:15");
+    expect(zonedLocalToUtc(local, "Asia/Tashkent")).toBe("2026-12-24T20:15:00.000Z");
+  });
+
+  it("names weekdays in the selected language", () => {
+    expect(weekdayName(0, "ru-RU", "long")).toBe("воскресенье");
+    expect(weekdayName(1, "en-US", "long")).toBe("Monday");
+    // Own list: Chromium has no Uzbek names. Node does, so it checks the spelling here.
+    for (let day = 0; day < 7; day += 1) {
+      const date = new Date(Date.UTC(2024, 0, 7 + day));
+      const icu = new Intl.DateTimeFormat("uz-UZ", { timeZone: "UTC", weekday: "long" }).format(date);
+      expect(weekdayName(day, "uz-UZ", "long")).toBe(icu.toLowerCase());
+    }
+  });
+
+  it("counts only the part of a timer that falls inside the day", () => {
+    const day = { from: "2026-12-24T00:00:00.000Z", to: "2026-12-25T00:00:00.000Z" };
+    const hour = 3_600_000;
+    const now = Date.parse("2026-12-24T10:00:00.000Z");
+    expect(trackedMsWithin([{ startedAt: "2026-12-23T23:00:00.000Z", endedAt: "2026-12-24T01:00:00.000Z" }], day, now)).toBe(hour);
+    expect(trackedMsWithin([{ startedAt: "2026-12-23T22:00:00.000Z", endedAt: null }], day, now)).toBe(10 * hour);
+    expect(trackedMsWithin([{ startedAt: "2026-12-22T22:00:00.000Z", endedAt: "2026-12-22T23:00:00.000Z" }], day, now)).toBe(0);
+  });
+});
+
+describe("formatDate", () => {
+  const tz = "Asia/Tashkent";
+  const styles: Intl.DateTimeFormatOptions[] = [
+    {},
+    { dateStyle: "medium", timeStyle: "short" },
+    { month: "long", year: "numeric" },
+    { day: "numeric", month: "short" },
+    { day: "numeric", month: "short", year: "numeric" },
+    { weekday: "short", day: "numeric", month: "short" },
+    { weekday: "long", day: "numeric", month: "long" },
+  ];
+  // One instant in every month; 20:15Z is already the next day in Tashkent.
+  const instants = Array.from({ length: 12 }, (_, m) => new Date(Date.UTC(2026, m, 3 + m, 20, 15)));
+
+  it("writes Uzbek dates the way the full language data does", () => {
+    // Node has that data, browsers do not, so Node checks the spelling here.
+    for (const style of styles) {
+      for (const at of instants) {
+        const options = { timeZone: tz, ...style };
+        expect(formatDate(at, "uz-Latn-UZ", options)).toBe(new Intl.DateTimeFormat("uz-Latn-UZ", options).format(at));
+      }
+    }
+    expect(formatDate("2026-12-25T07:00:00Z", "uz-Latn-UZ", { timeZone: tz, month: "long", year: "numeric" })).toBe("dekabr, 2026");
+    expect(formatDueDate("2026-12-25T07:00:00Z", tz, "uz-Latn-UZ")).toBe("25-dek");
+  });
+
+  it("never asks the browser for Uzbek names", () => {
+    const spy = vi.spyOn(Intl, "DateTimeFormat");
+    // A zone no other test uses, so no formatter comes from the cache.
+    for (const style of styles) formatDate(instants[0]!, "uz-Latn-UZ", { timeZone: "Asia/Samarkand", ...style });
+    expect(spy).toHaveBeenCalled();
+    expect(spy.mock.calls.filter(([locale]) => String(locale).startsWith("uz"))).toEqual([]);
+    spy.mockRestore();
+  });
+
+  it("leaves Russian and English to the browser", () => {
+    for (const locale of ["ru-RU", "en-US"]) {
+      for (const style of styles) {
+        const options = { timeZone: tz, ...style };
+        expect(formatDate(instants[3]!, locale, options)).toBe(new Intl.DateTimeFormat(locale, options).format(instants[3]));
+      }
+    }
   });
 });

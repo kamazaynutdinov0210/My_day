@@ -3,22 +3,22 @@
 import { Button } from "@my-day/ui";
 import { useRef } from "react";
 import { createPortal } from "react-dom";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, type MessageKey } from "@/lib/i18n";
 import { useModalFocus } from "@/lib/use-modal-focus";
 import { useHabitsUi } from "@/stores/habits";
 import { useCreateHabit } from "../queries";
 import { habitGlyph } from "../habit-glyph";
 
 const STARTERS = [
-  { name: "Wake up 06:00", icon: "☀", color: "#f59e0b", reminderTime: "06:00" },
-  { name: "Meditation", icon: "✿", color: "#06b6d4", reminderTime: "07:00" },
-  { name: "Gym", icon: "●", color: "#ef4444", reminderTime: "08:00" },
-  { name: "Cold shower", icon: "◆", color: "#3b82f6", reminderTime: null },
-  { name: "Deep work", icon: "▲", color: "#8b5cf6", reminderTime: "09:00" },
-  { name: "Read 10 pages", icon: "✓", color: "#22c55e", reminderTime: "21:00" },
-  { name: "Learn a skill", icon: "star", color: "#ec4899", reminderTime: "20:00" },
-  { name: "Sleep before 23:00", icon: "♥", color: "#14b8a6", reminderTime: "22:30" },
-] as const;
+  { name: "habits.starter.wakeUp", icon: "☀", color: "#f59e0b", reminderTime: "06:00" },
+  { name: "habits.starter.meditation", icon: "✿", color: "#06b6d4", reminderTime: "07:00" },
+  { name: "habits.starter.gym", icon: "●", color: "#ef4444", reminderTime: "08:00" },
+  { name: "habits.starter.coldShower", icon: "◆", color: "#3b82f6", reminderTime: null },
+  { name: "habits.starter.deepWork", icon: "▲", color: "#8b5cf6", reminderTime: "09:00" },
+  { name: "habits.starter.read", icon: "✓", color: "#22c55e", reminderTime: "21:00" },
+  { name: "habits.starter.learn", icon: "star", color: "#ec4899", reminderTime: "20:00" },
+  { name: "habits.starter.sleep", icon: "♥", color: "#14b8a6", reminderTime: "22:30" },
+] as const satisfies readonly { name: MessageKey; [key: string]: unknown }[];
 
 export function StarterPrompt() {
   const { t } = useI18n();
@@ -30,7 +30,7 @@ export function StarterPrompt() {
   const accept = async () => {
     for (const s of STARTERS) {
       await create.mutateAsync({
-        name: s.name,
+        name: t(s.name),
         icon: s.icon,
         color: s.color,
         scheduleDays: [0, 1, 2, 3, 4, 5, 6],
@@ -57,7 +57,7 @@ export function StarterPrompt() {
               >
                 {habitGlyph(s.icon)}
               </span>
-              <span className="truncate">{s.name}</span>
+              <span className="truncate">{t(s.name)}</span>
             </li>
           ))}
         </ul>

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { api } from "@/lib/api";
 import { useI18n, type MessageKey } from "@/lib/i18n";
+import { formatDate } from "@/lib/time";
 import { disablePush, enablePush, isPushSupported } from "@/lib/push";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { GoogleSudo } from "@/components/google-sudo";
@@ -441,7 +442,7 @@ export default function SettingsPage() {
             <li key={s.id} className="flex items-center justify-between gap-2">
               <span className="truncate text-muted">
                 {s.userAgent ?? t("settings.unknownDevice")} ·{" "}
-                {new Intl.DateTimeFormat(dateLocale, { dateStyle: "medium", timeStyle: "short" }).format(new Date(s.createdAt))}
+                {formatDate(s.createdAt, dateLocale, { dateStyle: "medium", timeStyle: "short" })}
                 {s.current ? t("settings.thisDevice") : ""}
               </span>
               {!s.current && (
@@ -474,7 +475,7 @@ export default function SettingsPage() {
               {t("settings.pushIntro")}{" "}
               {(pushSubscriptions.data?.length ?? 0) > 0 ? t("settings.pushEnabledNote") : t("settings.pushDisabledNote")}
             </p>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Button variant="outline" onClick={() => enablePushMut.mutate()} disabled={enablePushMut.isPending}>
                 {enablePushMut.isPending ? t("settings.enabling") : t("settings.enablePush")}
               </Button>

@@ -106,7 +106,7 @@ export function zonedYmd(iso: string, tz: string): string {
 }
 
 export function formatDueDate(iso: string, tz: string, locale = "ru-RU"): string {
-  return cachedFormat(locale, { timeZone: tz, day: "numeric", month: "short" }).format(new Date(iso));
+  return formatDate(iso, locale, { timeZone: tz, day: "numeric", month: "short" });
 }
 
 /**
@@ -116,4 +116,80 @@ export function formatDueDate(iso: string, tz: string, locale = "ru-RU"): string
  */
 export function zonedLocalToUtc(local: string, tz: string): string {
   return sharedZonedLocalToUtc(local, tz).toISOString();
+}
+
+/** ISO instant to the value of an <input type="datetime-local"> in the user's timezone. */
+export function toZonedLocal(iso: string, tz: string): string {
+  const minutes = minutesOfDay(iso, tz);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${zonedYmd(iso, tz)}T${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`;
+}
+
+/**
+ * Chromium (browsers and the desktop app) accepts "uz" but has no Uzbek names: it
+ * returns "M12" for December and English weekdays. So the names are listed here;
+ * weekdays start on Sunday.
+ */
+const UZ_WEEKDAYS = {
+  narrow: ["Y", "D", "S", "C", "P", "J", "S"],
+  short: ["Yak", "Dush", "Sesh", "Chor", "Pay", "Jum", "Shan"],
+  long: ["yakshanba", "dushanba", "seshanba", "chorshanba", "payshanba", "juma", "shanba"],
+};
+
+const UZ_MONTHS = {
+  short: ["yan", "fev", "mar", "apr", "may", "iyn", "iyl", "avg", "sen", "okt", "noy", "dek"],
+  long: ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"],
+};
+
+/** Uzbek patterns: "juma, 25-dekabr", "25-dek, 2026, 17:08", "dekabr, 2026", "25/12/2026". */
+function formatUzbek(date: Date, options: Intl.DateTimeFormatOptions): string {
+  const numbers = new Map(
+    cachedFormat("en-GB", {
+      timeZone: options.timeZone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit",
+    })
+      .formatToParts(date)
+      .map((p) => [p.type, p.value]),
+  );
+  const get = (type: Intl.DateTimeFormatPartTypes) => numbers.get(type) ?? "";
+  const o: Intl.DateTimeFormatOptions = options.dateStyle ? { ...options, day: "numeric", month: "short", year: "numeric" } : options;
+  if (!o.month) return `${get("day")}/${get("month")}/${get("year")}`;
+
+  const month = UZ_MONTHS[o.month === "long" ? "long" : "short"][Number(get("month")) - 1];
+  const weekday = new Date(Date.UTC(Number(get("year")), Number(get("month")) - 1, Number(get("day")))).getUTCDay();
+  return [
+    o.weekday && UZ_WEEKDAYS[o.weekday][weekday],
+    o.day ? `${Number(get("day"))}-${month}` : month,
+    o.year && get("year"),
+    (o.timeStyle ?? o.hour) && `${get("hour")}:${get("minute")}`,
+  ]
+    .filter(Boolean)
+    .join(", ");
+}
+
+/** The one way to show a date. `new Intl.DateTimeFormat(dateLocale)` is wrong for Uzbek in browsers. */
+export function formatDate(value: string | Date, locale: string, options: Intl.DateTimeFormatOptions = {}): string {
+  const date = new Date(value);
+  return locale.startsWith("uz") ? formatUzbek(date, options) : cachedFormat(locale, options).format(date);
+}
+
+/** Localized weekday name; `weekday` is 0 (Sunday) to 6 (Saturday). */
+export function weekdayName(weekday: number, locale: string, style: "narrow" | "short" | "long" = "narrow"): string {
+  if (locale.startsWith("uz")) return UZ_WEEKDAYS[style][weekday] ?? "";
+  // 2024-01-07 was a Sunday.
+  return cachedFormat(locale, { timeZone: "UTC", weekday: style }).format(new Date(Date.UTC(2024, 0, 7 + weekday)));
+}
+
+/** Milliseconds of the entries that fall inside [from, to); a running entry counts up to `now`. */
+export function trackedMsWithin(
+  entries: { startedAt: string; endedAt: string | null }[],
+  range: { from: string; to: string },
+  now = Date.now(),
+): number {
+  const from = Date.parse(range.from);
+  const to = Date.parse(range.to);
+  return entries.reduce((sum, e) => {
+    const start = Math.max(from, Date.parse(e.startedAt));
+    const end = Math.min(to, e.endedAt ? Date.parse(e.endedAt) : now);
+    return sum + Math.max(0, end - start);
+  }, 0);
 }
