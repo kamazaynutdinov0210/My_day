@@ -109,7 +109,7 @@ export function CommandPalette() {
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t("shell.searchPlaceholder")}
               aria-label={t("shell.search")}
-              className="h-12 w-full bg-transparent text-sm text-fg outline-none placeholder:text-muted"
+              className="h-12 w-full bg-transparent text-sm text-fg outline-none placeholder:text-muted focus-visible:-outline-offset-2"
             />
             <kbd className="shrink-0 rounded border border-line bg-elevated px-1.5 py-0.5 text-[10px] font-medium text-muted">ESC</kbd>
           </div>

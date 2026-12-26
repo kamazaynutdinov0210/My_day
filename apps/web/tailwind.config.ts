@@ -16,6 +16,7 @@ const config: Config = {
         hover: c("hover"),
         active: c("active"),
         line: c("line"),
+        control: c("control"),
         selection: c("selection"),
         fg: c("fg"),
         "fg-2": c("fg-2"),
@@ -38,7 +39,7 @@ const config: Config = {
         warn: c("warn"),
       },
       fontFamily: {
-        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        sans: ["var(--font-sans-cyrillic)", "var(--font-sans)", "system-ui", "sans-serif"],
         mono: ["ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "monospace"],
       },
       borderRadius: {

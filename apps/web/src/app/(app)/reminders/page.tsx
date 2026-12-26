@@ -7,7 +7,8 @@ import { BellRing, Pencil, Plus, Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { api } from "@/lib/api";
 import { useI18n, type MessageKey } from "@/lib/i18n";
-import { minutesOfDay, zonedLocalToUtc, zonedYmd } from "@/lib/time";
+import { formatDate, toZonedLocal, zonedLocalToUtc } from "@/lib/time";
+import { useDeletedIds, useUndoableDelete } from "@/lib/undoable-delete";
 
 const CHANNELS: ReminderChannel[] = ["BROWSER", "EMAIL", "TELEGRAM"];
 
@@ -20,16 +21,8 @@ const STATUS_TONE: Record<ReminderStatus, "accent" | "good" | "muted" | "bad"> =
   CANCELLED: "muted",
 };
 
-const pad = (n: number) => String(n).padStart(2, "0");
-
-/** ISO instant → value for <input type="datetime-local"> in the user's timezone. */
-function toLocalInput(iso: string, tz: string): string {
-  const mins = minutesOfDay(iso, tz);
-  return `${zonedYmd(iso, tz)}T${pad(Math.floor(mins / 60))}:${pad(mins % 60)}`;
-}
-
 const fmtDateTime = (iso: string, tz: string, dateLocale: string) =>
-  new Intl.DateTimeFormat(dateLocale, { timeZone: tz, dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
+  formatDate(iso, dateLocale, { timeZone: tz, dateStyle: "medium", timeStyle: "short" });
 
 export default function RemindersPage() {
   const qc = useQueryClient();
@@ -63,7 +56,8 @@ export default function RemindersPage() {
     if (title.trim() && remindAt) createMut.mutate();
   };
 
-  const items = reminders.data?.items ?? [];
+  const deletedIds = useDeletedIds();
+  const items = (reminders.data?.items ?? []).filter((r) => !deletedIds.has(r.id));
 
   return (
     <div className="animate-fade-in mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-6 md:px-8 md:py-8">
@@ -154,7 +148,7 @@ function ReminderRow({ reminder: r, tz }: { reminder: Reminder; tz: string }) {
   const [confirming, setConfirming] = useState(false);
   const [editing, setEditing] = useState(false);
   const [title, setTitle] = useState(r.title);
-  const [remindAt, setRemindAt] = useState(() => toLocalInput(r.remindAt, tz));
+  const [remindAt, setRemindAt] = useState(() => toZonedLocal(r.remindAt, tz));
 
   const invalidate = () => void qc.invalidateQueries({ queryKey: ["reminders"] });
 
@@ -168,14 +162,15 @@ function ReminderRow({ reminder: r, tz }: { reminder: Reminder; tz: string }) {
     onError: (e) => toast(t("reminders.updateFailed"), { tone: "error", description: e.message }),
   });
 
-  const deleteMut = useMutation({
-    mutationFn: () => api.reminders.remove(r.id),
-    onSuccess: () => {
-      toast(t("reminders.deleted"));
-      invalidate();
-    },
-    onError: (e) => toast(t("reminders.deleteFailed"), { tone: "error", description: e.message }),
-  });
+  const undoableDelete = useUndoableDelete();
+  const remove = () =>
+    undoableDelete({
+      id: r.id,
+      message: t("reminders.deleted"),
+      failed: t("reminders.deleteFailed"),
+      remove: () => api.reminders.remove(r.id),
+      refresh: [["reminders"]],
+    });
 
   if (editing) {
     return (
@@ -238,7 +233,7 @@ function ReminderRow({ reminder: r, tz }: { reminder: Reminder; tz: string }) {
           {confirming ? (
             <span className="flex items-center gap-1.5 text-xs">
               <span className="text-bad">{t("reminders.deleteAsk")}</span>
-              <Button variant="destructive" size="sm" disabled={deleteMut.isPending} onClick={() => deleteMut.mutate()}>
+              <Button variant="destructive" size="sm" onClick={remove}>
                 {t("common.delete")}
               </Button>
               <Button variant="ghost" size="sm" onClick={() => setConfirming(false)}>

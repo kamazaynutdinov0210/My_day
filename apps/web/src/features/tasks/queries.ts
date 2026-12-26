@@ -1,5 +1,5 @@
 import type { CreateTaskInput, TaskPriority, UpdateTaskInput } from "@my-day/types";
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { tabStatuses, type TaskTab } from "./labels";
 
@@ -26,10 +26,26 @@ export const useTasks = (f: TaskListFilters) =>
     placeholderData: keepPreviousData,
   });
 
-/** Every task mutation refreshes all task lists (including the dashboard's) and analytics. */
+/** All tasks of one project, loaded page by page. */
+export const useProjectTasks = (projectId: string) =>
+  useInfiniteQuery({
+    queryKey: ["tasks", "project", projectId],
+    queryFn: ({ pageParam }) => api.tasks.list({ projectId, page: pageParam, pageSize: 50 }),
+    initialPageParam: 1,
+    getNextPageParam: ({ pagination }) => (pagination.page < pagination.totalPages ? pagination.page + 1 : undefined),
+    enabled: Boolean(projectId),
+  });
+
+/** Projects for pickers and labels. */
+export const useProjectOptions = () =>
+  useQuery({ queryKey: ["projects", "options"], queryFn: () => api.projects.list({ page: 1, pageSize: 100 }) });
+
+/** What every task change can affect: task lists (including the dashboard's), project progress and analytics. */
+export const TASK_REFRESH = [["tasks"], ["projects"], ["analytics"]];
+
 function useRefreshTasks() {
   const qc = useQueryClient();
-  return () => Promise.all([qc.invalidateQueries({ queryKey: ["tasks"] }), qc.invalidateQueries({ queryKey: ["analytics"] })]);
+  return () => Promise.all(TASK_REFRESH.map((queryKey) => qc.invalidateQueries({ queryKey })));
 }
 
 export const useCreateTask = () => {
@@ -43,11 +59,6 @@ export const useUpdateTask = () => {
     mutationFn: ({ id, input }: { id: string; input: UpdateTaskInput }) => api.tasks.update(id, input),
     onSuccess: refresh,
   });
-};
-
-export const useDeleteTask = () => {
-  const refresh = useRefreshTasks();
-  return useMutation({ mutationFn: (id: string) => api.tasks.remove(id), onSuccess: refresh });
 };
 
 /** Checkbox toggle: completes an open task, reopens a completed one. */

@@ -26,9 +26,9 @@ export function HabitTrendChart({ daily }: { daily: HabitStatsResponse["daily"] 
       <div className="h-56 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: -12 }}>
-            <CartesianGrid strokeDasharray="3 3" className="stroke-line/50" />
-            <XAxis dataKey="date" tick={{ fontSize: 11 }} className="fill-muted" />
-            <YAxis domain={[0, 100]} ticks={[0, 50, 100]} tickFormatter={(v: number) => `${v}%`} tick={{ fontSize: 11 }} className="fill-muted" />
+            <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--line))" />
+            <XAxis dataKey="date" tick={{ fontSize: 11, fill: "rgb(var(--muted))" }} stroke="rgb(var(--control))" />
+            <YAxis domain={[0, 100]} ticks={[0, 50, 100]} tickFormatter={(v: number) => `${v}%`} tick={{ fontSize: 11, fill: "rgb(var(--muted))" }} stroke="rgb(var(--control))" />
             <Tooltip
               formatter={(value) => (value === null || value === undefined ? "—" : `${value}%`)}
               labelFormatter={(_label, payload) => payload?.[0]?.payload?.fullDate ?? String(_label)}

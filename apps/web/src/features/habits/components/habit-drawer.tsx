@@ -5,25 +5,27 @@ import { Button, cn } from "@my-day/ui";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { useI18n } from "@/lib/i18n";
+import { weekdayName } from "@/lib/time";
+import { useDeletedIds, useUndoableDelete } from "@/lib/undoable-delete";
 import { useModalFocus } from "@/lib/use-modal-focus";
 import { useHabitsUi } from "@/stores/habits";
-import { useCreateHabit, useDeleteHabit, useHabits, useReorderHabits, useUpdateHabit } from "../queries";
+import { api } from "@/lib/api";
+import { useCreateHabit, useHabits, useReorderHabits, useUpdateHabit } from "../queries";
 import { habitGlyph } from "../habit-glyph";
 
 const FIELD =
-  "h-10 w-full rounded-md border border-line bg-input px-3 text-sm text-fg placeholder:text-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-strong";
+  "h-10 w-full rounded-md border border-control bg-input px-3 text-sm text-fg placeholder:text-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-strong";
 
 const COLOR_PRESETS = ["#8b5cf6", "#06b6d4", "#22c55e", "#f59e0b", "#ef4444", "#3b82f6", "#ec4899", "#14b8a6"];
 const ICON_PRESETS = ["star", "✓", "♥", "☀", "◆", "●", "▲", "✿"];
-const WEEKDAY_LABELS = ["S", "M", "T", "W", "T", "F", "S"];
-
 export function HabitDrawer() {
-  const { t } = useI18n();
+  const { t, dateLocale } = useI18n();
   const { editing, setEditing, manageOpen, setManageOpen, month } = useHabitsUi();
   const habits = useHabits(true);
   const create = useCreateHabit();
   const update = useUpdateHabit();
-  const remove = useDeleteHabit();
+  const deletedIds = useDeletedIds();
+  const undoableDelete = useUndoableDelete();
   const reorder = useReorderHabits();
 
   const [name, setName] = useState("");
@@ -66,7 +68,7 @@ export function HabitDrawer() {
   const toggleDay = (d: number) =>
     setSchedule((prev) => (prev.includes(d) ? prev.filter((x) => x !== d) : [...prev, d].sort()));
 
-  const sorted = [...(habits.data ?? [])].sort((a, b) => a.position - b.position);
+  const sorted = (habits.data ?? []).filter((h) => !deletedIds.has(h.id)).sort((a, b) => a.position - b.position);
 
   const move = (id: string, delta: number) => {
     const idx = sorted.findIndex((h) => h.id === id);
@@ -134,7 +136,7 @@ export function HabitDrawer() {
                     onClick={() => setIcon(ic)}
                     aria-pressed={icon === ic}
                     aria-label={ic}
-                    className={cn("h-9 w-9 rounded-md border text-sm", icon === ic ? "border-accent-strong bg-accent/10" : "border-line")}
+                    className={cn("h-9 w-9 rounded-md border text-sm", icon === ic ? "border-accent-strong bg-accent/10" : "border-control")}
                   >
                     {habitGlyph(ic)}
                   </button>
@@ -152,7 +154,7 @@ export function HabitDrawer() {
                     onClick={() => setColor(c)}
                     aria-pressed={color === c}
                     aria-label={c}
-                    className={cn("h-9 w-9 rounded-md border-2", color === c ? "border-fg" : "border-transparent")}
+                    className={cn("h-9 w-9 rounded-md border", color === c ? "border-card ring-2 ring-fg" : "border-control")}
                     style={{ backgroundColor: c }}
                   />
                 ))}
@@ -170,13 +172,13 @@ export function HabitDrawer() {
                   type="button"
                   onClick={() => toggleDay(d)}
                   aria-pressed={schedule.includes(d)}
-                  aria-label={`${t("habits.fieldSchedule")} ${WEEKDAY_LABELS[d]}`}
+                  aria-label={`${t("habits.fieldSchedule")} ${weekdayName(d, dateLocale, "long")}`}
                   className={cn(
                     "h-9 flex-1 rounded-md border text-sm",
-                    schedule.includes(d) ? "border-accent-strong bg-btn text-btn-fg" : "border-line text-muted",
+                    schedule.includes(d) ? "border-accent-strong bg-btn text-btn-fg" : "border-control text-muted",
                   )}
                 >
-                  {WEEKDAY_LABELS[d]}
+                  {weekdayName(d, dateLocale)}
                 </button>
               ))}
             </div>
@@ -223,7 +225,16 @@ export function HabitDrawer() {
                   {t("habits.archive")}
                 </Button>
                 {confirmDeleteId === editing.id ? (
-                  <Button type="button" variant="outline" size="sm" className="text-bad" onClick={() => remove.mutate(editing.id, { onSuccess: close })}>
+                  <Button type="button" variant="outline" size="sm" className="text-bad" onClick={() => {
+                    undoableDelete({
+                      id: editing.id,
+                      message: t("habits.deleted"),
+                      failed: t("habits.deleteFailed"),
+                      remove: () => api.habits.remove(editing.id),
+                      refresh: [["habits"], ["analytics"]],
+                    });
+                    close();
+                  }}>
                     {t("habits.confirmDelete")}
                   </Button>
                 ) : (
@@ -244,10 +255,10 @@ export function HabitDrawer() {
               <li key={h.id} className="flex items-center gap-2 rounded-md border border-line px-2 py-1.5 text-sm">
                 <span
                   className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded text-xs"
-                  style={{ backgroundColor: `${h.color}22`, color: h.color }}
+                  style={{ backgroundColor: `${h.color}33` }}
                   aria-hidden="true"
                 >
-                  {h.icon || "•"}
+                  {habitGlyph(h.icon)}
                 </span>
                 <span className={cn("min-w-0 flex-1 truncate", h.archivedAt && "text-muted line-through")}>{h.name}</span>
                 <button type="button" className="text-xs text-muted hover:text-fg" aria-label={`${t("habits.moveUp")}: ${h.name}`} onClick={() => move(h.id, -1)}>

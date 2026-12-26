@@ -1,5 +1,6 @@
 import { ApiError } from "@my-day/api-client";
 import type { Task } from "@my-day/types";
+import { ToastProvider } from "@my-day/ui";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -9,6 +10,8 @@ vi.mock("@/lib/api", () => ({
   api: {
     auth: { me: vi.fn() },
     tasks: { list: vi.fn(), create: vi.fn(), update: vi.fn(), remove: vi.fn(), complete: vi.fn() },
+    projects: { list: vi.fn() },
+    tags: { list: vi.fn() },
   },
 }));
 import { api } from "@/lib/api";
@@ -17,6 +20,8 @@ import { TasksPage } from "./tasks-page";
 const m = api as unknown as {
   auth: { me: ReturnType<typeof vi.fn> };
   tasks: Record<"list" | "create" | "update" | "remove" | "complete", ReturnType<typeof vi.fn>>;
+  projects: { list: ReturnType<typeof vi.fn> };
+  tags: { list: ReturnType<typeof vi.fn> };
 };
 
 const task = (o: Partial<Task>): Task => ({
@@ -28,7 +33,7 @@ const page = (items: Task[], totalPages = 1, totalItems = items.length) => ({ it
 
 function renderPage() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
-  return render(<QueryClientProvider client={client}><TasksPage /></QueryClientProvider>);
+  return render(<QueryClientProvider client={client}><ToastProvider><TasksPage /></ToastProvider></QueryClientProvider>);
 }
 
 beforeAll(() => {
@@ -38,6 +43,8 @@ beforeAll(() => {
 });
 beforeEach(() => {
   Object.values(m.tasks).forEach((f) => f.mockReset());
+  m.projects.list.mockResolvedValue(page([{ id: "p1", name: "Ремонт" }] as never));
+  m.tags.list.mockResolvedValue([{ id: "t1", name: "дом", color: null }]);
   m.auth.me.mockResolvedValue({ id: "u", name: "T", email: "t@x.y", timezone: "Asia/Tashkent" });
   m.tasks.list.mockResolvedValue(page([task({}), task({ id: "c2", title: "Pay rent", priority: "URGENT", dueDate: "2020-01-01T18:59:00Z" })]));
 });
@@ -129,13 +136,13 @@ describe("Tasks page", () => {
 
   it("clearing the due date sends null; delete needs a second confirmation", async () => {
     const user = userEvent.setup(); m.tasks.update.mockResolvedValue(task({})); m.tasks.remove.mockResolvedValue(null);
-    m.tasks.list.mockResolvedValue(page([task({ title: "Plan", dueDate: "2030-05-10T18:59:00Z" })]));
+    m.tasks.list.mockResolvedValue(page([task({ id: "c9", title: "Plan", dueDate: "2030-05-10T18:59:00Z" })]));
     renderPage();
     await user.click(await screen.findByRole("button", { name: "Открыть задачу: Plan" }));
     let dialog = await screen.findByRole("dialog");
     await user.clear(within(dialog).getByLabelText("Срок"));
     await user.click(within(dialog).getByRole("button", { name: "Сохранить" }));
-    await waitFor(() => expect(m.tasks.update).toHaveBeenCalledWith("c1", expect.objectContaining({ dueDate: null })));
+    await waitFor(() => expect(m.tasks.update).toHaveBeenCalledWith("c9", expect.objectContaining({ dueDate: null })));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 
     await user.click(await screen.findByRole("button", { name: "Открыть задачу: Plan" }));
@@ -143,7 +150,44 @@ describe("Tasks page", () => {
     await user.click(within(dialog).getByRole("button", { name: "Удалить" }));
     expect(m.tasks.remove).not.toHaveBeenCalled(); // first click only asks
     await user.click(within(dialog).getByRole("button", { name: "Да, удалить" }));
-    await waitFor(() => expect(m.tasks.remove).toHaveBeenCalledWith("c1"));
+
+    // Undo: the task comes back and nothing was sent.
+    expect(await screen.findByText("Задача удалена")).toBeTruthy();
+    expect(screen.queryByText("Plan")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Вернуть" }));
+    expect(await screen.findByText("Plan")).toBeTruthy();
+    expect(m.tasks.remove).not.toHaveBeenCalled();
+
+    // Closing the toast makes the delete final.
+    await user.click(screen.getByRole("button", { name: "Открыть задачу: Plan" }));
+    dialog = await screen.findByRole("dialog");
+    await user.click(within(dialog).getByRole("button", { name: "Удалить" }));
+    await user.click(within(dialog).getByRole("button", { name: "Да, удалить" }));
+    await user.click(await screen.findByRole("button", { name: "Dismiss" }));
+    await waitFor(() => expect(m.tasks.remove).toHaveBeenCalledWith("c9"));
+    expect(screen.queryByText("Plan")).toBeNull();
+  });
+
+  it("assigns a project and a tag, and sends them only when changed", async () => {
+    const user = userEvent.setup(); m.tasks.update.mockResolvedValue(task({}));
+    m.tasks.list.mockResolvedValue(page([task({ id: "c5", title: "Paint walls" })]));
+    renderPage();
+    const open = async () => {
+      await user.click(await screen.findByRole("button", { name: "Открыть задачу: Paint walls" }));
+      return screen.findByRole("dialog");
+    };
+    let dialog = await open();
+    await user.click(within(dialog).getByRole("button", { name: "Сохранить" }));
+    await waitFor(() => expect(m.tasks.update).toHaveBeenCalledOnce());
+    expect(m.tasks.update.mock.calls[0]![1]).not.toHaveProperty("projectId");
+    expect(m.tasks.update.mock.calls[0]![1]).not.toHaveProperty("tagIds");
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+
+    dialog = await open();
+    await user.selectOptions(within(dialog).getByLabelText("Проект"), "Ремонт");
+    await user.click(within(dialog).getByRole("button", { name: "дом" }));
+    await user.click(within(dialog).getByRole("button", { name: "Сохранить" }));
+    await waitFor(() => expect(m.tasks.update).toHaveBeenLastCalledWith("c5", expect.objectContaining({ projectId: "p1", tagIds: ["t1"] })));
   });
 
   it("paginates and can recover from a load error", async () => {

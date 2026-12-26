@@ -6,7 +6,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useI18n } from "@/lib/i18n";
-import { NAV } from "./nav";
+import { NAV, isActivePath } from "./nav";
 
 const TABS_KEY = "my-day:tabs";
 const HOME = "/";
@@ -89,7 +89,7 @@ export function TabStrip() {
         const item = ITEMS.get(href);
         if (!item) return null;
         const Icon = item.icon;
-        const active = pathname === href;
+        const active = isActivePath(pathname, href);
         const label = t(item.label);
         return (
           <div

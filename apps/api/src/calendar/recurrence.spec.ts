@@ -3,6 +3,7 @@ import {
   expandOccurrences,
   isOccurrenceStart,
   parseRecurrence,
+  remapOccurrenceStarts,
   type SeriesLike,
 } from './recurrence';
 
@@ -142,5 +143,30 @@ describe('isOccurrenceStart', () => {
     expect(isOccurrenceStart(s, new Date('2026-01-06T09:00:00.000Z'))).toBe(false);
     // Beyond COUNT=4 (Jan 5, 12, 19, 26) there is no occurrence.
     expect(isOccurrenceStart(s, new Date('2026-02-02T09:00:00.000Z'))).toBe(false);
+  });
+});
+
+describe('remapOccurrenceStarts', () => {
+  const at = (iso: string) => new Date(iso);
+
+  it('keeps an exception on its day when only the time of day changes', () => {
+    const before = series({});
+    const after = series({ startAt: at('2026-01-05T14:30:00.000Z'), endAt: at('2026-01-05T15:30:00.000Z') });
+    expect(remapOccurrenceStarts(before, after, [at('2026-01-19T09:00:00.000Z')])).toEqual([at('2026-01-19T14:30:00.000Z')]);
+  });
+
+  it('follows the series when its weekday changes', () => {
+    const after = series({ startAt: at('2026-01-06T09:00:00.000Z'), endAt: at('2026-01-06T10:00:00.000Z') });
+    expect(remapOccurrenceStarts(series({}), after, [at('2026-01-19T09:00:00.000Z')])).toEqual([at('2026-01-20T09:00:00.000Z')]);
+  });
+
+  it('keeps the calendar day when the series starts a week later', () => {
+    const after = series({ startAt: at('2026-01-12T09:00:00.000Z'), endAt: at('2026-01-12T10:00:00.000Z') });
+    expect(remapOccurrenceStarts(series({}), after, [at('2026-01-19T09:00:00.000Z')])).toEqual([at('2026-01-19T09:00:00.000Z')]);
+  });
+
+  it('leaves exceptions without a matching occurrence unchanged', () => {
+    const after = series({ recurrenceFreq: 'MONTHLY', startAt: at('2026-01-05T11:00:00.000Z'), endAt: at('2026-01-05T12:00:00.000Z') });
+    expect(remapOccurrenceStarts(series({}), after, [at('2026-01-19T09:00:00.000Z')])).toEqual([at('2026-01-19T09:00:00.000Z')]);
   });
 });

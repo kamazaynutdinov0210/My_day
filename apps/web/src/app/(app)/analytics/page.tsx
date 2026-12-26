@@ -8,6 +8,7 @@ import { useMemo, useState } from "react";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { api } from "@/lib/api";
 import { useI18n, type MessageKey } from "@/lib/i18n";
+import { formatDate } from "@/lib/time";
 import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
 
 const PRESETS: AnalyticsRangePreset[] = ["today", "yesterday", "this_week", "last_week", "this_month", "last_month"];
@@ -68,7 +69,7 @@ export default function AnalyticsPage() {
           <p className="mt-1 text-sm text-muted">
             {data
               ? t("analytics.range", {
-                  range: `${new Intl.DateTimeFormat(dateLocale).format(new Date(data.range.from))} – ${new Intl.DateTimeFormat(dateLocale).format(new Date(data.range.to))}`,
+                  range: `${formatDate(data.range.from, dateLocale)} – ${formatDate(data.range.to, dateLocale)}`,
                 })
               : t("analytics.subtitleEmpty")}
           </p>
@@ -154,10 +155,10 @@ export default function AnalyticsPage() {
                       {/* The wrapper is role="img" with a summary label, so the SVG must not
                           be a separate (unnamed) focus stop inside it. */}
                       <LineChart data={trend} margin={{ top: 8, right: 4, bottom: 0, left: -16 }} accessibilityLayer={false}>
-                        <CartesianGrid strokeDasharray="3 3" className="stroke-line/50" />
-                        <XAxis dataKey="label" tick={{ fontSize: 11 }} className="fill-muted" />
-                        <YAxis yAxisId="tasks" tick={{ fontSize: 11 }} className="fill-muted" allowDecimals={false} />
-                        <YAxis yAxisId="focus" orientation="right" tick={{ fontSize: 11 }} className="fill-muted" />
+                        <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--line))" />
+                        <XAxis dataKey="label" tick={{ fontSize: 11, fill: "rgb(var(--muted))" }} stroke="rgb(var(--control))" />
+                        <YAxis yAxisId="tasks" tick={{ fontSize: 11, fill: "rgb(var(--muted))" }} stroke="rgb(var(--control))" allowDecimals={false} />
+                        <YAxis yAxisId="focus" orientation="right" tick={{ fontSize: 11, fill: "rgb(var(--muted))" }} stroke="rgb(var(--control))" />
                         <Tooltip
                           contentStyle={tooltipStyle}
                           labelFormatter={(_label, payload) => payload?.[0]?.payload?.date ?? String(_label)}

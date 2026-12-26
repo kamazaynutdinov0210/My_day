@@ -7,6 +7,7 @@ import { Bot, CircleCheck, Send, Sparkles, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { api } from "@/lib/api";
 import { useI18n, type MessageKey } from "@/lib/i18n";
+import { formatDate } from "@/lib/time";
 
 interface Entry {
   id: number;
@@ -30,7 +31,7 @@ const SUGGESTION_KEYS: MessageKey[] = ["ai.suggestion1", "ai.suggestion2", "ai.s
 
 function formatWhen(iso: string, dateLocale: string): string {
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? iso : new Intl.DateTimeFormat(dateLocale, { dateStyle: "medium", timeStyle: "short" }).format(d);
+  return Number.isNaN(d.getTime()) ? iso : formatDate(d, dateLocale, { dateStyle: "medium", timeStyle: "short" });
 }
 
 function ProposedActionCard({
@@ -253,7 +254,7 @@ export default function AiPage() {
                       key={key}
                       type="button"
                       onClick={() => setMessage(t(key))}
-                      className="cursor-pointer rounded-full border border-line px-3 py-1.5 text-xs text-muted transition-colors hover:border-accent-strong hover:text-accent-strong"
+                      className="cursor-pointer rounded-full border border-control px-3 py-1.5 text-xs text-muted transition-colors hover:border-accent-strong hover:text-accent-strong"
                     >
                       {t(key)}
                     </button>

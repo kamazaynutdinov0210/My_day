@@ -45,6 +45,30 @@ describe('ProjectsService', () => {
     expect(result.taskStats).toEqual({ total: 8, completed: 3 });
   });
 
+  it('list filters by status and returns the shared progressPercent field', async () => {
+    const prisma = {
+      isSqlite: false,
+      project: {
+        findMany: vi.fn().mockResolvedValue([{ id: 'p1', name: 'Demo' }]),
+        count: vi.fn().mockResolvedValue(1),
+      },
+      task: {
+        findMany: vi.fn().mockResolvedValue([
+          { projectId: 'p1', status: 'COMPLETED' },
+          { projectId: 'p1', status: 'TODO' },
+          { projectId: 'p1', status: 'TODO' },
+        ]),
+      },
+      $transaction: vi.fn(async (ops: Promise<unknown>[]) => Promise.all(ops)),
+    };
+    const service = new ProjectsService(prisma as never, { create: vi.fn() } as never);
+    const { items } = await service.list('user-1', 1, 20, { status: ['ACTIVE'] });
+    const where = expect.objectContaining({ members: { some: { userId: 'user-1' } }, status: { in: ['ACTIVE'] } });
+    expect(prisma.project.findMany).toHaveBeenCalledWith(expect.objectContaining({ where }));
+    expect(prisma.project.count).toHaveBeenCalledWith({ where });
+    expect(items[0]).toMatchObject({ progress: 33.33, progressPercent: 33 });
+  });
+
   it('rejects a non-member with NotFound (no existence leak)', async () => {
     const { service } = makeService(null);
     await expect(service.get('outsider', 'project-1')).rejects.toBeInstanceOf(NotFoundException);

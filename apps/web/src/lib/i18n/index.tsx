@@ -15,15 +15,24 @@ export type I18nValue = {
   locale: Locale;
   setLocale: (locale: Locale) => void;
   t: Translate;
-  /** BCP-47 tag for Intl.DateTimeFormat. */
+  /** BCP-47 tag; show dates with `formatDate` from "@/lib/time". */
   dateLocale: string;
   locales: typeof LOCALES;
 };
 
+const FORM_INDEX: Partial<Record<Intl.LDMLPluralRule, number>> = { one: 0, few: 1, many: 2 };
+
+function pluralForm(locale: Locale, count: number, forms: string[]): string {
+  const index = FORM_INDEX[new Intl.PluralRules(dateLocaleOf(locale)).select(count)] ?? 1;
+  return forms[Math.min(index, forms.length - 1)] ?? "";
+}
+
 function translate(locale: Locale, key: MessageKey, params?: Record<string, string | number>): string {
   const template = MESSAGES[locale]?.[key] ?? MESSAGES[DEFAULT_LOCALE][key] ?? key;
   if (!params) return template;
-  return template.replace(/\{(\w+)\}/g, (_, name: string) => String(params[name] ?? `{${name}}`));
+  return template.replace(/\{(\w+)(?::([^}]*))?\}/g, (_, name: string, forms?: string) =>
+    forms ? pluralForm(locale, Number(params[name]), forms.split("|")) : String(params[name] ?? `{${name}}`),
+  );
 }
 
 function createValue(locale: Locale): I18nValue {

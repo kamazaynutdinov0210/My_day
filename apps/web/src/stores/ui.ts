@@ -30,12 +30,12 @@ const isAccentChoice = (value: unknown): value is Exclude<Accent, "none"> =>
   typeof value === "string" && (ACCENTS as readonly string[]).includes(value);
 
 function systemTheme(): Theme {
-  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return "graphite";
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "graphite" : "porcelain";
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return "midnight";
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "midnight" : "cream";
 }
 
 function readTheme(): Theme {
-  if (typeof window === "undefined") return "graphite";
+  if (typeof window === "undefined") return "midnight";
   try {
     const stored = window.localStorage.getItem(THEME_KEY);
     return isTheme(stored) ? stored : systemTheme();
@@ -93,7 +93,7 @@ export const useUi = create<UiState>((set) => ({
   setPaletteOpen: (paletteOpen) => set({ paletteOpen }),
   // Initialized to the SSR defaults; hydratePreferences() applies the stored
   // values after mount. The inline <head> script already paints the right theme.
-  theme: "graphite",
+  theme: "midnight",
   setTheme: (theme) => {
     try {
       window.localStorage.setItem(THEME_KEY, theme);

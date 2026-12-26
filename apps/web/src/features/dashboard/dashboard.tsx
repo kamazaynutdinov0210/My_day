@@ -8,7 +8,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { api } from "@/lib/api";
 import { useI18n, type MessageKey } from "@/lib/i18n";
-import { formatDuration, formatTime, minutesOfDay, zonedDayRange } from "@/lib/time";
+import { eventKey } from "@/features/calendar/labels";
+import { formatDate, formatDuration, formatTime, minutesOfDay, trackedMsWithin, zonedDayRange } from "@/lib/time";
 import {
   useActiveTasks, useCompleteTask, useMarkAllRead, useOverdueTasks, useTodayEvents, useUnreadNotifications,
 } from "./queries";
@@ -112,8 +113,8 @@ export function Dashboard() {
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 md:px-8 md:py-8">
       <header data-enter="header" style={{ animationDelay: enterDelay("header") }} className="stagger-child flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm capitalize text-muted">
-            {new Intl.DateTimeFormat(dateLocale, { timeZone: tz, weekday: "long", day: "numeric", month: "long" }).format(now)}
+          <p className="text-sm first-letter:uppercase text-muted">
+            {formatDate(now, dateLocale, { timeZone: tz, weekday: "long", day: "numeric", month: "long" })}
           </p>
           <h1 className="text-3xl font-semibold tracking-tight">{greeting}{me.data ? `, ${me.data.name}` : ""}</h1>
         </div>
@@ -164,7 +165,7 @@ export function Dashboard() {
           {events.data && events.data.length > 0 && (
             <ul className="animate-content-in mt-4 space-y-1.5 text-sm">
               {events.data.slice(0, 6).map((e) => (
-                <li key={e.id} className="flex gap-3">
+                <li key={eventKey(e)} className="flex gap-3">
                   <span className="w-24 shrink-0 font-mono tabular-nums text-muted">{formatTime(e.startAt, tz, dateLocale)}–{formatTime(e.endAt, tz, dateLocale)}</span>
                   <span className="truncate">{e.title}</span>
                 </li>
@@ -199,7 +200,7 @@ function DayRibbon({ events, tz, now }: { events: CalendarEvent[]; tz: string; n
   const pct = (min: number) => Math.max(0, Math.min(100, ((min - RIBBON_START) / RIBBON_SPAN) * 100));
   const nowPct = pct(minutesOfDay(now.toISOString(), tz));
   return (
-    <div className="relative h-14 rounded-md bg-elevated" role="img"
+    <div className="relative mb-7 h-14 rounded-md bg-elevated" role="img"
       aria-label={t("dashboard.ribbonLabel", { count: events.length })}>
       {[6, 9, 12, 15, 18, 21].map((h) => (
         <span key={h} aria-hidden className="absolute top-full mt-1 -translate-x-1/2 text-xs text-muted" style={{ left: `${pct(h * 60)}%` }}>
@@ -210,7 +211,7 @@ function DayRibbon({ events, tz, now }: { events: CalendarEvent[]; tz: string; n
         const start = minutesOfDay(e.startAt, tz);
         const end = Math.max(start + 15, minutesOfDay(e.endAt, tz) || 24 * 60);
         return (
-          <div key={e.id} title={`${e.title}, ${formatTime(e.startAt, tz, dateLocale)}–${formatTime(e.endAt, tz, dateLocale)}`}
+          <div key={eventKey(e)} title={`${e.title}, ${formatTime(e.startAt, tz, dateLocale)}–${formatTime(e.endAt, tz, dateLocale)}`}
             className="absolute inset-y-2 min-w-1 overflow-hidden rounded-[3px] bg-btn/90 px-1.5 text-xs leading-10 text-btn-fg"
             style={{ left: `${pct(start)}%`, width: `${Math.max(0.8, pct(end) - pct(start))}%` }}>
             <span className="hidden sm:inline">{e.title}</span>
@@ -385,11 +386,7 @@ function TimeTrackingSection({ tz, range }: { tz: string; range: { from: string;
     queryFn: () => api.tasks.list({ status: [...(["TODO", "IN_PROGRESS"] as const)], pageSize: 50 }),
   });
   const running = (entries.data?.items ?? []).find((e: TimeEntry) => !e.endedAt) ?? null;
-  const todayMs = (entries.data?.items ?? []).reduce((sum: number, e: TimeEntry) => {
-    if (e.startedAt < range.from || e.startedAt >= range.to) return sum;
-    const end = e.endedAt ? Date.parse(e.endedAt) : Date.now();
-    return sum + Math.max(0, end - Date.parse(e.startedAt));
-  }, 0);
+  const todayMs = trackedMsWithin(entries.data?.items ?? [], range);
 
   function invalidate() {
     void qc.invalidateQueries({ queryKey: ["time-entries"] });
@@ -437,7 +434,7 @@ function TimeTrackingSection({ tz, range }: { tz: string; range: { from: string;
             <label className="block text-sm">
               <span className="text-muted">{t("dashboard.timeTaskLabel")}</span>
               <select
-                className="mt-1 h-10 rounded-md border border-line bg-input px-3 text-sm"
+                className="mt-1 block h-10 max-w-full rounded-md border border-control bg-input px-3 text-sm"
                 value={taskId}
                 onChange={(e) => setTaskId(e.target.value)}
                 disabled={Boolean(running)}
@@ -451,7 +448,7 @@ function TimeTrackingSection({ tz, range }: { tz: string; range: { from: string;
             <label className="block min-w-48 flex-1 text-sm">
               <span className="text-muted">{t("dashboard.timeNotePlaceholder")}</span>
               <input
-                className="mt-1 h-10 w-full rounded-md border border-line bg-input px-3 text-sm"
+                className="mt-1 h-10 w-full rounded-md border border-control bg-input px-3 text-sm"
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 placeholder={t("dashboard.timeNotePlaceholder")}

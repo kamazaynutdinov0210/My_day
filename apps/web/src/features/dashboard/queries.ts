@@ -27,7 +27,7 @@ export const useCompleteTask = () => {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => api.tasks.complete(id),
-    onSuccess: () => Promise.all([qc.invalidateQueries({ queryKey: ["tasks"] }), qc.invalidateQueries({ queryKey: ["analytics"] })]),
+    onSuccess: () => Promise.all([qc.invalidateQueries({ queryKey: ["tasks"] }), qc.invalidateQueries({ queryKey: ["projects"] }), qc.invalidateQueries({ queryKey: ["analytics"] })]),
   });
 };
 

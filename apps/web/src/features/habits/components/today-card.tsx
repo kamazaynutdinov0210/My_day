@@ -4,6 +4,7 @@ import { Button, StateMessage, cn } from "@my-day/ui";
 import Link from "next/link";
 import { useMemo } from "react";
 import { useI18n } from "@/lib/i18n";
+import { useDeletedIds } from "@/lib/undoable-delete";
 import { useHabits, useSetHabitLog, useClearHabitLog } from "../queries";
 import { useHabitMatrix } from "../queries";
 import { habitGlyph } from "../habit-glyph";
@@ -20,16 +21,17 @@ export function TodaysHabitsCard({ tz }: { tz: string }) {
   const matrix = useHabitMatrix(month);
   const setLog = useSetHabitLog();
   const clearLog = useClearHabitLog();
+  const deletedIds = useDeletedIds();
 
   const todays = useMemo(() => {
     if (!habits.data || !matrix.data) return [];
     const cells = matrix.data.cells.filter((c) => c.date === today);
     const byId = new Map(matrix.data.habits.map((h) => [h.id, h]));
     return cells
-      .filter((c) => c.status !== "NOT_SCHEDULED")
+      .filter((c) => c.status !== "NOT_SCHEDULED" && !deletedIds.has(c.habitId))
       .map((c) => ({ habit: byId.get(c.habitId), completed: c.completed, date: c.date, habitId: c.habitId }))
       .filter((x): x is { habit: NonNullable<typeof x.habit>; completed: boolean; date: string; habitId: string } => Boolean(x.habit));
-  }, [habits.data, matrix.data, today]);
+  }, [habits.data, matrix.data, today, deletedIds]);
 
   return (
     <section className="rounded-lg border border-line bg-card p-5" aria-label={t("habits.todayTitle")}>
@@ -69,7 +71,7 @@ export function TodaysHabitsCard({ tz }: { tz: string }) {
                 }
                 className={cn(
                   "inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border text-xs",
-                  completed ? "border-transparent bg-btn text-btn-fg" : "border-line text-transparent hover:border-accent-strong",
+                  completed ? "border-transparent bg-btn text-btn-fg" : "border-control text-transparent hover:border-accent-strong",
                 )}
               >
                 ✓

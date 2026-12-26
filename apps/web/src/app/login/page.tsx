@@ -57,7 +57,7 @@ function HelpTooltip({ text }: { text: string }) {
         type="button"
         aria-label={t("auth.help")}
         onClick={() => setOpen(!open)}
-        className="ml-1.5 inline-flex h-4 w-4 items-center justify-center rounded-full border border-muted/40 text-[10px] text-muted transition-colors hover:border-accent-strong hover:text-accent-strong focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-strong"
+        className="ml-1.5 inline-flex h-4 w-4 items-center justify-center rounded-full border border-control text-[10px] text-muted transition-colors hover:border-accent-strong hover:text-accent-strong focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-strong"
       >
         ?
       </button>
@@ -103,7 +103,7 @@ function Field({
           className={cn(
             "h-10 w-full rounded-md border bg-input px-3 text-sm text-fg placeholder:text-muted",
             "transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong",
-            error ? "border-bad focus-visible:ring-bad" : "border-line hover:border-muted/60",
+            error ? "border-bad focus-visible:ring-bad" : "border-control hover:border-muted",
             showToggle && "pr-10",
           )}
           type={inputType}
@@ -412,7 +412,7 @@ export default function LoginPage() {
               <button
                 type="button"
                 disabled
-                className="flex h-11 w-full items-center justify-center gap-3 rounded-md border border-line bg-elevated/50 text-sm font-medium text-muted opacity-60"
+                className="flex h-11 w-full items-center justify-center gap-3 rounded-md border border-control bg-elevated/50 text-sm font-medium text-muted opacity-60"
               >
                 <GoogleIcon />
                 {t("auth.googleUnavailable")}
@@ -546,7 +546,7 @@ export default function LoginPage() {
                   type="checkbox"
                   checked={agreed}
                   onChange={(e) => setAgreed(e.target.checked)}
-                  className="mt-0.5 h-3.5 w-3.5 rounded border-line accent-accent"
+                  className="mt-0.5 h-3.5 w-3.5 rounded border-control accent-accent"
                   required
                 />
                 <span>

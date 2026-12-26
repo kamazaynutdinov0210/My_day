@@ -5,11 +5,26 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 
 export type ToastTone = "success" | "error" | "info";
 
+export interface ToastOptions {
+  tone?: ToastTone;
+  description?: string;
+  /** How long the toast stays; hovering or focusing it pauses the countdown. */
+  duration?: number;
+  /** One button inside the toast, for example Undo. Pressing it closes the toast. */
+  action?: { label: string; onClick: () => void };
+  /** Runs once when the toast goes away without its action being pressed. */
+  onExpire?: () => void;
+}
+
+/** Shows a toast and returns a function that closes it. */
+type ShowToast = (title: string, opts?: ToastOptions) => () => void;
+
 interface ToastEntry {
   id: number;
   title: string;
   description?: string;
   tone: ToastTone;
+  action?: ToastOptions["action"];
   leaving?: boolean;
 }
 
@@ -22,9 +37,7 @@ interface TimerState {
   remaining: number;
 }
 
-const ToastContext = createContext<{ toast: (title: string, opts?: { tone?: ToastTone; description?: string }) => void }>(
-  { toast: () => undefined },
-);
+const ToastContext = createContext<{ toast: ShowToast }>({ toast: () => () => undefined });
 
 export const useToast = () => useContext(ToastContext);
 
@@ -38,6 +51,7 @@ export function ToastProvider({ children, dismissLabel = "Dismiss" }: { children
   const [toasts, setToasts] = useState<ToastEntry[]>([]);
   const nextId = useRef(1);
   const timers = useRef(new Map<number, TimerState>());
+  const expiry = useRef(new Map<number, () => void>());
 
   const clearTimer = useCallback((id: number) => {
     const t = timers.current.get(id);
@@ -49,6 +63,9 @@ export function ToastProvider({ children, dismissLabel = "Dismiss" }: { children
   const dismiss = useCallback(
     (id: number) => {
       clearTimer(id);
+      const onExpire = expiry.current.get(id);
+      expiry.current.delete(id);
+      onExpire?.();
       setToasts((prev) => prev.map((t) => (t.id === id ? { ...t, leaving: true } : t)));
       window.setTimeout(() => {
         setToasts((prev) => prev.filter((t) => t.id !== id));
@@ -71,26 +88,34 @@ export function ToastProvider({ children, dismissLabel = "Dismiss" }: { children
     const t = timers.current.get(id);
     if (!t) return;
     window.clearTimeout(t.timeout);
-    t.remaining = Math.max(0, t.remaining - (performance.now() - t.startedAt));
-    timers.current.set(id, t);
+    const now = performance.now();
+    t.remaining = Math.max(1, t.remaining - (now - t.startedAt));
+    t.startedAt = now; // a second pause (hover, then focus) must not subtract the same time twice
   }, []);
 
   const resumeTimer = useCallback(
     (id: number) => {
       const t = timers.current.get(id);
-      if (!t || t.remaining <= 0) return;
+      if (!t) return;
       startTimer(id, t.remaining);
     },
     [startTimer],
   );
 
-  const toast = useCallback(
-    (title: string, opts?: { tone?: ToastTone; description?: string }) => {
+  const toast = useCallback<ShowToast>(
+    (title, opts) => {
       const id = nextId.current++;
-      setToasts((prev) => [...prev.slice(-3), { id, title, description: opts?.description, tone: opts?.tone ?? "success" }]);
-      startTimer(id, AUTO_DISMISS_MS);
+      if (opts?.onExpire) expiry.current.set(id, opts.onExpire);
+      setToasts((prev) => {
+        // Make room by dropping the oldest toast, but never one that still offers an action.
+        const oldest = prev.length > 3 ? prev.find((t) => !t.action) : undefined;
+        const entry = { id, title, description: opts?.description, tone: opts?.tone ?? "success", action: opts?.action };
+        return [...prev.filter((t) => t !== oldest), entry];
+      });
+      startTimer(id, opts?.duration ?? AUTO_DISMISS_MS);
+      return () => dismiss(id);
     },
-    [startTimer],
+    [dismiss, startTimer],
   );
 
   useEffect(
@@ -120,6 +145,19 @@ export function ToastProvider({ children, dismissLabel = "Dismiss" }: { children
               <p className="text-sm font-medium text-fg">{t.title}</p>
               {t.description && <p className="mt-0.5 text-xs text-muted">{t.description}</p>}
             </div>
+            {t.action && (
+              <button
+                type="button"
+                onClick={() => {
+                  expiry.current.delete(t.id);
+                  t.action?.onClick();
+                  dismiss(t.id);
+                }}
+                className="inline-flex h-7 shrink-0 cursor-pointer items-center rounded-md border border-control px-2.5 text-xs font-medium text-fg transition-colors duration-[var(--t-fast)] hover:bg-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-strong"
+              >
+                {t.action.label}
+              </button>
+            )}
             <button
               type="button"
               aria-label={dismissLabel}

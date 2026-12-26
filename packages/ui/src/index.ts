@@ -9,4 +9,4 @@ export { Input, Textarea, fieldClass } from "./input";
 export { Dialog } from "./dialog";
 export { DropdownMenu, menuItemClass } from "./menu";
 export { Tooltip } from "./tooltip";
-export { ToastProvider, useToast, type ToastTone } from "./toast";
+export { ToastProvider, useToast, type ToastOptions, type ToastTone } from "./toast";

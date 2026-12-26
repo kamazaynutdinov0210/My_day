@@ -36,3 +36,6 @@ export const NAV: { section: MessageKey; items: NavItem[] }[] = [
     ],
   },
 ];
+
+/** True for the item's own page and the pages under it (/projects/view belongs to /projects). */
+export const isActivePath = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);

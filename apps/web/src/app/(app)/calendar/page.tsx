@@ -18,12 +18,14 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { api } from "@/lib/api";
-import { useI18n, type MessageKey } from "@/lib/i18n";
-import { formatTime, minutesOfDay, zonedLocalToUtc, zonedYmd } from "@/lib/time";
-
-type View = "month" | "week" | "agenda";
-
-const eventKey = (e: CalendarEvent) => `${e.id}:${e.occurrenceStartAt ?? e.startAt}`;
+import { EditDialog } from "@/components/edit-dialog";
+import { EventForm } from "@/features/calendar/event-form";
+import { CALENDAR_REFRESH, RECURRENCE_OPTIONS, eventKey, occurrenceOf } from "@/features/calendar/labels";
+import { inMonthOf, monthGridDays, pad, rangeFor, shiftYmd, weekDaysOf, type CalendarView } from "@/features/calendar/range";
+import { useDeleteEvent } from "@/features/calendar/use-delete-event";
+import { useI18n } from "@/lib/i18n";
+import { formatDate, formatTime, minutesOfDay, weekdayName, zonedLocalToUtc, zonedYmd } from "@/lib/time";
+import { useDeletedIds } from "@/lib/undoable-delete";
 
 const STAGING_KEYS = new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Home", "End", "PageUp", "PageDown"]);
 
@@ -33,6 +35,8 @@ function DraggableEvent({
   moveLabel,
   moveOptions,
   onMove,
+  onOpen,
+  openLabel,
   children,
 }: {
   event: CalendarEvent;
@@ -40,6 +44,8 @@ function DraggableEvent({
   moveLabel?: string;
   moveOptions?: { value: string; label: string }[];
   onMove?: (day: string) => void;
+  onOpen: () => void;
+  openLabel: string;
   children: ReactNode;
 }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
@@ -53,7 +59,18 @@ function DraggableEvent({
       <div
         {...listeners}
         {...attributes}
-        className="cursor-grab touch-none select-none active:cursor-grabbing"
+        aria-label={openLabel}
+        onClick={onOpen}
+        onKeyDown={(ev) => {
+          // Enter opens the event; every other key (Space, arrows, Esc) belongs to dragging.
+          if (ev.key === "Enter" && !isDragging) {
+            ev.preventDefault();
+            onOpen();
+            return;
+          }
+          listeners?.onKeyDown?.(ev);
+        }}
+        className="cursor-pointer touch-none rounded-[3px] select-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-strong active:cursor-grabbing"
       >
         {children}
       </div>
@@ -94,7 +111,7 @@ function DraggableEvent({
             keyboardPick.current = false;
             setPendingMove("");
           }}
-          className="mt-1 h-6 w-full cursor-pointer rounded-[3px] border border-line bg-input px-1 text-[10.5px] text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
+          className="mt-1 h-6 w-full cursor-pointer rounded-[3px] border border-control bg-input px-1 text-[10.5px] text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
         >
           <option value="">{moveLabel}</option>
           {moveOptions.map((o) => (
@@ -127,67 +144,22 @@ function DroppableDay({
   );
 }
 
-const pad = (n: number) => String(n).padStart(2, "0");
-
-function parseYmd(ymd: string): [number, number, number] {
-  const parts = ymd.split("-").map(Number);
-  return [parts[0] ?? 0, parts[1] ?? 0, parts[2] ?? 0];
-}
-
-function addDaysYmd(ymd: string, days: number): string {
-  const [y, m, d] = parseYmd(ymd);
-  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
-}
-
-/** Monday-first week (YYYY-MM-DD list) containing `ymd`. */
-function weekDaysOf(ymd: string): string[] {
-  const [y, m, d] = parseYmd(ymd);
-  const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay(); // 0=Sun
-  const monday = addDaysYmd(ymd, -((dow + 6) % 7));
-  return Array.from({ length: 7 }, (_, i) => addDaysYmd(monday, i));
-}
-
-function rangeFor(view: View, anchorIso: string, tz: string): { from: string; to: string } {
-  const ymd = zonedYmd(anchorIso, tz);
-  if (view === "month") {
-    const [y, m] = parseYmd(ymd);
-    const ny = m === 12 ? y + 1 : y;
-    const nm = m === 12 ? 1 : m + 1;
-    return {
-      from: zonedLocalToUtc(`${y}-${pad(m)}-01T00:00`, tz),
-      to: zonedLocalToUtc(`${ny}-${pad(nm)}-01T00:00`, tz),
-    };
-  }
-  if (view === "week") {
-    const days = weekDaysOf(ymd);
-    return {
-      from: zonedLocalToUtc(`${days[0]}T00:00`, tz),
-      to: zonedLocalToUtc(`${addDaysYmd(days[0]!, 7)}T00:00`, tz),
-    };
-  }
-  return {
-    from: zonedLocalToUtc(`${ymd}T00:00`, tz),
-    to: zonedLocalToUtc(`${addDaysYmd(ymd, 30)}T00:00`, tz),
-  };
-}
-
-const RECURRENCE_OPTIONS: { value: RecurrenceFrequency; key: MessageKey }[] = [
-  { value: "NONE", key: "calendar.recurrenceNone" },
-  { value: "DAILY", key: "calendar.recurrenceDaily" },
-  { value: "WEEKLY", key: "calendar.recurrenceWeekly" },
-  { value: "MONTHLY", key: "calendar.recurrenceMonthly" },
-  { value: "YEARLY", key: "calendar.recurrenceYearly" },
-];
-
 export default function CalendarPage() {
   const qc = useQueryClient();
   const { t, dateLocale } = useI18n();
-  const [view, setView] = useState<View>("month");
+  const [view, setView] = useState<CalendarView>("month");
   const [anchor, setAnchor] = useState(() => new Date());
   const [activeEvent, setActiveEvent] = useState<CalendarEvent | null>(null);
+  const [editing, setEditing] = useState<CalendarEvent | null>(null);
+  const [confirmingSeries, setConfirmingSeries] = useState<string | null>(null);
+  const deletedIds = useDeletedIds();
+  const { removeEvent, skipOccurrence } = useDeleteEvent();
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
-    useSensor(KeyboardSensor),
+    useSensor(KeyboardSensor, {
+      // Enter opens an event, so only Space picks it up.
+      keyboardCodes: { start: ["Space"], cancel: ["Escape"], end: ["Space", "Enter"] },
+    }),
   );
 
   const { data: me } = useQuery({ queryKey: ["me"], queryFn: () => api.users.me() });
@@ -205,9 +177,11 @@ export default function CalendarPage() {
     queryKey: ["calendar-events", range.from, range.to],
     queryFn: () => api.calendar.events(range),
   });
-  const eventList = events.data ?? [];
+  const eventList = (events.data ?? []).filter((e) => !deletedIds.has(e.id) && !deletedIds.has(eventKey(e)));
 
-  const invalidate = () => void qc.invalidateQueries({ queryKey: ["calendar-events"] });
+  const invalidate = () => {
+    for (const queryKey of CALENDAR_REFRESH) void qc.invalidateQueries({ queryKey });
+  };
 
   const createMut = useMutation({
     mutationFn: () => {
@@ -231,22 +205,9 @@ export default function CalendarPage() {
     onError: (err) => setCreateError(err instanceof Error ? err.message : t("calendar.create")),
   });
 
-  const deleteMut = useMutation({
-    mutationFn: (id: string) => api.calendar.removeEvent(id),
-    onSuccess: invalidate,
-    onError: (err) => setActionError(err instanceof Error ? err.message : t("calendar.delete")),
-  });
-
-  const skipMut = useMutation({
-    mutationFn: (e: CalendarEvent) =>
-      api.calendar.setOccurrenceOverride(e.id, e.occurrenceStartAt ?? e.startAt, { cancelled: true }),
-    onSuccess: invalidate,
-    onError: (err) => setActionError(err instanceof Error ? err.message : t("calendar.skipOccurrence")),
-  });
-
   const restoreMut = useMutation({
     mutationFn: (e: CalendarEvent) =>
-      api.calendar.removeOccurrenceOverride(e.id, e.occurrenceStartAt ?? e.startAt),
+      api.calendar.removeOccurrenceOverride(e.id, occurrenceOf(e)),
     onSuccess: invalidate,
     onError: (err) => setActionError(err instanceof Error ? err.message : t("calendar.delete")),
   });
@@ -254,7 +215,7 @@ export default function CalendarPage() {
   const moveMut = useMutation({
     mutationFn: ({ event, startAt: nextStart, endAt: nextEnd }: { event: CalendarEvent; startAt: string; endAt: string }) =>
       event.recurrenceFreq !== "NONE"
-        ? api.calendar.setOccurrenceOverride(event.id, event.occurrenceStartAt ?? event.startAt, {
+        ? api.calendar.setOccurrenceOverride(event.id, occurrenceOf(event), {
             startAt: nextStart,
             endAt: nextEnd,
           })
@@ -266,12 +227,10 @@ export default function CalendarPage() {
     onError: (err) => setActionError(err instanceof Error ? err.message : t("calendar.create")),
   });
 
+  const openDay = (ymd: string) => setAnchor(new Date(zonedLocalToUtc(`${ymd}T12:00`, tz)));
+
   const shiftAnchor = (dir: 1 | -1) => {
-    const next = new Date(anchor);
-    if (view === "month") next.setMonth(next.getMonth() + dir);
-    else if (view === "week") next.setDate(next.getDate() + 7 * dir);
-    else next.setDate(next.getDate() + 30 * dir);
-    setAnchor(next);
+    openDay(shiftYmd(view, zonedYmd(anchor.toISOString(), tz), dir));
   };
 
   const moveEventToDay = (event: CalendarEvent, dayYmd: string) => {
@@ -299,19 +258,17 @@ export default function CalendarPage() {
   };
 
   const inputClass =
-    "mt-1 h-9 w-full rounded-md border border-line bg-input px-3 text-sm text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong";
+    "mt-1 h-9 w-full rounded-md border border-control bg-input px-3 text-sm text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong";
   const smallButtonClass =
     "shrink-0 rounded px-2 py-1 text-xs text-muted hover:text-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong";
 
   const dayLabel = (ymd: string) =>
-    new Intl.DateTimeFormat(dateLocale, { timeZone: tz, weekday: "short", day: "numeric", month: "short" }).format(
-      new Date(zonedLocalToUtc(`${ymd}T12:00`, tz)),
-    );
+    formatDate(zonedLocalToUtc(`${ymd}T12:00`, tz), dateLocale, { timeZone: tz, weekday: "short", day: "numeric", month: "short" });
 
   const anchorWeekDays = weekDaysOf(zonedYmd(anchor.toISOString(), tz));
   const rangeLabel =
     view === "month"
-      ? new Intl.DateTimeFormat(dateLocale, { timeZone: tz, month: "long", year: "numeric" }).format(anchor)
+      ? formatDate(anchor, dateLocale, { timeZone: tz, month: "long", year: "numeric" })
       : view === "week"
         ? `${dayLabel(anchorWeekDays[0]!)} – ${dayLabel(anchorWeekDays[6]!)}`
         : dayLabel(zonedYmd(anchor.toISOString(), tz));
@@ -320,31 +277,37 @@ export default function CalendarPage() {
 
   // Real month grid: Monday-first 6×7 cells around the anchor month.
   const anchorYmd = zonedYmd(anchor.toISOString(), tz);
-  const monthCells = (() => {
-    const [y, m] = parseYmd(anchorYmd);
-    const first = `${y}-${pad(m)}-01`;
-    const lead = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7;
-    const start = addDaysYmd(first, -lead);
-    return Array.from({ length: 42 }, (_, i) => addDaysYmd(start, i));
-  })();
+  const monthCells = monthGridDays(anchorYmd);
+  // The grid also loads neighbouring days; the spoken count is for the month itself.
+  const eventCount = view === "month" ? eventList.filter(inMonthOf(anchorYmd, tz)).length : eventList.length;
   const todayYmd = zonedYmd(new Date().toISOString(), tz);
-  // 2024-01-01 was a Monday — gives localized Mon→Sun weekday names.
-  const weekdayHeads = Array.from({ length: 7 }, (_, i) =>
-    new Intl.DateTimeFormat(dateLocale, { timeZone: tz, weekday: "short" }).format(
-      new Date(zonedLocalToUtc(`${addDaysYmd("2024-01-01", i)}T12:00`, tz)),
-    ),
-  );
+  const weekdayHeads = Array.from({ length: 7 }, (_, i) => weekdayName((i + 1) % 7, dateLocale, "short"));
+
+  const openLabel = (e: CalendarEvent) =>
+    `${t("calendar.openEvent", { title: e.title })}, ${formatTime(e.startAt, tz, dateLocale)}`;
 
   const renderActions = (e: CalendarEvent) => {
     const recurring = e.recurrenceFreq !== "NONE";
+    if (confirmingSeries === eventKey(e)) {
+      return (
+        <div role="alert" className="flex shrink-0 flex-wrap items-center justify-end gap-1.5 text-xs">
+          <span className="text-bad">{t("calendar.deleteSeriesAsk")}</span>
+          <Button variant="destructive" size="sm" onClick={() => { setConfirmingSeries(null); removeEvent(e); }}>{t("common.delete")}</Button>
+          <Button variant="ghost" size="sm" autoFocus onClick={() => setConfirmingSeries(null)}>{t("common.cancel")}</Button>
+        </div>
+      );
+    }
     return (
-      <div className="flex shrink-0 flex-col items-end gap-1">
+      <div className="-ml-2 flex flex-wrap gap-1 sm:ml-0 sm:shrink-0 sm:flex-col sm:items-end">
+        <button type="button" onClick={() => setEditing(e)} aria-label={`${t("common.edit")}: ${e.title}`} className={smallButtonClass}>
+          {t("common.edit")}
+        </button>
         {recurring ? (
           <>
             <button
               type="button"
-              onClick={() => skipMut.mutate(e)}
-              disabled={skipMut.isPending || restoreMut.isPending}
+              onClick={() => skipOccurrence(e)}
+              disabled={restoreMut.isPending}
               aria-label={`${t("calendar.skipOccurrence")}: ${e.title}`}
               className={smallButtonClass}
             >
@@ -363,10 +326,7 @@ export default function CalendarPage() {
             )}
             <button
               type="button"
-              onClick={() => {
-                if (window.confirm(`${t("calendar.deleteSeries")}: ${e.title}?`)) deleteMut.mutate(e.id);
-              }}
-              disabled={deleteMut.isPending}
+              onClick={() => setConfirmingSeries(eventKey(e))}
               aria-label={`${t("calendar.deleteSeries")}: ${e.title}`}
               className={`${smallButtonClass} hover:text-bad`}
             >
@@ -376,8 +336,7 @@ export default function CalendarPage() {
         ) : (
           <button
             type="button"
-            onClick={() => deleteMut.mutate(e.id)}
-            disabled={deleteMut.isPending}
+            onClick={() => removeEvent(e)}
             aria-label={`${t("calendar.delete")} ${e.title}`}
             className={`${smallButtonClass} hover:text-bad`}
           >
@@ -390,10 +349,10 @@ export default function CalendarPage() {
 
   const renderItem = (e: CalendarEvent) => (
     <li
-      key={`${e.id}-${e.occurrenceStartAt ?? e.startAt}`}
-      className="rounded-lg border border-line bg-card p-4 flex items-start justify-between gap-3"
+      key={`${e.id}-${occurrenceOf(e)}`}
+      className="flex flex-col gap-2 rounded-lg border border-line bg-card p-4 sm:flex-row sm:items-start sm:justify-between sm:gap-3"
     >
-      <article>
+      <article className="min-w-0">
         <h2 className="font-medium text-fg">{e.title}</h2>
         <p className="text-xs text-muted">
           <time dateTime={e.startAt} className="font-mono tabular-nums">{formatTime(e.startAt, tz, dateLocale)}</time>
@@ -413,14 +372,14 @@ export default function CalendarPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-semibold tracking-tight">{t("calendar.title")}</h1>
         <div className="flex items-center gap-1" role="group" aria-label={t("calendar.title")}>
-          {(["month", "week", "agenda"] as View[]).map((v) => (
+          {(["month", "week", "agenda"] as CalendarView[]).map((v) => (
             <button
               key={v}
               type="button"
               aria-pressed={view === v}
               onClick={() => setView(v)}
               className={`rounded-md px-3 py-1.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong ${
-                view === v ? "bg-btn text-btn-fg" : "border border-line text-muted hover:text-fg"
+                view === v ? "bg-btn text-btn-fg" : "border border-control text-muted hover:text-fg"
               }`}
             >
               {t(v === "month" ? "calendar.viewMonth" : v === "week" ? "calendar.viewWeek" : "calendar.viewAgenda")}
@@ -461,7 +420,7 @@ export default function CalendarPage() {
         )}
         {!events.isPending && !events.isError && (
           <p className="sr-only">
-            {view === "week" ? t("calendar.eventsThisWeek") : t("calendar.eventsThisMonth")}: {eventList.length}
+            {view === "week" ? t("calendar.eventsThisWeek") : t("calendar.eventsThisMonth")}: {eventCount}
           </p>
         )}
       </div>
@@ -501,6 +460,8 @@ export default function CalendarPage() {
                           moveLabel={t("calendar.moveTo")}
                           moveOptions={weekDays.filter((d) => d !== day).map((d) => ({ value: d, label: dayLabel(d) }))}
                           onMove={(target) => moveEventToDay(e, target)}
+                          onOpen={() => setEditing(e)}
+                          openLabel={openLabel(e)}
                           className="rounded-md border border-line bg-elevated/40 px-2 py-1.5 text-xs text-fg"
                         >
                           <span className="block" title={`${e.title} — ${formatTime(e.startAt, tz, dateLocale)}`}>
@@ -550,19 +511,24 @@ export default function CalendarPage() {
                       }
                     >
                       <div className="mb-1 flex items-center justify-between gap-1">
-                        <span
-                          aria-hidden
+                        <button
+                          type="button"
+                          aria-label={t("calendar.openWeek", { day: dayLabel(day) })}
+                          onClick={() => {
+                            openDay(day);
+                            setView("week");
+                          }}
                           className={cn(
-                            "text-xs font-mono tabular-nums",
+                            "min-h-6 min-w-6 cursor-pointer rounded-full text-xs font-mono tabular-nums hover:bg-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-strong",
                             isToday
-                              ? "flex h-6 w-6 items-center justify-center rounded-full bg-btn font-semibold text-btn-fg"
+                              ? "bg-btn font-semibold text-btn-fg hover:bg-btn/90"
                               : inMonth
                                 ? "font-medium text-fg"
                                 : "text-muted",
                           )}
                         >
                           {Number(day.slice(8))}
-                        </span>
+                        </button>
                         {dayEvents.length > 3 && (
                           <span className="font-mono text-[10px] tabular-nums text-muted" aria-hidden>
                             +{dayEvents.length - 3}
@@ -574,6 +540,8 @@ export default function CalendarPage() {
                           <DraggableEvent
                             key={eventKey(e)}
                             event={e}
+                            onOpen={() => setEditing(e)}
+                            openLabel={openLabel(e)}
                             className="hidden overflow-hidden rounded-md border border-accent-strong/30 bg-accent/10 px-1.5 py-0.5 text-[11px] text-fg sm:block"
                           >
                             <span className="block truncate" title={`${e.title} — ${formatTime(e.startAt, tz, dateLocale)}`}>
@@ -675,6 +643,11 @@ export default function CalendarPage() {
         </Button>
       </form>
 
+      <EditDialog target={editing} onClose={() => setEditing(null)} title={t("calendar.edit")}>
+        {(event, form) => (
+          <EventForm event={event} tz={tz} onDone={form.close} onCancel={form.cancel} onDirtyChange={form.onDirtyChange} />
+        )}
+      </EditDialog>
     </div>
   );
 }

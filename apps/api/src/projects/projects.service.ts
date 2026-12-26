@@ -2,16 +2,39 @@ import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/commo
 import { DEFAULT_PAGE_SIZE } from '../common/api-response';
 import { PrismaService } from '../prisma/prisma.service';
 import { ActivityService } from '../activity/activity.service';
+import { searchFilters } from '../common/search-filter';
 import type { CreateProjectDto } from './dto/create-project.dto';
+import type { ListProjectsQuery } from './dto/list-projects.query';
 import type { UpdateProjectDto } from './dto/update-project.dto';
+
+/** `progressPercent` is the shared Project field; `progress` stays for existing API callers. */
+function progressOf(total: number, completed: number) {
+  const ratio = total === 0 ? 0 : completed / total;
+  return {
+    progress: Math.round(ratio * 10000) / 100,
+    progressPercent: Math.round(ratio * 100),
+    taskStats: { total, completed },
+  };
+}
 
 @Injectable()
 export class ProjectsService {
   constructor(private readonly prisma: PrismaService, private readonly activity: ActivityService) {}
 
-  async list(userId: string, page = 1, pageSize = DEFAULT_PAGE_SIZE) {
+  async list(
+    userId: string,
+    page = 1,
+    pageSize = DEFAULT_PAGE_SIZE,
+    filters: Pick<ListProjectsQuery, 'status' | 'priority' | 'search'> = {},
+  ) {
     const skip = (page - 1) * pageSize;
-    const where = { members: { some: { userId } } };
+    const search = filters.search?.trim();
+    const where = {
+      members: { some: { userId } },
+      ...(filters.status?.length ? { status: { in: filters.status } } : {}),
+      ...(filters.priority?.length ? { priority: { in: filters.priority } } : {}),
+      ...(search ? { OR: searchFilters(['name', 'description'], search, this.prisma.isSqlite) } : {}),
+    };
     const [projects, total] = await this.prisma.$transaction([
       this.prisma.project.findMany({ where, orderBy: { updatedAt: 'desc' }, skip, take: pageSize }),
       this.prisma.project.count({ where }),
@@ -35,11 +58,7 @@ export class ProjectsService {
     }
     const items = projects.map((project) => {
       const stats = statsByProject.get(project.id) ?? { total: 0, completed: 0 };
-      return {
-        ...project,
-        progress: stats.total === 0 ? 0 : Math.round((stats.completed / stats.total) * 10000) / 100,
-        taskStats: { total: stats.total, completed: stats.completed },
-      };
+      return { ...project, ...progressOf(stats.total, stats.completed) };
     });
     return { items, page, pageSize, total };
   }
@@ -112,10 +131,6 @@ export class ProjectsService {
       this.prisma.task.count({ where: { projectId } }),
       this.prisma.task.count({ where: { projectId, status: 'COMPLETED' } }),
     ]);
-    return {
-      ...project,
-      progress: totalTasks === 0 ? 0 : Math.round((completedTasks / totalTasks) * 10000) / 100,
-      taskStats: { total: totalTasks, completed: completedTasks },
-    };
+    return { ...project, ...progressOf(totalTasks, completedTasks) };
   }
 }

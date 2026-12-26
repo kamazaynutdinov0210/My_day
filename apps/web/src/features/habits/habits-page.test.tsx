@@ -1,6 +1,7 @@
 import type { Habit, HabitMatrixResponse, HabitStatsResponse } from "@my-day/types";
+import { ToastProvider } from "@my-day/ui";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -26,6 +27,7 @@ vi.mock("@/lib/api", () => ({
   },
 }));
 import { api } from "@/lib/api";
+import { useHabitsUi } from "@/stores/habits";
 import { HabitsPage } from "./habits-page";
 
 const m = api as unknown as {
@@ -91,7 +93,7 @@ function statsData(): HabitStatsResponse {
 
 function renderPage() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
-  return render(<QueryClientProvider client={client}><HabitsPage /></QueryClientProvider>);
+  return render(<QueryClientProvider client={client}><ToastProvider><HabitsPage /></ToastProvider></QueryClientProvider>);
 }
 
 beforeEach(() => {
@@ -120,6 +122,57 @@ describe("Habits page", () => {
     const cell = screen.getByRole("button", { name: /Снять отметку: Meditation/ });
     await user.click(cell);
     expect(m.habits.clearLog).toHaveBeenCalledWith("h1", todayStr);
+  });
+
+  it("Today returns to the current month in the user's timezone", async () => {
+    // Kiritimati is UTC+14, so its month can already be the next one.
+    m.auth.me.mockResolvedValue({ id: "u1", name: "T", email: "t@x.y", timezone: "Pacific/Kiritimati" });
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-10-31T12:00:00Z") });
+    useHabitsUi.setState({ month: "2026-07" });
+    try {
+      const user = userEvent.setup();
+      renderPage();
+      await screen.findAllByText("Meditation");
+      await waitFor(() => expect(m.auth.me).toHaveBeenCalled());
+      await user.click(screen.getByRole("button", { name: "Сегодня" }));
+      await waitFor(() => expect(m.habits.matrix).toHaveBeenLastCalledWith("2026-11"));
+      expect(screen.getByRole("heading", { level: 1 }).textContent).toContain("ноябрь 2026");
+    } finally {
+      vi.useRealTimers();
+      useHabitsUi.setState({ month: monthKey });
+    }
+  });
+
+  it("shows today's rate, not the rate of the last day of the month", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-10-15T12:00:00Z") });
+    const day = (date: string, completionRate: number | null) => ({ date, scheduled: 4, completed: 0, completionRate });
+    m.habits.stats.mockResolvedValue({ ...statsData(), daily: [day("2026-10-14", 1), day("2026-10-15", 0.75), day("2026-10-31", 0)] });
+    try {
+      renderPage();
+      expect(await screen.findByText(/Сегодня: 75%/)).toBeTruthy();
+      cleanup();
+      // Another month does not contain today, so there is nothing to show.
+      m.habits.stats.mockResolvedValue({ ...statsData(), daily: [day("2026-09-30", 1)] });
+      renderPage();
+      expect(await screen.findByText(/Сегодня: —/)).toBeTruthy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("hides a deleted habit everywhere at once and Undo brings it back", async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findAllByText("Meditation");
+    const before = screen.getAllByText("Meditation").length;
+    expect(before).toBeGreaterThan(1); // the grid and the "top habits" list
+    await user.click(screen.getByRole("button", { name: "Редактировать: Meditation" }));
+    await user.click(screen.getByRole("button", { name: "Удалить" }));
+    await user.click(screen.getByRole("button", { name: "Удалить привычку навсегда?" }));
+    expect(screen.queryByText("Meditation")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Вернуть" }));
+    expect(screen.getAllByText("Meditation").length).toBe(before);
+    expect(m.habits.remove).not.toHaveBeenCalled();
   });
 
   it("shows the starter prompt when the user has no habits", async () => {

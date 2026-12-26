@@ -132,7 +132,7 @@ function ResetPasswordForm() {
             required
             minLength={8}
             aria-label={t("auth.resetNewPassword")}
-            className="h-10 w-full rounded-md border border-line bg-input px-3 pr-14 text-sm text-fg placeholder:text-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
+            className="h-10 w-full rounded-md border border-control bg-input px-3 pr-14 text-sm text-fg placeholder:text-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
           />
           <button
             type="button"

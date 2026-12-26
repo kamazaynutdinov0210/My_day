@@ -3,6 +3,7 @@ import { DEFAULT_PAGE_SIZE } from '../common/api-response';
 import { PrismaService } from '../prisma/prisma.service';
 import { ActivityService } from '../activity/activity.service';
 import { OwnershipService } from '../common/ownership.service';
+import { searchFilters } from '../common/search-filter';
 import type { CreateNoteDto } from './dto/create-note.dto';
 import type { UpdateNoteDto } from './dto/update-note.dto';
 
@@ -27,9 +28,7 @@ export class NotesService {
     const where = {
       userId,
       ...(tagIds?.length ? { tags: { some: { tagId: { in: tagIds } } } } : {}),
-      ...(search
-        ? { OR: [{ title: { contains: search, mode: 'insensitive' as const } }, { content: { contains: search, mode: 'insensitive' as const } }] }
-        : {}),
+      ...(search ? { OR: searchFilters(['title', 'content'], search, this.prisma.isSqlite) } : {}),
     };
     const [items, total] = await this.prisma.$transaction([
       this.prisma.note.findMany({ where, include: WITH_TAGS, orderBy: { updatedAt: 'desc' }, skip, take: pageSize }),

@@ -10,10 +10,10 @@ const button = cva(
     variants: {
       variant: {
         primary: "bg-btn text-btn-fg hover:bg-btn/90",
-        secondary: "border border-line bg-card text-fg hover:bg-hover",
-        destructive: "border border-bad/50 bg-bad/10 text-fg hover:bg-bad/20",
+        secondary: "border border-control bg-card text-fg hover:bg-hover",
+        destructive: "border border-bad/80 bg-bad/10 text-fg hover:bg-bad/20",
         ghost: "text-muted hover:bg-hover hover:text-fg",
-        outline: "border border-line bg-transparent text-fg hover:bg-hover",
+        outline: "border border-control bg-transparent text-fg hover:bg-hover",
       },
       size: { sm: "h-7 px-2.5 text-xs", md: "h-9 px-3.5", lg: "h-10 px-4 text-sm", icon: "h-8 w-8" },
     },

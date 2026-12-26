@@ -1,5 +1,6 @@
 "use client";
 
+import type { TaskStatus } from "@my-day/types";
 import { Badge, Button, Progress, Skeleton, StateMessage, cn } from "@my-day/ui";
 import type { Translate } from "@/lib/i18n";
 import { useQuery } from "@tanstack/react-query";
@@ -9,6 +10,9 @@ import { api } from "@/lib/api";
 import { useI18n, type MessageKey } from "@/lib/i18n";
 
 const ACTIVE = ["TODO", "IN_PROGRESS", "WAITING"] as const;
+/** Everything still to be done; cancelled tasks are not part of the plan. */
+const OPEN: TaskStatus[] = ["BACKLOG", ...ACTIVE];
+const GRID_SIZE = 36;
 
 type Filter = "all" | "active" | "done";
 
@@ -49,14 +53,25 @@ export default function PlansPage() {
     queryFn: () =>
       api.tasks.list({
         status: filter === "done" ? ["COMPLETED", "CANCELLED"] : filter === "all" ? undefined : [...ACTIVE],
-        pageSize: 24,
+        pageSize: GRID_SIZE,
       }),
     staleTime: 15_000,
   });
 
   const items = tasks.data?.items ?? [];
-  const doneCount = items.filter((task) => task.status === "COMPLETED").length;
-  const progress = items.length ? Math.round((doneCount / items.length) * 100) : 0;
+  // Progress covers the whole plan, not only the filtered tiles on screen.
+  const totals = useQuery({
+    queryKey: ["tasks", "plans", "totals"],
+    queryFn: async () => {
+      const count = async (status: TaskStatus[]) => (await api.tasks.list({ status, pageSize: 1 })).pagination.totalItems;
+      const [open, done] = await Promise.all([count(OPEN), count(["COMPLETED"])]);
+      return { total: open + done, done };
+    },
+    staleTime: 15_000,
+  });
+  const totalCount = totals.data?.total ?? 0;
+  const doneCount = totals.data?.done ?? 0;
+  const progress = totalCount ? Math.round((doneCount / totalCount) * 100) : 0;
 
   const legend: { Icon: ComponentType<{ className?: string; "aria-hidden"?: boolean }>; label: string; className: string }[] = [
     { Icon: Check, label: t("plans.kindCompleted"), className: "border-good/40 bg-good/20 text-good" },
@@ -100,17 +115,17 @@ export default function PlansPage() {
             tasks.isPending
               ? t("plans.gridLoading")
               : t("plans.gridLabel", {
-                  count: items.length,
+                  count: totalCount,
                   done: doneCount,
                   progress,
-                  list: items.slice(0, 36).map((task) => `${task.title} (${tileKind(t, task).label})`).join(", "),
+                  list: items.slice(0, GRID_SIZE).map((task) => `${task.title} (${tileKind(t, task).label})`).join(", "),
                 })
           }
         >
           {tasks.isPending &&
-            Array.from({ length: 36 }).map((_, i) => <Skeleton key={i} className="aspect-square rounded-md" />)}
+            Array.from({ length: GRID_SIZE }).map((_, i) => <Skeleton key={i} className="aspect-square rounded-md" />)}
           {!tasks.isPending &&
-            items.slice(0, 36).map((task) => {
+            items.slice(0, GRID_SIZE).map((task) => {
               const kind = tileKind(t, task);
               return (
                 <div
@@ -123,7 +138,7 @@ export default function PlansPage() {
               );
             })}
           {!tasks.isPending &&
-            Array.from({ length: Math.max(0, 36 - items.length) }).map((_, i) => (
+            Array.from({ length: Math.max(0, GRID_SIZE - items.length) }).map((_, i) => (
               <div key={`empty-${i}`} className="aspect-square rounded-md border border-dashed border-line/30" aria-hidden />
             ))}
         </div>
@@ -143,7 +158,7 @@ export default function PlansPage() {
 
       <div className="mx-auto w-full max-w-md">
         <div className="mb-1.5 flex items-center justify-between text-sm">
-          <span className="text-muted">{t("plans.countsLine", { count: items.length, done: doneCount })}</span>
+          <span className="text-muted">{t("plans.countsLine", { count: totalCount, done: doneCount })}</span>
           <span className="font-medium font-mono tabular-nums">{t("plans.percentComplete", { progress })}</span>
         </div>
         <Progress value={progress} label={t("plans.completionLabel")} />

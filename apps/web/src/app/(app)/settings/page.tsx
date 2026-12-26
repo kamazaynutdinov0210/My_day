@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { api } from "@/lib/api";
 import { useI18n, type MessageKey } from "@/lib/i18n";
+import { formatDate } from "@/lib/time";
 import { disablePush, enablePush, isPushSupported } from "@/lib/push";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { GoogleSudo } from "@/components/google-sudo";
@@ -45,8 +46,8 @@ const ACCENT_HEX: Record<Exclude<Accent, "none">, string> = {
 };
 
 const THEME_SWATCH: Record<Theme, { bg: string; card: string }> = {
-  cream: { bg: "#F2EBDD", card: "#FFFCF5" },
-  midnight: { bg: "#090A0C", card: "#171A1E" },
+  cream: { bg: "#F8F1E2", card: "#FFFCF4" },
+  midnight: { bg: "#0D0C0A", card: "#191814" },
   mist: { bg: "#E9EFF0", card: "#FFFFFF" },
   porcelain: { bg: "#F5F6F7", card: "#FFFFFF" },
   graphite: { bg: "#17191D", card: "#22252A" },
@@ -223,7 +224,7 @@ export default function SettingsPage() {
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="mt-1 h-10 w-full rounded-md border border-line bg-input px-3 text-sm"
+            className="mt-1 h-10 w-full rounded-md border border-control bg-input px-3 text-sm"
           />
         </label>
         <label className="block text-sm">
@@ -232,7 +233,7 @@ export default function SettingsPage() {
             list="timezone-options"
             value={timezone}
             onChange={(e) => setTimezone(e.target.value)}
-            className="mt-1 h-10 w-full rounded-md border border-line bg-input px-3 text-sm"
+            className="mt-1 h-10 w-full rounded-md border border-control bg-input px-3 text-sm"
           />
           <datalist id="timezone-options">
             {timezoneOptions.map((tz) => (
@@ -266,12 +267,12 @@ export default function SettingsPage() {
                     "inline-flex h-8 cursor-pointer items-center gap-2 rounded-md border px-2.5 text-xs transition-colors",
                     selected
                       ? "border-accent-strong bg-card text-fg shadow-[inset_0_0_0_1px_rgb(var(--accent-strong))]"
-                      : "border-line bg-card text-fg-2 hover:bg-hover hover:text-fg",
+                      : "border-control bg-card text-fg-2 hover:bg-hover hover:text-fg",
                   )}
                 >
                   <span
                     aria-hidden
-                    className="h-3.5 w-3.5 shrink-0 rounded-full border border-line"
+                    className="h-3.5 w-3.5 shrink-0 rounded-full border border-control"
                     style={{ background: `linear-gradient(135deg, ${sw.bg} 0 50%, ${sw.card} 50% 100%)` }}
                   />
                   {t(THEME_MSG[option])}
@@ -298,12 +299,12 @@ export default function SettingsPage() {
                     "inline-flex h-8 cursor-pointer items-center gap-2 rounded-full border px-2.5 text-xs transition-colors",
                     selected
                       ? "border-fg bg-card text-fg shadow-[inset_0_0_0_1px_rgb(var(--fg))]"
-                      : "border-line bg-card text-fg-2 hover:bg-hover hover:text-fg",
+                      : "border-control bg-card text-fg-2 hover:bg-hover hover:text-fg",
                   )}
                 >
                   <span
                     aria-hidden
-                    className="h-4 w-4 shrink-0 rounded-full border border-line"
+                    className="h-4 w-4 shrink-0 rounded-full border border-control"
                     style={{ background: option === "none" ? "rgb(var(--accent))" : ACCENT_HEX[option] }}
                   />
                   {label}
@@ -323,7 +324,7 @@ export default function SettingsPage() {
           placeholder={t("settings.currentPassword")}
           aria-label={t("settings.currentPassword")}
           autoComplete="current-password"
-          className="h-10 w-full rounded-md border border-line bg-input px-3 text-sm"
+          className="h-10 w-full rounded-md border border-control bg-input px-3 text-sm"
         />
         <input
           type="password"
@@ -332,7 +333,7 @@ export default function SettingsPage() {
           placeholder={t("settings.newPassword")}
           aria-label={t("settings.newPasswordAria")}
           autoComplete="new-password"
-          className="h-10 w-full rounded-md border border-line bg-input px-3 text-sm"
+          className="h-10 w-full rounded-md border border-control bg-input px-3 text-sm"
         />
         <Button
           onClick={() => changePassword.mutate()}
@@ -358,7 +359,7 @@ export default function SettingsPage() {
               placeholder={t("settings.totpDisablePasswordPlaceholder")}
               aria-label={t("settings.totpDisablePasswordAria")}
               autoComplete="current-password"
-              className="h-10 w-full rounded-md border border-line bg-input px-3 text-sm"
+              className="h-10 w-full rounded-md border border-control bg-input px-3 text-sm"
             />
             <input
               value={disableCode}
@@ -366,7 +367,7 @@ export default function SettingsPage() {
               placeholder={t("settings.totpCodePlaceholder")}
               aria-label={t("settings.totpCodeAria")}
               autoComplete="one-time-code"
-              className="h-10 w-full rounded-md border border-line bg-input px-3 text-sm"
+              className="h-10 w-full rounded-md border border-control bg-input px-3 text-sm"
             />
             <Button
               variant="outline"
@@ -388,7 +389,7 @@ export default function SettingsPage() {
                   placeholder={t("settings.totpSetupPasswordPlaceholder")}
                   aria-label={t("settings.totpSetupPasswordAria")}
                   autoComplete="current-password"
-                  className="h-10 w-full rounded-md border border-line bg-input px-3 text-sm"
+                  className="h-10 w-full rounded-md border border-control bg-input px-3 text-sm"
                 />
                 <Button variant="outline" onClick={() => setupTotp.mutate()} disabled={setupTotp.isPending}>
                   {setupTotp.isPending ? t("settings.preparing") : t("settings.startSetup")}
@@ -406,7 +407,7 @@ export default function SettingsPage() {
                   placeholder={t("settings.totpShortCodePlaceholder")}
                   autoComplete="one-time-code"
                   inputMode="numeric"
-                  className="h-10 w-full rounded-md border border-line bg-input px-3 text-sm"
+                  className="h-10 w-full rounded-md border border-control bg-input px-3 text-sm"
                 />
                 <Button onClick={() => confirmTotp.mutate()} disabled={confirmTotp.isPending || setupCode.trim().length < 6}>
                   {confirmTotp.isPending ? t("settings.confirming") : t("settings.confirmEnable")}
@@ -441,7 +442,7 @@ export default function SettingsPage() {
             <li key={s.id} className="flex items-center justify-between gap-2">
               <span className="truncate text-muted">
                 {s.userAgent ?? t("settings.unknownDevice")} ·{" "}
-                {new Intl.DateTimeFormat(dateLocale, { dateStyle: "medium", timeStyle: "short" }).format(new Date(s.createdAt))}
+                {formatDate(s.createdAt, dateLocale, { dateStyle: "medium", timeStyle: "short" })}
                 {s.current ? t("settings.thisDevice") : ""}
               </span>
               {!s.current && (
@@ -474,7 +475,7 @@ export default function SettingsPage() {
               {t("settings.pushIntro")}{" "}
               {(pushSubscriptions.data?.length ?? 0) > 0 ? t("settings.pushEnabledNote") : t("settings.pushDisabledNote")}
             </p>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Button variant="outline" onClick={() => enablePushMut.mutate()} disabled={enablePushMut.isPending}>
                 {enablePushMut.isPending ? t("settings.enabling") : t("settings.enablePush")}
               </Button>
@@ -496,13 +497,13 @@ export default function SettingsPage() {
         <div className="flex flex-wrap gap-2">
           <Link
             href="/privacy"
-            className="inline-flex h-9 items-center rounded-md border border-line px-3 text-sm transition-colors hover:border-accent-strong hover:text-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
+            className="inline-flex h-9 items-center rounded-md border border-control px-3 text-sm transition-colors hover:border-accent-strong hover:text-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
           >
             {t("settings.privacyPolicy")}
           </Link>
           <Link
             href="/terms"
-            className="inline-flex h-9 items-center rounded-md border border-line px-3 text-sm transition-colors hover:border-accent-strong hover:text-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
+            className="inline-flex h-9 items-center rounded-md border border-control px-3 text-sm transition-colors hover:border-accent-strong hover:text-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
           >
             {t("settings.termsOfUse")}
           </Link>
@@ -518,13 +519,13 @@ export default function SettingsPage() {
           onChange={(e) => setDeletePassword(e.target.value)}
           placeholder={t("settings.deletePasswordPlaceholder")}
           aria-label={t("settings.deletePasswordAria")}
-          className="h-10 w-full rounded-md border border-line bg-input px-3 text-sm"
+          className="h-10 w-full rounded-md border border-control bg-input px-3 text-sm"
         />
         <input
           value={deleteConfirm}
           onChange={(e) => setDeleteConfirm(e.target.value)}
           placeholder={t("settings.deleteConfirmPlaceholder")}
-          className="h-10 w-full rounded-md border border-line bg-input px-3 text-sm"
+          className="h-10 w-full rounded-md border border-control bg-input px-3 text-sm"
         />
         <Button
           variant="outline"

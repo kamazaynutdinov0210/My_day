@@ -157,6 +157,26 @@ describe('CalendarService', () => {
       );
     });
 
+    it('moves stored exceptions together with the series time', async () => {
+      const update = vi.fn().mockResolvedValue({ id: 'evt-1' });
+      const override = { id: 'ov-1', seriesId: 'evt-1', userId: 'user-1', cancelled: true, occurrenceStartAt: new Date('2026-01-12T09:00:00.000Z') };
+      const { prisma, service } = makeService({
+        calendarEvent: { findFirst: vi.fn().mockResolvedValue(seriesRow), update },
+        calendarEventOverride: { findMany: vi.fn().mockResolvedValue([override]), deleteMany: vi.fn(), createMany: vi.fn() },
+        $transaction: vi.fn(async (ops: Promise<unknown>[]) => Promise.all(ops)),
+      });
+      const overrides = prisma.calendarEventOverride as unknown as Record<string, ReturnType<typeof vi.fn>>;
+
+      await service.update('user-1', 'evt-1', { startAt: '2026-01-05T11:00:00.000Z', endAt: '2026-01-05T11:30:00.000Z' });
+      expect(overrides.createMany).toHaveBeenCalledWith({
+        data: [{ ...override, occurrenceStartAt: new Date('2026-01-12T11:00:00.000Z') }],
+      });
+
+      overrides.createMany!.mockClear();
+      await service.update('user-1', 'evt-1', { title: 'Renamed' });
+      expect(overrides.createMany).not.toHaveBeenCalled();
+    });
+
     it('removing an override restores the series occurrence', async () => {
       const { prisma, service } = makeService();
       (prisma.calendarEventOverride.deleteMany as ReturnType<typeof vi.fn>).mockResolvedValue({ count: 1 });

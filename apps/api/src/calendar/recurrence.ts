@@ -196,6 +196,37 @@ export function expandOccurrences(
   return results;
 }
 
+/**
+ * Where each exception of a series belongs after the series itself moved.
+ * Exceptions are stored under the occurrence's original start, so changing the
+ * series time would silently detach them (skipped days would come back).
+ * An exception stays on its own calendar day when the moved series still has
+ * an occurrence there; otherwise it follows its position in the series
+ * (every Monday becoming every Tuesday). Unmatched ones keep their old start.
+ */
+export function remapOccurrenceStarts(before: SeriesLike, after: SeriesLike, starts: Date[]): Date[] {
+  const beforeConfig = parseRecurrence(before.recurrenceFreq, before.recurrenceRule);
+  const afterConfig = parseRecurrence(after.recurrenceFreq, after.recurrenceRule);
+  if (!beforeConfig || !afterConfig) return starts;
+
+  const dayOf = (instant: Date, tz: string) => {
+    const w = wallParts(instant, tz);
+    return `${w.year}-${w.month}-${w.day}`;
+  };
+  const oldIndex = new Map([...occurrenceStarts(before, beforeConfig)].map((d, i) => [d.getTime(), i]));
+  const moved = [...occurrenceStarts(after, afterConfig)];
+  const movedByDay = new Map(moved.map((d) => [dayOf(d, after.timezone), d]));
+  const sameRule = beforeConfig.freq === afterConfig.freq && beforeConfig.interval === afterConfig.interval;
+
+  const next = starts.map((start) => {
+    const index = oldIndex.get(start.getTime());
+    if (index === undefined) return start;
+    return movedByDay.get(dayOf(start, before.timezone)) ?? (sameRule ? moved[index] : undefined) ?? start;
+  });
+  // Two exceptions can never share a start; keep the stored ones rather than lose any.
+  return new Set(next.map((d) => d.getTime())).size === next.length ? next : starts;
+}
+
 /** True when `instant` is the start of an actual occurrence of the series. */
 export function isOccurrenceStart(series: SeriesLike, instant: Date): boolean {
   const config = parseRecurrence(series.recurrenceFreq, series.recurrenceRule);
