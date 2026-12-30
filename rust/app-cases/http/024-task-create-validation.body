@@ -1,0 +1,1 @@
+{"success":false,"error":{"code":"VALIDATION_ERROR","message":"Validation failed","details":[{"field":"title","message":"title must be longer than or equal to 1 characters"},{"field":"priority","message":"priority must be one of the following values: LOW, MEDIUM, HIGH, URGENT"},{"field":"projectId","message":"projectId must match /^c[a-z0-9]{20,31}$/ regular expression"}]}}

@@ -1,0 +1,277 @@
+{"fn":"clientStatusForUnknownException","args":[{"a":{"b":"c"}}],"ok":null,"post":true}
+{"fn":"clientStatusForUnknownException","args":[{}],"ok":null,"post":true}
+{"fn":"clientStatusForUnknownException","args":[["a",1]],"ok":null,"post":true}
+{"fn":"clientStatusForUnknownException","args":[[]],"ok":null,"post":true}
+{"fn":"clientStatusForUnknownException","args":["x"],"ok":null,"post":true}
+{"fn":"clientStatusForUnknownException","args":[{"a":"b"}],"ok":null,"post":true}
+{"fn":"clientStatusForUnknownException","args":[true],"ok":null,"post":true}
+{"fn":"clientStatusForUnknownException","args":[null],"ok":null,"post":true}
+{"fn":"clientStatusForUnknownException","args":[0],"ok":null,"post":true}
+{"fn":"clientStatusForUnknownException","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6}],"ok":null,"post":true}
+{"fn":"clientStatusForUnknownException","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7}],"ok":null,"post":true}
+{"fn":"clientStatusForUnknownException","args":[{"extra":{"keep":"v1"}}],"ok":null,"post":true}
+{"fn":"clientStatusForUnknownException","args":[{"extra":{"keep":"v1"},"value":null}],"ok":null,"post":true}
+{"fn":"clientStatusForUnknownException","args":[{"extra":{"keep":"v1"},"value":false}],"ok":null,"post":true}
+{"fn":"clientStatusForUnknownException","args":[{"extra":{"keep":"v1"},"value":0}],"ok":null,"post":true}
+{"fn":"clientStatusForUnknownException","args":[[3,1,2]],"ok":null,"post":true}
+{"fn":"buildErrorBody","args":[2,0],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[2147483648,{"a":{"b":"c"}}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Internal server error"}},"post":true}
+{"fn":"buildErrorBody","args":[10,{"a":{"b":"c"}}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[0,0],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[1000000,true],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Internal server error"}},"post":true}
+{"fn":"buildErrorBody","args":[{"$num":"NaN"},0],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[-2.5,{"a":"b"}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[9007199254740992,null],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Internal server error"}},"post":true}
+{"fn":"buildErrorBody","args":[0,{"a":"b"}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[1000,null],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Internal server error"}},"post":true}
+{"fn":"buildErrorBody","args":[0.5,null],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[{"$num":"-0"},true],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[0,{"a":{"b":"c"}}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[0,["a",1]],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[{"$num":"NaN"},{"a":{"b":"c"}}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[2,[]],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[2147483648,{}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Internal server error"}},"post":true}
+{"fn":"buildErrorBody","args":[1000000,["a",1]],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Internal server error"}},"post":true}
+{"fn":"buildErrorBody","args":[10,["a",1]],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[0.5,["a",1]],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[0.5,"x"],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"x"}},"post":true}
+{"fn":"buildErrorBody","args":[2,{}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[9007199254740992,{"a":"b"}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Internal server error"}},"post":true}
+{"fn":"buildErrorBody","args":[-2.5,[]],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[{"$num":"Infinity"},true],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Internal server error"}},"post":true}
+{"fn":"buildErrorBody","args":[{"$num":"Infinity"},[]],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Internal server error"}},"post":true}
+{"fn":"buildErrorBody","args":[{"$num":"-Infinity"},"x"],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"x"}},"post":true}
+{"fn":"buildErrorBody","args":[1000000,{}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Internal server error"}},"post":true}
+{"fn":"buildErrorBody","args":[1,{"a":{"b":"c"}}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[0.5,{}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[3,true],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[1,"x"],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"x"}},"post":true}
+{"fn":"buildErrorBody","args":[{"$num":"-0"},{"a":{"b":"c"}}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[{"$num":"Infinity"},["a",1]],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Internal server error"}},"post":true}
+{"fn":"buildErrorBody","args":[2147483648,0],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Internal server error"}},"post":true}
+{"fn":"buildErrorBody","args":[2147483648,true],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Internal server error"}},"post":true}
+{"fn":"buildErrorBody","args":[3,["a",1]],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[{"$num":"-0"},[]],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[1000,[]],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Internal server error"}},"post":true}
+{"fn":"buildErrorBody","args":[1000000,0],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Internal server error"}},"post":true}
+{"fn":"buildErrorBody","args":[42,[]],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[-2.5,true],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[100,0],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[-2.5,["a",1]],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[1,[]],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[10,{}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[100,{"a":"b"}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[9007199254740992,true],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Internal server error"}},"post":true}
+{"fn":"buildErrorBody","args":[2147483648,["a",1]],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Internal server error"}},"post":true}
+{"fn":"buildErrorBody","args":[0,[]],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[{"$num":"-Infinity"},{"a":{"b":"c"}}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[1000,{}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Internal server error"}},"post":true}
+{"fn":"buildErrorBody","args":[0,true],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[2147483648,{"a":"b"}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Internal server error"}},"post":true}
+{"fn":"buildErrorBody","args":[2,{"a":"b"}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[{"$num":"-0"},"x"],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"x"}},"post":true}
+{"fn":"buildErrorBody","args":[{"$num":"Infinity"},{"a":{"b":"c"}}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Internal server error"}},"post":true}
+{"fn":"buildErrorBody","args":[{"$num":"NaN"},{}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[100,{}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[-1,{"a":"b"}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[{"$num":"NaN"},{"a":"b"}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[1000000,"x"],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"x"}},"post":true}
+{"fn":"buildErrorBody","args":[-1,0],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[9007199254740992,{}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Internal server error"}},"post":true}
+{"fn":"buildErrorBody","args":[-2.5,{}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[3,{"a":"b"}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[2,{"a":{"b":"c"}}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[-1,[]],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[0,{}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[{"$num":"NaN"},true],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[42,0],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[10,null],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[1000,{"a":{"b":"c"}}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Internal server error"}},"post":true}
+{"fn":"buildErrorBody","args":[1000000,null],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Internal server error"}},"post":true}
+{"fn":"buildErrorBody","args":[3,{}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[42,null],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[9007199254740992,["a",1]],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Internal server error"}},"post":true}
+{"fn":"buildErrorBody","args":[9007199254740992,0],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Internal server error"}},"post":true}
+{"fn":"buildErrorBody","args":[0,"x"],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"x"}},"post":true}
+{"fn":"buildErrorBody","args":[{"$num":"NaN"},["a",1]],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[9007199254740992,"x"],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"x"}},"post":true}
+{"fn":"buildErrorBody","args":[-1,{}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[10,"x"],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"x"}},"post":true}
+{"fn":"buildErrorBody","args":[100,"x"],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"x"}},"post":true}
+{"fn":"buildErrorBody","args":[0.5,{"a":"b"}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[10,[]],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[2,"x"],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"x"}},"post":true}
+{"fn":"buildErrorBody","args":[10,{"a":"b"}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[{"$num":"-0"},["a",1]],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[2147483648,"x"],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"x"}},"post":true}
+{"fn":"buildErrorBody","args":[1,null],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[1,true],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[-1,true],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[0.5,{"a":{"b":"c"}}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[2,["a",1]],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[-2.5,null],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[100,{"a":{"b":"c"}}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[{"$num":"-Infinity"},["a",1]],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[0,null],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[1000,["a",1]],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Internal server error"}},"post":true}
+{"fn":"buildErrorBody","args":[{"$num":"-Infinity"},[]],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[{"$num":"Infinity"},null],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Internal server error"}},"post":true}
+{"fn":"buildErrorBody","args":[1000000,{"a":"b"}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Internal server error"}},"post":true}
+{"fn":"buildErrorBody","args":[100,true],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[{"$num":"-Infinity"},0],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[1000,0],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Internal server error"}},"post":true}
+{"fn":"buildErrorBody","args":[42,"x"],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"x"}},"post":true}
+{"fn":"buildErrorBody","args":[2,true],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[10,0],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[3,0],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[3,[]],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[100,[]],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[{"$num":"Infinity"},{"a":"b"}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Internal server error"}},"post":true}
+{"fn":"buildErrorBody","args":[{"$num":"-0"},0],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[3,null],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[2147483648,null],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Internal server error"}},"post":true}
+{"fn":"buildErrorBody","args":[1000000,{"a":{"b":"c"}}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Internal server error"}},"post":true}
+{"fn":"buildErrorBody","args":[{"$num":"-0"},{}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[{"$num":"-Infinity"},{}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[100,null],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[-1,["a",1]],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[-1,null],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[42,["a",1]],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[{"$num":"-0"},null],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[3,{"a":{"b":"c"}}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[100,["a",1]],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[{"$num":"-Infinity"},true],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[0.5,true],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[42,{}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[1,["a",1]],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[9007199254740992,{"a":{"b":"c"}}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Internal server error"}},"post":true}
+{"fn":"buildErrorBody","args":[-2.5,{"a":{"b":"c"}}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[0.5,[]],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[3,"x"],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"x"}},"post":true}
+{"fn":"buildErrorBody","args":[1,0],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[{"$num":"Infinity"},"x"],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"x"}},"post":true}
+{"fn":"buildErrorBody","args":[42,{"a":"b"}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[42,true],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[1,{}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[2147483648,[]],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Internal server error"}},"post":true}
+{"fn":"buildErrorBody","args":[{"$num":"Infinity"},0],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Internal server error"}},"post":true}
+{"fn":"buildErrorBody","args":[{"$num":"NaN"},"x"],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"x"}},"post":true}
+{"fn":"buildErrorBody","args":[-2.5,0],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[2,null],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[{"$num":"NaN"},[]],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[1000,"x"],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"x"}},"post":true}
+{"fn":"buildErrorBody","args":[{"$num":"-Infinity"},null],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[42,{"a":{"b":"c"}}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[{"$num":"-0"},{"a":"b"}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[1000,{"a":"b"}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Internal server error"}},"post":true}
+{"fn":"buildErrorBody","args":[-1,{"a":{"b":"c"}}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[-2.5,"x"],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"x"}},"post":true}
+{"fn":"buildErrorBody","args":[0.5,0],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[10,true],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[{"$num":"Infinity"},{}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Internal server error"}},"post":true}
+{"fn":"buildErrorBody","args":[-1,"x"],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"x"}},"post":true}
+{"fn":"buildErrorBody","args":[1000,true],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Internal server error"}},"post":true}
+{"fn":"buildErrorBody","args":[{"$num":"NaN"},null],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[9007199254740992,[]],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Internal server error"}},"post":true}
+{"fn":"buildErrorBody","args":[{"$num":"-Infinity"},{"a":"b"}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[1,{"a":"b"}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[1000000,[]],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Internal server error"}},"post":true}
+{"fn":"buildErrorBody","args":[-7.5,0],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[0.1,0],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[0.30000000000000004,0],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[1e+21,0],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Internal server error"}},"post":true}
+{"fn":"buildErrorBody","args":[1e-7,0],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[5e-324,0],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[1.7976931348623157e+308,0],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Internal server error"}},"post":true}
+{"fn":"buildErrorBody","args":[2,{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[2,{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[2,{"extra":{"keep":"v1"}}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[2,{"extra":{"keep":"v1"},"value":null}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[2,{"extra":{"keep":"v1"},"value":false}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[2,{"extra":{"keep":"v1"},"value":0}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"buildErrorBody","args":[2,[3,1,2]],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true}
+{"fn":"clientStatusForUnknownException","args":[null],"ok":null,"post":true,"from":{"source":"inputs","line":1,"file":"inputs/edge.jsonl"}}
+{"fn":"clientStatusForUnknownException","args":[0],"ok":null,"post":true,"from":{"source":"inputs","line":2,"file":"inputs/edge.jsonl"}}
+{"fn":"clientStatusForUnknownException","args":[404],"ok":null,"post":true,"from":{"source":"inputs","line":3,"file":"inputs/edge.jsonl"}}
+{"fn":"clientStatusForUnknownException","args":["boom"],"ok":null,"post":true,"from":{"source":"inputs","line":4,"file":"inputs/edge.jsonl"}}
+{"fn":"clientStatusForUnknownException","args":[true],"ok":null,"post":true,"from":{"source":"inputs","line":5,"file":"inputs/edge.jsonl"}}
+{"fn":"clientStatusForUnknownException","args":[[]],"ok":null,"post":true,"from":{"source":"inputs","line":6,"file":"inputs/edge.jsonl"}}
+{"fn":"clientStatusForUnknownException","args":[[404]],"ok":null,"post":true,"from":{"source":"inputs","line":7,"file":"inputs/edge.jsonl"}}
+{"fn":"clientStatusForUnknownException","args":[{}],"ok":null,"post":true,"from":{"source":"inputs","line":8,"file":"inputs/edge.jsonl"}}
+{"fn":"clientStatusForUnknownException","args":[{"type":"entity.too.large"}],"ok":413,"post":true,"from":{"source":"inputs","line":9,"file":"inputs/edge.jsonl"}}
+{"fn":"clientStatusForUnknownException","args":[{"type":"entity.too.large","status":500}],"ok":413,"post":true,"from":{"source":"inputs","line":10,"file":"inputs/edge.jsonl"}}
+{"fn":"clientStatusForUnknownException","args":[{"type":"entity.parse.failed","status":400}],"ok":400,"post":true,"from":{"source":"inputs","line":11,"file":"inputs/edge.jsonl"}}
+{"fn":"clientStatusForUnknownException","args":[{"type":"ENTITY.TOO.LARGE","status":413}],"ok":413,"post":true,"from":{"source":"inputs","line":12,"file":"inputs/edge.jsonl"}}
+{"fn":"clientStatusForUnknownException","args":[{"status":400}],"ok":400,"post":true,"from":{"source":"inputs","line":13,"file":"inputs/edge.jsonl"}}
+{"fn":"clientStatusForUnknownException","args":[{"status":399}],"ok":null,"post":true,"from":{"source":"inputs","line":14,"file":"inputs/edge.jsonl"}}
+{"fn":"clientStatusForUnknownException","args":[{"status":499}],"ok":499,"post":true,"from":{"source":"inputs","line":15,"file":"inputs/edge.jsonl"}}
+{"fn":"clientStatusForUnknownException","args":[{"status":499.99}],"ok":499.99,"post":true,"from":{"source":"inputs","line":16,"file":"inputs/edge.jsonl"}}
+{"fn":"clientStatusForUnknownException","args":[{"status":450.5}],"ok":450.5,"post":true,"from":{"source":"inputs","line":17,"file":"inputs/edge.jsonl"}}
+{"fn":"clientStatusForUnknownException","args":[{"status":500}],"ok":null,"post":true,"from":{"source":"inputs","line":18,"file":"inputs/edge.jsonl"}}
+{"fn":"clientStatusForUnknownException","args":[{"status":-404}],"ok":null,"post":true,"from":{"source":"inputs","line":19,"file":"inputs/edge.jsonl"}}
+{"fn":"clientStatusForUnknownException","args":[{"status":"404"}],"ok":null,"post":true,"from":{"source":"inputs","line":20,"file":"inputs/edge.jsonl"}}
+{"fn":"clientStatusForUnknownException","args":[{"status":"404","statusCode":413}],"ok":413,"post":true,"from":{"source":"inputs","line":21,"file":"inputs/edge.jsonl"}}
+{"fn":"clientStatusForUnknownException","args":[{"status":null,"statusCode":415}],"ok":415,"post":true,"from":{"source":"inputs","line":22,"file":"inputs/edge.jsonl"}}
+{"fn":"clientStatusForUnknownException","args":[{"status":500,"statusCode":404}],"ok":null,"post":true,"from":{"source":"inputs","line":23,"file":"inputs/edge.jsonl"}}
+{"fn":"clientStatusForUnknownException","args":[{"status":200,"statusCode":404}],"ok":null,"post":true,"from":{"source":"inputs","line":24,"file":"inputs/edge.jsonl"}}
+{"fn":"clientStatusForUnknownException","args":[{"statusCode":404}],"ok":404,"post":true,"from":{"source":"inputs","line":25,"file":"inputs/edge.jsonl"}}
+{"fn":"clientStatusForUnknownException","args":[{"statusCode":"404"}],"ok":null,"post":true,"from":{"source":"inputs","line":26,"file":"inputs/edge.jsonl"}}
+{"fn":"clientStatusForUnknownException","args":[{"statusCode":503}],"ok":null,"post":true,"from":{"source":"inputs","line":27,"file":"inputs/edge.jsonl"}}
+{"fn":"clientStatusForUnknownException","args":[{"statusCode":400,"type":"x"}],"ok":400,"post":true,"from":{"source":"inputs","line":28,"file":"inputs/edge.jsonl"}}
+{"fn":"clientStatusForUnknownException","args":[{"status":true}],"ok":null,"post":true,"from":{"source":"inputs","line":29,"file":"inputs/edge.jsonl"}}
+{"fn":"clientStatusForUnknownException","args":[{"status":[404]}],"ok":null,"post":true,"from":{"source":"inputs","line":30,"file":"inputs/edge.jsonl"}}
+{"fn":"clientStatusForUnknownException","args":[{"status":{"code":404}}],"ok":null,"post":true,"from":{"source":"inputs","line":31,"file":"inputs/edge.jsonl"}}
+{"fn":"clientStatusForUnknownException","args":[{"status":1e+300}],"ok":null,"post":true,"from":{"source":"inputs","line":32,"file":"inputs/edge.jsonl"}}
+{"fn":"clientStatusForUnknownException","args":[{"status":400}],"ok":400,"post":true,"from":{"source":"inputs","line":33,"file":"inputs/edge.jsonl"}}
+{"fn":"buildErrorBody","args":[400,null],"ok":{"success":false,"error":{"code":"VALIDATION_ERROR","message":"Request failed"}},"post":true,"from":{"source":"inputs","line":34,"file":"inputs/edge.jsonl"}}
+{"fn":"buildErrorBody","args":[500,null],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Internal server error"}},"post":true,"from":{"source":"inputs","line":35,"file":"inputs/edge.jsonl"}}
+{"fn":"buildErrorBody","args":[499,null],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true,"from":{"source":"inputs","line":36,"file":"inputs/edge.jsonl"}}
+{"fn":"buildErrorBody","args":[599,null],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Internal server error"}},"post":true,"from":{"source":"inputs","line":37,"file":"inputs/edge.jsonl"}}
+{"fn":"buildErrorBody","args":[200,null],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true,"from":{"source":"inputs","line":38,"file":"inputs/edge.jsonl"}}
+{"fn":"buildErrorBody","args":[401,"Unauthorized"],"ok":{"success":false,"error":{"code":"UNAUTHORIZED","message":"Unauthorized"}},"post":true,"from":{"source":"inputs","line":39,"file":"inputs/edge.jsonl"}}
+{"fn":"buildErrorBody","args":[500,""],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":""}},"post":true,"from":{"source":"inputs","line":40,"file":"inputs/edge.jsonl"}}
+{"fn":"buildErrorBody","args":[404,""],"ok":{"success":false,"error":{"code":"NOT_FOUND","message":""}},"post":true,"from":{"source":"inputs","line":41,"file":"inputs/edge.jsonl"}}
+{"fn":"buildErrorBody","args":[403,{"message":"Forbidden resource","error":"Forbidden","statusCode":403}],"ok":{"success":false,"error":{"code":"FORBIDDEN","message":"Forbidden resource"}},"post":true,"from":{"source":"inputs","line":42,"file":"inputs/edge.jsonl"}}
+{"fn":"buildErrorBody","args":[400,{"message":["email must be an email","password too short"],"error":"Bad Request","statusCode":400}],"ok":{"success":false,"error":{"code":"VALIDATION_ERROR","message":"email must be an email, password too short"}},"post":true,"from":{"source":"inputs","line":43,"file":"inputs/edge.jsonl"}}
+{"fn":"buildErrorBody","args":[400,{"message":[]}],"ok":{"success":false,"error":{"code":"VALIDATION_ERROR","message":""}},"post":true,"from":{"source":"inputs","line":44,"file":"inputs/edge.jsonl"}}
+{"fn":"buildErrorBody","args":[400,{"message":["one"]}],"ok":{"success":false,"error":{"code":"VALIDATION_ERROR","message":"one"}},"post":true,"from":{"source":"inputs","line":45,"file":"inputs/edge.jsonl"}}
+{"fn":"buildErrorBody","args":[400,{"message":[1,null,true,{"a":1},[2,3],""]}],"ok":{"success":false,"error":{"code":"VALIDATION_ERROR","message":"1, , true, [object Object], 2,3, "}},"post":true,"from":{"source":"inputs","line":46,"file":"inputs/edge.jsonl"}}
+{"fn":"buildErrorBody","args":[400,{"message":[[1,[2,null]],"x"]}],"ok":{"success":false,"error":{"code":"VALIDATION_ERROR","message":"1,2,, x"}},"post":true,"from":{"source":"inputs","line":47,"file":"inputs/edge.jsonl"}}
+{"fn":"buildErrorBody","args":[400,{"message":[1.5,0,1e+21,1e-7,100]}],"ok":{"success":false,"error":{"code":"VALIDATION_ERROR","message":"1.5, 0, 1e+21, 1e-7, 100"}},"post":true,"from":{"source":"inputs","line":48,"file":"inputs/edge.jsonl"}}
+{"fn":"buildErrorBody","args":[500,{"message":42}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Internal server error"}},"post":true,"from":{"source":"inputs","line":49,"file":"inputs/edge.jsonl"}}
+{"fn":"buildErrorBody","args":[400,{"message":42}],"ok":{"success":false,"error":{"code":"VALIDATION_ERROR","message":"Request failed"}},"post":true,"from":{"source":"inputs","line":50,"file":"inputs/edge.jsonl"}}
+{"fn":"buildErrorBody","args":[400,{"message":{"text":"x"}}],"ok":{"success":false,"error":{"code":"VALIDATION_ERROR","message":"Request failed"}},"post":true,"from":{"source":"inputs","line":51,"file":"inputs/edge.jsonl"}}
+{"fn":"buildErrorBody","args":[400,{"message":null}],"ok":{"success":false,"error":{"code":"VALIDATION_ERROR","message":"Request failed"}},"post":true,"from":{"source":"inputs","line":52,"file":"inputs/edge.jsonl"}}
+{"fn":"buildErrorBody","args":[409,{"message":"Taken","code":"EMAIL_TAKEN"}],"ok":{"success":false,"error":{"code":"EMAIL_TAKEN","message":"Taken"}},"post":true,"from":{"source":"inputs","line":53,"file":"inputs/edge.jsonl"}}
+{"fn":"buildErrorBody","args":[409,{"message":"Taken","code":""}],"ok":{"success":false,"error":{"code":"","message":"Taken"}},"post":true,"from":{"source":"inputs","line":54,"file":"inputs/edge.jsonl"}}
+{"fn":"buildErrorBody","args":[409,{"message":"Taken","code":409}],"ok":{"success":false,"error":{"code":"CONFLICT","message":"Taken"}},"post":true,"from":{"source":"inputs","line":55,"file":"inputs/edge.jsonl"}}
+{"fn":"buildErrorBody","args":[409,{"message":"Taken","code":null}],"ok":{"success":false,"error":{"code":"CONFLICT","message":"Taken"}},"post":true,"from":{"source":"inputs","line":56,"file":"inputs/edge.jsonl"}}
+{"fn":"buildErrorBody","args":[400,{"message":"Bad","details":[{"field":"email","issue":"invalid"}]}],"ok":{"success":false,"error":{"code":"VALIDATION_ERROR","message":"Bad","details":[{"field":"email","issue":"invalid"}]}},"post":true,"from":{"source":"inputs","line":57,"file":"inputs/edge.jsonl"}}
+{"fn":"buildErrorBody","args":[400,{"message":"Bad","details":[]}],"ok":{"success":false,"error":{"code":"VALIDATION_ERROR","message":"Bad","details":[]}},"post":true,"from":{"source":"inputs","line":58,"file":"inputs/edge.jsonl"}}
+{"fn":"buildErrorBody","args":[400,{"message":"Bad","details":{"field":"email"}}],"ok":{"success":false,"error":{"code":"VALIDATION_ERROR","message":"Bad"}},"post":true,"from":{"source":"inputs","line":59,"file":"inputs/edge.jsonl"}}
+{"fn":"buildErrorBody","args":[400,{"message":"Bad","details":"x"}],"ok":{"success":false,"error":{"code":"VALIDATION_ERROR","message":"Bad"}},"post":true,"from":{"source":"inputs","line":60,"file":"inputs/edge.jsonl"}}
+{"fn":"buildErrorBody","args":[400,{"message":"Bad","details":null}],"ok":{"success":false,"error":{"code":"VALIDATION_ERROR","message":"Bad"}},"post":true,"from":{"source":"inputs","line":61,"file":"inputs/edge.jsonl"}}
+{"fn":"buildErrorBody","args":[400,{"code":"X","details":[1],"message":["a","b"]}],"ok":{"success":false,"error":{"code":"X","message":"a, b","details":[1]}},"post":true,"from":{"source":"inputs","line":62,"file":"inputs/edge.jsonl"}}
+{"fn":"buildErrorBody","args":[413,{"message":"Request payload too large"}],"ok":{"success":false,"error":{"code":"PAYLOAD_TOO_LARGE","message":"Request payload too large"}},"post":true,"from":{"source":"inputs","line":63,"file":"inputs/edge.jsonl"}}
+{"fn":"buildErrorBody","args":[415,{"message":"Unsupported media type"}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Unsupported media type"}},"post":true,"from":{"source":"inputs","line":64,"file":"inputs/edge.jsonl"}}
+{"fn":"buildErrorBody","args":[429,{"message":"ThrottlerException: Too Many Requests"}],"ok":{"success":false,"error":{"code":"RATE_LIMITED","message":"ThrottlerException: Too Many Requests"}},"post":true,"from":{"source":"inputs","line":65,"file":"inputs/edge.jsonl"}}
+{"fn":"buildErrorBody","args":[429,"ThrottlerException: Too Many Requests"],"ok":{"success":false,"error":{"code":"RATE_LIMITED","message":"ThrottlerException: Too Many Requests"}},"post":true,"from":{"source":"inputs","line":66,"file":"inputs/edge.jsonl"}}
+{"fn":"buildErrorBody","args":[418,{"message":"teapot"}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"teapot"}},"post":true,"from":{"source":"inputs","line":67,"file":"inputs/edge.jsonl"}}
+{"fn":"buildErrorBody","args":[404,{}],"ok":{"success":false,"error":{"code":"NOT_FOUND","message":"Request failed"}},"post":true,"from":{"source":"inputs","line":68,"file":"inputs/edge.jsonl"}}
+{"fn":"buildErrorBody","args":[500,{}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Internal server error"}},"post":true,"from":{"source":"inputs","line":69,"file":"inputs/edge.jsonl"}}
+{"fn":"buildErrorBody","args":[502,{"message":"bad gateway"}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"bad gateway"}},"post":true,"from":{"source":"inputs","line":70,"file":"inputs/edge.jsonl"}}
+{"fn":"buildErrorBody","args":[400.5,{}],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true,"from":{"source":"inputs","line":71,"file":"inputs/edge.jsonl"}}
+{"fn":"buildErrorBody","args":[499.5,null],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true,"from":{"source":"inputs","line":72,"file":"inputs/edge.jsonl"}}
+{"fn":"buildErrorBody","args":[500,null],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Internal server error"}},"post":true,"from":{"source":"inputs","line":73,"file":"inputs/edge.jsonl"}}
+{"fn":"buildErrorBody","args":[0,null],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true,"from":{"source":"inputs","line":74,"file":"inputs/edge.jsonl"}}
+{"fn":"buildErrorBody","args":[-1,null],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Request failed"}},"post":true,"from":{"source":"inputs","line":75,"file":"inputs/edge.jsonl"}}
+{"fn":"buildErrorBody","args":[1e+21,null],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Internal server error"}},"post":true,"from":{"source":"inputs","line":76,"file":"inputs/edge.jsonl"}}
+{"fn":"buildErrorBody","args":[400,123],"ok":{"success":false,"error":{"code":"VALIDATION_ERROR","message":"Request failed"}},"post":true,"from":{"source":"inputs","line":77,"file":"inputs/edge.jsonl"}}
+{"fn":"buildErrorBody","args":[500,true],"ok":{"success":false,"error":{"code":"INTERNAL_ERROR","message":"Internal server error"}},"post":true,"from":{"source":"inputs","line":78,"file":"inputs/edge.jsonl"}}
+{"fn":"buildErrorBody","args":[400,["a","b"]],"ok":{"success":false,"error":{"code":"VALIDATION_ERROR","message":"Request failed"}},"post":true,"from":{"source":"inputs","line":79,"file":"inputs/edge.jsonl"}}
+{"fn":"buildErrorBody","args":[400,[]],"ok":{"success":false,"error":{"code":"VALIDATION_ERROR","message":"Request failed"}},"post":true,"from":{"source":"inputs","line":80,"file":"inputs/edge.jsonl"}}
+{"fn":"buildErrorBody","args":[400,{"message":"m","success":true,"error":"x"}],"ok":{"success":false,"error":{"code":"VALIDATION_ERROR","message":"m"}},"post":true,"from":{"source":"inputs","line":81,"file":"inputs/edge.jsonl"}}
+{"fn":"buildErrorBody","args":[400,{"message":"unicode ✓ é 𝟘"}],"ok":{"success":false,"error":{"code":"VALIDATION_ERROR","message":"unicode ✓ é 𝟘"}},"post":true,"from":{"source":"inputs","line":82,"file":"inputs/edge.jsonl"}}
+{"fn":"buildErrorBody","args":[400,{"message":["a, b","c"]}],"ok":{"success":false,"error":{"code":"VALIDATION_ERROR","message":"a, b, c"}},"post":true,"from":{"source":"inputs","line":83,"file":"inputs/edge.jsonl"}}
+{"fn":"buildErrorBody","args":[401,{"message":"Unauthorized","statusCode":401}],"ok":{"success":false,"error":{"code":"UNAUTHORIZED","message":"Unauthorized"}},"post":true,"from":{"source":"inputs","line":84,"file":"inputs/edge.jsonl"}}
+{"fn":"buildErrorBody","args":[404,{"message":"Cannot GET /api/v1/nope","error":"Not Found","statusCode":404}],"ok":{"success":false,"error":{"code":"NOT_FOUND","message":"Cannot GET /api/v1/nope"}},"post":true,"from":{"source":"inputs","line":85,"file":"inputs/edge.jsonl"}}

@@ -1,0 +1,66 @@
+{
+  "unit": "apps/desktop/src/data-dir.ts",
+  "files": 1,
+  "fingerprint": "d811947ce55436c8",
+  "file_sha256": {
+    "apps/desktop/src/data-dir.ts": "fb715b4f9f6c7d3742c7d6f924f115641ff741a1a5a84f72b150156a6d046f6b"
+  },
+  "closure": 2,
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": true,
+    "no_messages": false
+  },
+  "time_zone": {
+    "TZ": null
+  },
+  "locale": {
+    "LC_ALL": null,
+    "LC_CTYPE": null,
+    "LC_MESSAGES": null,
+    "LANG": null
+  },
+  "cases": 250,
+  "cases_hash": "ecb5c9d7cb657d20",
+  "coverage": {
+    "lines": 130,
+    "reached": 79,
+    "files": [
+      {
+        "file": "apps/desktop/src/data-dir.ts",
+        "lines": 130,
+        "reached": 79,
+        "missed": "57-59, 62-63, 67-68, 70-81, 84-87, 90-93, 118-141"
+      }
+    ]
+  },
+  "generated": 250,
+  "dropped": 0,
+  "inapplicable": 0,
+  "explored": [],
+  "sources": true,
+  "ran": [
+    "apps/desktop/src/data-dir.ts"
+  ],
+  "runtime": {
+    "program": "node",
+    "version": "v26.15.1",
+    "v8": "14.6.202.34-node.59",
+    "icu": "78.3",
+    "unicode": "17.0",
+    "tz": "2026e",
+    "cldr": "48.0",
+    "intl_locale": "en-US"
+  },
+  "invocation": {
+    "args": [
+      "record",
+      "rust/data-dir-rs",
+      "--messages",
+      "--inputs",
+      "rust/data-dir-rs/inputs/roots.jsonl"
+    ],
+    "cwd": "../.."
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "apps/api/src/common/filters/http-exception.filter.ts",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "http-exception-filter-rs",
+  "exports": [
+    {
+      "name": "clientStatusForUnknownException",
+      "file": "apps/api/src/common/filters/http-exception.filter.ts",
+      "line": 27,
+      "params": [
+        {
+          "name": "exception",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "number | null",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "buildErrorBody",
+      "file": "apps/api/src/common/filters/http-exception.filter.ts",
+      "line": 35,
+      "params": [
+        {
+          "name": "status",
+          "ts_type": "number",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "payload",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "HttpExceptionFilter",
+      "file": "apps/api/src/common/filters/http-exception.filter.ts",
+      "line": 52,
+      "reason": "class: Nest framework glue; replaced by the Axum error layer (ADR-021)"
+    }
+  ]
+}

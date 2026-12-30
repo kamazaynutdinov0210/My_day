@@ -1,0 +1,75 @@
+{
+  "unit": "apps/api/src/common/metrics/metrics-store.bridge.ts",
+  "files": 2,
+  "fingerprint": "309f6fe19a55521c",
+  "file_sha256": {
+    "apps/api/src/common/metrics/metrics-store.bridge.ts": "61813c1be1e38c5cf2b284e6b15c0cb545d81d457a4b2ef3fe50d6ff079676d0",
+    "apps/api/src/common/metrics/metrics.service.ts": "186d2bea2b0cbf5f08d905d6bd1fdbecd60064d334a84507764d5131975514af"
+  },
+  "closure": 2,
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": false,
+    "no_messages": false
+  },
+  "time_zone": {
+    "TZ": null
+  },
+  "locale": {
+    "LC_ALL": null,
+    "LC_CTYPE": null,
+    "LC_MESSAGES": null,
+    "LANG": null
+  },
+  "cases": 2723,
+  "cases_hash": "4a4eb8760cb56485",
+  "generated": 2723,
+  "dropped": 0,
+  "inapplicable": 0,
+  "explored": [
+    {
+      "class": "MetricsStore",
+      "states": 100,
+      "transitions": 2600,
+      "scenarios": 2523,
+      "deepest": 2,
+      "calls": 26,
+      "checked": 500,
+      "stopped_by": [
+        "states",
+        "runs"
+      ],
+      "alike": 9,
+      "bounds": {
+        "states": 100,
+        "depth": 8
+      }
+    }
+  ],
+  "sources": true,
+  "ran": [
+    "apps/api/src/common/metrics/metrics-store.bridge.ts",
+    "apps/api/src/common/metrics/metrics.service.ts"
+  ],
+  "runtime": {
+    "program": "node",
+    "version": "v26.15.1",
+    "v8": "14.6.202.34-node.59",
+    "icu": "78.3",
+    "unicode": "17.0",
+    "tz": "2026e",
+    "cldr": "48.0",
+    "intl_locale": "en-US"
+  },
+  "invocation": {
+    "args": [
+      "record",
+      ".",
+      "--resolve-from",
+      "../../apps/api",
+      "--node-arg=--import=tsx"
+    ],
+    "cwd": "."
+  }
+}

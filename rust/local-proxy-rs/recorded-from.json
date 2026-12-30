@@ -1,0 +1,66 @@
+{
+  "unit": "apps/desktop/src/local-proxy.ts",
+  "files": 1,
+  "fingerprint": "3bf18312b574042f",
+  "file_sha256": {
+    "apps/desktop/src/local-proxy.ts": "7b929f2e5f47be10642f529e296a33b942782d8d108b01a38a6bddf9b5106ec9"
+  },
+  "closure": 2,
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": true,
+    "no_messages": false
+  },
+  "time_zone": {
+    "TZ": null
+  },
+  "locale": {
+    "LC_ALL": null,
+    "LC_CTYPE": null,
+    "LC_MESSAGES": null,
+    "LANG": null
+  },
+  "cases": 231,
+  "cases_hash": "44db61662f35988c",
+  "coverage": {
+    "lines": 99,
+    "reached": 33,
+    "files": [
+      {
+        "file": "apps/desktop/src/local-proxy.ts",
+        "lines": 99,
+        "reached": 33,
+        "missed": "37-91, 93-103"
+      }
+    ]
+  },
+  "generated": 231,
+  "dropped": 0,
+  "inapplicable": 0,
+  "explored": [],
+  "sources": true,
+  "ran": [
+    "apps/desktop/src/local-proxy.ts"
+  ],
+  "runtime": {
+    "program": "node",
+    "version": "v26.15.1",
+    "v8": "14.6.202.34-node.59",
+    "icu": "78.3",
+    "unicode": "17.0",
+    "tz": "2026e",
+    "cldr": "48.0",
+    "intl_locale": "en-US"
+  },
+  "invocation": {
+    "args": [
+      "record",
+      "rust/local-proxy-rs",
+      "--messages",
+      "--inputs",
+      "rust/local-proxy-rs/inputs/origin.jsonl"
+    ],
+    "cwd": "../.."
+  }
+}

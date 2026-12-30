@@ -1,0 +1,1 @@
+{"success":false,"error":{"code":"VALIDATION_ERROR","message":"Validation failed","details":[{"field":"email","message":"email must be an email"},{"field":"password","message":"password must be longer than or equal to 10 characters"},{"field":"name","message":"name must be longer than or equal to 1 characters"}]}}

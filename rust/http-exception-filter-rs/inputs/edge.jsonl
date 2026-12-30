@@ -1,0 +1,85 @@
+{"fn":"clientStatusForUnknownException","args":[null]}
+{"fn":"clientStatusForUnknownException","args":[0]}
+{"fn":"clientStatusForUnknownException","args":[404]}
+{"fn":"clientStatusForUnknownException","args":["boom"]}
+{"fn":"clientStatusForUnknownException","args":[true]}
+{"fn":"clientStatusForUnknownException","args":[[]]}
+{"fn":"clientStatusForUnknownException","args":[[404]]}
+{"fn":"clientStatusForUnknownException","args":[{}]}
+{"fn":"clientStatusForUnknownException","args":[{"type":"entity.too.large"}]}
+{"fn":"clientStatusForUnknownException","args":[{"type":"entity.too.large","status":500}]}
+{"fn":"clientStatusForUnknownException","args":[{"type":"entity.parse.failed","status":400}]}
+{"fn":"clientStatusForUnknownException","args":[{"type":"ENTITY.TOO.LARGE","status":413}]}
+{"fn":"clientStatusForUnknownException","args":[{"status":400}]}
+{"fn":"clientStatusForUnknownException","args":[{"status":399}]}
+{"fn":"clientStatusForUnknownException","args":[{"status":499}]}
+{"fn":"clientStatusForUnknownException","args":[{"status":499.99}]}
+{"fn":"clientStatusForUnknownException","args":[{"status":450.5}]}
+{"fn":"clientStatusForUnknownException","args":[{"status":500}]}
+{"fn":"clientStatusForUnknownException","args":[{"status":-404}]}
+{"fn":"clientStatusForUnknownException","args":[{"status":"404"}]}
+{"fn":"clientStatusForUnknownException","args":[{"status":"404","statusCode":413}]}
+{"fn":"clientStatusForUnknownException","args":[{"status":null,"statusCode":415}]}
+{"fn":"clientStatusForUnknownException","args":[{"status":500,"statusCode":404}]}
+{"fn":"clientStatusForUnknownException","args":[{"status":200,"statusCode":404}]}
+{"fn":"clientStatusForUnknownException","args":[{"statusCode":404}]}
+{"fn":"clientStatusForUnknownException","args":[{"statusCode":"404"}]}
+{"fn":"clientStatusForUnknownException","args":[{"statusCode":503}]}
+{"fn":"clientStatusForUnknownException","args":[{"statusCode":400,"type":"x"}]}
+{"fn":"clientStatusForUnknownException","args":[{"status":true}]}
+{"fn":"clientStatusForUnknownException","args":[{"status":[404]}]}
+{"fn":"clientStatusForUnknownException","args":[{"status":{"code":404}}]}
+{"fn":"clientStatusForUnknownException","args":[{"status":1e300}]}
+{"fn":"clientStatusForUnknownException","args":[{"status":4e2}]}
+{"fn":"buildErrorBody","args":[400,null]}
+{"fn":"buildErrorBody","args":[500,null]}
+{"fn":"buildErrorBody","args":[499,null]}
+{"fn":"buildErrorBody","args":[599,null]}
+{"fn":"buildErrorBody","args":[200,null]}
+{"fn":"buildErrorBody","args":[401,"Unauthorized"]}
+{"fn":"buildErrorBody","args":[500,""]}
+{"fn":"buildErrorBody","args":[404,""]}
+{"fn":"buildErrorBody","args":[403,{"message":"Forbidden resource","error":"Forbidden","statusCode":403}]}
+{"fn":"buildErrorBody","args":[400,{"message":["email must be an email","password too short"],"error":"Bad Request","statusCode":400}]}
+{"fn":"buildErrorBody","args":[400,{"message":[]}]}
+{"fn":"buildErrorBody","args":[400,{"message":["one"]}]}
+{"fn":"buildErrorBody","args":[400,{"message":[1,null,true,{"a":1},[2,3],""]}]}
+{"fn":"buildErrorBody","args":[400,{"message":[[1,[2,null]],"x"]}]}
+{"fn":"buildErrorBody","args":[400,{"message":[1.5,-0,1e21,1e-7,100]}]}
+{"fn":"buildErrorBody","args":[500,{"message":42}]}
+{"fn":"buildErrorBody","args":[400,{"message":42}]}
+{"fn":"buildErrorBody","args":[400,{"message":{"text":"x"}}]}
+{"fn":"buildErrorBody","args":[400,{"message":null}]}
+{"fn":"buildErrorBody","args":[409,{"message":"Taken","code":"EMAIL_TAKEN"}]}
+{"fn":"buildErrorBody","args":[409,{"message":"Taken","code":""}]}
+{"fn":"buildErrorBody","args":[409,{"message":"Taken","code":409}]}
+{"fn":"buildErrorBody","args":[409,{"message":"Taken","code":null}]}
+{"fn":"buildErrorBody","args":[400,{"message":"Bad","details":[{"field":"email","issue":"invalid"}]}]}
+{"fn":"buildErrorBody","args":[400,{"message":"Bad","details":[]}]}
+{"fn":"buildErrorBody","args":[400,{"message":"Bad","details":{"field":"email"}}]}
+{"fn":"buildErrorBody","args":[400,{"message":"Bad","details":"x"}]}
+{"fn":"buildErrorBody","args":[400,{"message":"Bad","details":null}]}
+{"fn":"buildErrorBody","args":[400,{"code":"X","details":[1],"message":["a","b"]}]}
+{"fn":"buildErrorBody","args":[413,{"message":"Request payload too large"}]}
+{"fn":"buildErrorBody","args":[415,{"message":"Unsupported media type"}]}
+{"fn":"buildErrorBody","args":[429,{"message":"ThrottlerException: Too Many Requests"}]}
+{"fn":"buildErrorBody","args":[429,"ThrottlerException: Too Many Requests"]}
+{"fn":"buildErrorBody","args":[418,{"message":"teapot"}]}
+{"fn":"buildErrorBody","args":[404,{}]}
+{"fn":"buildErrorBody","args":[500,{}]}
+{"fn":"buildErrorBody","args":[502,{"message":"bad gateway"}]}
+{"fn":"buildErrorBody","args":[400.5,{}]}
+{"fn":"buildErrorBody","args":[499.5,null]}
+{"fn":"buildErrorBody","args":[500.0,null]}
+{"fn":"buildErrorBody","args":[0,null]}
+{"fn":"buildErrorBody","args":[-1,null]}
+{"fn":"buildErrorBody","args":[1e21,null]}
+{"fn":"buildErrorBody","args":[400,123]}
+{"fn":"buildErrorBody","args":[500,true]}
+{"fn":"buildErrorBody","args":[400,["a","b"]]}
+{"fn":"buildErrorBody","args":[400,[]]}
+{"fn":"buildErrorBody","args":[400,{"message":"m","success":true,"error":"x"}]}
+{"fn":"buildErrorBody","args":[400,{"message":"unicode ✓ é 𝟘"}]}
+{"fn":"buildErrorBody","args":[400,{"message":["a, b","c"]}]}
+{"fn":"buildErrorBody","args":[401,{"message":"Unauthorized","statusCode":401}]}
+{"fn":"buildErrorBody","args":[404,{"message":"Cannot GET /api/v1/nope","error":"Not Found","statusCode":404}]}

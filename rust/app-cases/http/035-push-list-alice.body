@@ -1,0 +1,1 @@
+{"success":true,"data":[{"id":"[..]","endpoint":"https://updates.push.services.mozilla.com/wpush/v2/new-endpoint","userAgent":null,"createdAt":"[..]"},{"id":"clh000000000000000001101","endpoint":"https://fcm.googleapis.com/fcm/send/alice-fixture-endpoint","userAgent":"fixture","createdAt":"2026-12-01T09:00:00.000Z"}]}

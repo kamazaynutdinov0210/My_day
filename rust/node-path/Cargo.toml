@@ -1,0 +1,13 @@
+[package]
+name = "node-path"
+version = "0.1.0"
+edition = "2024"
+description = "Node v26.15.1 path.win32 in Rust for the My Day desktop units (ADR-025)"
+publish = false
+
+[dependencies]
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[workspace]

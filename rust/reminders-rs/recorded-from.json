@@ -1,0 +1,62 @@
+{
+  "unit": "workers/reminders/src/index.bridge.ts",
+  "files": 2,
+  "fingerprint": "6e6078b18c1cfc3c",
+  "file_sha256": {
+    "workers/reminders/src/index.bridge.ts": "5b44a6c3fa17176320c4c205bbccfdeaa2e6efbc8d57f8a11bf82ade426d5bb7",
+    "workers/reminders/src/index.ts": "46205e73da25291b71de8f0ca1bef4acbce3fe015e1f30154ba5c5e03f2911ef"
+  },
+  "closure": 2,
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": true,
+    "no_messages": false
+  },
+  "time_zone": {
+    "TZ": null
+  },
+  "locale": {
+    "LC_ALL": null,
+    "LC_CTYPE": null,
+    "LC_MESSAGES": null,
+    "LANG": null
+  },
+  "cases": 2064,
+  "cases_hash": "cc152e4df6c4fa16",
+  "generated": 2064,
+  "dropped": 0,
+  "inapplicable": 0,
+  "explored": [],
+  "sources": true,
+  "ran": [
+    "workers/reminders/src/index.bridge.ts",
+    "workers/reminders/src/index.ts"
+  ],
+  "runtime": {
+    "program": "node",
+    "version": "v26.15.1",
+    "v8": "14.6.202.34-node.59",
+    "icu": "78.3",
+    "unicode": "17.0",
+    "tz": "2026e",
+    "cldr": "48.0",
+    "intl_locale": "en-US"
+  },
+  "invocation": {
+    "args": [
+      "record",
+      ".",
+      "--count",
+      "250",
+      "--inputs",
+      "inputs/edge.jsonl",
+      "--messages",
+      "--resolve-from",
+      "../../workers/reminders",
+      "--node-arg=--env-file=C:/Users/ASUS/Downloads/my_day_main/My_day/rust/reminders-rs/tsx.env",
+      "--node-arg=--import=file:///C:/Users/ASUS/Downloads/my_day_main/My_day/node_modules/tsx/dist/loader.mjs"
+    ],
+    "cwd": "."
+  }
+}

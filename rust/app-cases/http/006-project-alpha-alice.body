@@ -1,0 +1,1 @@
+{"success":true,"data":{"id":"clh000000000000000000101","ownerId":"clh000000000000000000001","name":"Alpha Project","description":"Main project","status":"ACTIVE","priority":"HIGH","deadline":null,"createdAt":"2026-12-01T09:00:00.000Z","updatedAt":"2026-12-01T09:00:00.000Z","progress":33.33,"taskStats":{"total":3,"completed":1}}}

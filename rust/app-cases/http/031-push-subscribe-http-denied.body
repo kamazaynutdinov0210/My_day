@@ -1,0 +1,1 @@
+{"success":false,"error":{"code":"VALIDATION_ERROR","message":"Validation failed","details":[{"field":"endpoint","message":"endpoint must be an HTTPS browser push endpoint"},{"field":"endpoint","message":"endpoint must be a URL address"}]}}

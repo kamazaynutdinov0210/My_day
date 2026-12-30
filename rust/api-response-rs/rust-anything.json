@@ -1,0 +1,45 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "apps/api/src/common/api-response.ts",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "api-response-rs",
+  "exports": [
+    {
+      "name": "parsePaging",
+      "file": "apps/api/src/common/api-response.ts",
+      "line": 12,
+      "params": [
+        {
+          "name": "page",
+          "ts_type": "string | number",
+          "optional": true,
+          "rest": false
+        },
+        {
+          "name": "pageSize",
+          "ts_type": "string | number",
+          "optional": true,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "paginated",
+      "file": "apps/api/src/common/api-response.ts",
+      "line": 22,
+      "reason": "generic over `T`: values of any shape, functions included"
+    }
+  ],
+  "messages": true,
+  "end_state": "scaffold"
+}

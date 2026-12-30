@@ -1,0 +1,15 @@
+{"fn":"isAllowedAppNavigation","args":["http://127.0.0.1:54321@evil.example/","http://127.0.0.1:54321"],"from":{"source":"tests","file":"C:/Users/ASUS/Downloads/my_day_main/My_day/apps/desktop/test/ipc-security.test.ts","line":17}}
+{"fn":"isAllowedAppNavigation","args":["about:blank","http://127.0.0.1:54321"],"from":{"source":"tests","file":"C:/Users/ASUS/Downloads/my_day_main/My_day/apps/desktop/test/ipc-security.test.ts","line":31}}
+{"fn":"isAllowedAppNavigation","args":["about:blank",""],"from":{"source":"tests","file":"C:/Users/ASUS/Downloads/my_day_main/My_day/apps/desktop/test/ipc-security.test.ts","line":32}}
+{"fn":"isAllowedAppNavigation","args":["https://evil.example/","http://127.0.0.1:54321"],"from":{"source":"tests","file":"C:/Users/ASUS/Downloads/my_day_main/My_day/apps/desktop/test/ipc-security.test.ts","line":33}}
+{"fn":"isAllowedAppNavigation","args":["","http://127.0.0.1:54321"],"from":{"source":"tests","file":"C:/Users/ASUS/Downloads/my_day_main/My_day/apps/desktop/test/ipc-security.test.ts","line":34}}
+{"fn":"isAllowedAppNavigation","args":["http://127.0.0.1:54321/",""],"from":{"source":"tests","file":"C:/Users/ASUS/Downloads/my_day_main/My_day/apps/desktop/test/ipc-security.test.ts","line":36}}
+{"fn":"isExactAppOrigin","args":["http://127.0.0.1:54321/","http://127.0.0.1:54321"],"from":{"source":"tests","file":"C:/Users/ASUS/Downloads/my_day_main/My_day/apps/desktop/test/ipc-security.test.ts","line":8}}
+{"fn":"isExactAppOrigin","args":["http://127.0.0.1:54321/today?x=1#frag","http://127.0.0.1:54321"],"from":{"source":"tests","file":"C:/Users/ASUS/Downloads/my_day_main/My_day/apps/desktop/test/ipc-security.test.ts","line":9}}
+{"fn":"isExactAppOrigin","args":["http://127.0.0.1:54321@evil.example/","http://127.0.0.1:54321"],"from":{"source":"tests","file":"C:/Users/ASUS/Downloads/my_day_main/My_day/apps/desktop/test/ipc-security.test.ts","line":16}}
+{"fn":"isExactAppOrigin","args":["","http://127.0.0.1:54321"],"from":{"source":"tests","file":"C:/Users/ASUS/Downloads/my_day_main/My_day/apps/desktop/test/ipc-security.test.ts","line":21}}
+{"fn":"isExactAppOrigin","args":["not a url","http://127.0.0.1:54321"],"from":{"source":"tests","file":"C:/Users/ASUS/Downloads/my_day_main/My_day/apps/desktop/test/ipc-security.test.ts","line":22}}
+{"fn":"isExactAppOrigin","args":["http://127.0.0.1:9999/","http://127.0.0.1:54321"],"from":{"source":"tests","file":"C:/Users/ASUS/Downloads/my_day_main/My_day/apps/desktop/test/ipc-security.test.ts","line":23}}
+{"fn":"isExactAppOrigin","args":["http://evil.example/","http://127.0.0.1:54321"],"from":{"source":"tests","file":"C:/Users/ASUS/Downloads/my_day_main/My_day/apps/desktop/test/ipc-security.test.ts","line":24}}
+{"fn":"isExactAppOrigin","args":["http://127.0.0.1:54321/",""],"from":{"source":"tests","file":"C:/Users/ASUS/Downloads/my_day_main/My_day/apps/desktop/test/ipc-security.test.ts","line":25}}
+{"fn":"isExactAppOrigin","args":["https://evil.example/","http://127.0.0.1:54321"],"from":{"source":"tests","file":"C:/Users/ASUS/Downloads/my_day_main/My_day/apps/desktop/test/ipc-security.test.ts","line":33}}

@@ -1,0 +1,174 @@
+{
+  "prisma": "5.22.0",
+  "cutoff": "2026-12-23T04:26:40.000Z",
+  "cutoffMs": 1798000000000,
+  "rows": [
+    {
+      "id": "x-int-past",
+      "value": {
+        "int": 1797999999999
+      }
+    },
+    {
+      "id": "x-int-equal",
+      "value": {
+        "int": 1798000000000
+      }
+    },
+    {
+      "id": "x-int-future",
+      "value": {
+        "int": 1798000000001
+      }
+    },
+    {
+      "id": "x-int-zero",
+      "value": {
+        "int": 0
+      }
+    },
+    {
+      "id": "x-int-negative",
+      "value": {
+        "int": -5
+      }
+    },
+    {
+      "id": "x-int-seconds",
+      "value": {
+        "int": 1700000000
+      }
+    },
+    {
+      "id": "x-int-max",
+      "value": {
+        "int": "9223372036854775807"
+      }
+    },
+    {
+      "id": "x-int-min",
+      "value": {
+        "int": "-9223372036854775808"
+      }
+    },
+    {
+      "id": "x-null",
+      "value": null
+    },
+    {
+      "id": "x-real-past",
+      "value": {
+        "real": 1797999999999.5
+      }
+    },
+    {
+      "id": "x-real-equal",
+      "value": {
+        "real": 1798000000000
+      }
+    },
+    {
+      "id": "x-real-future",
+      "value": {
+        "real": 1798000000000.5
+      }
+    },
+    {
+      "id": "x-real-huge",
+      "value": {
+        "real": 1e+300
+      }
+    },
+    {
+      "id": "x-real-tiny",
+      "value": {
+        "real": -1e+300
+      }
+    },
+    {
+      "id": "x-text-iso-past",
+      "value": {
+        "text": "2020-01-01T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "x-text-iso-future",
+      "value": {
+        "text": "2099-01-01T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "x-text-sqlite-past",
+      "value": {
+        "text": "2020-01-01 00:00:00"
+      }
+    },
+    {
+      "id": "x-text-digits-past",
+      "value": {
+        "text": "1700000000000"
+      }
+    },
+    {
+      "id": "x-text-digits-future",
+      "value": {
+        "text": "4000000000000"
+      }
+    },
+    {
+      "id": "x-text-digits-spaced",
+      "value": {
+        "text": " 1700000000000 "
+      }
+    },
+    {
+      "id": "x-text-real-past",
+      "value": {
+        "text": "1.7e12"
+      }
+    },
+    {
+      "id": "x-text-garbage",
+      "value": {
+        "text": "garbage"
+      }
+    },
+    {
+      "id": "x-text-empty",
+      "value": {
+        "text": ""
+      }
+    },
+    {
+      "id": "x-blob",
+      "value": {
+        "blob": "0102"
+      }
+    },
+    {
+      "id": "x-blob-empty",
+      "value": {
+        "blob": ""
+      }
+    }
+  ],
+  "queries": [
+    {
+      "sql": "DELETE FROM `main`.`notifications` WHERE `main`.`notifications`.`expiresAt` < ?",
+      "params": "[\"2026-12-23 04:26:40 UTC\"]"
+    }
+  ],
+  "count": 10,
+  "deleted": [
+    "x-int-min",
+    "x-int-negative",
+    "x-int-past",
+    "x-int-seconds",
+    "x-int-zero",
+    "x-real-past",
+    "x-real-tiny",
+    "x-text-digits-past",
+    "x-text-digits-spaced",
+    "x-text-real-past"
+  ]
+}

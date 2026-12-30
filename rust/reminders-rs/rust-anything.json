@@ -1,0 +1,86 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "workers/reminders/src/index.bridge.ts",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "reminders-rs",
+  "exports": [
+    {
+      "name": "isAllowedPushEndpoint",
+      "file": "workers/reminders/src/index.bridge.ts",
+      "line": 494,
+      "params": [
+        {
+          "name": "value",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "processDueRemindersOnce",
+      "file": "workers/reminders/src/index.bridge.ts",
+      "line": 506,
+      "params": [
+        {
+          "name": "input",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "Promise<Record<string, unknown>>",
+      "is_async": true,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "sendPushToUserOnce",
+      "file": "workers/reminders/src/index.bridge.ts",
+      "line": 573,
+      "params": [
+        {
+          "name": "input",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "Promise<Record<string, unknown>>",
+      "is_async": true,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "sendReminderEmailOnce",
+      "file": "workers/reminders/src/index.bridge.ts",
+      "line": 602,
+      "params": [
+        {
+          "name": "input",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "Promise<Record<string, unknown>>",
+      "is_async": true,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "messages": true,
+  "end_state": "scaffold"
+}

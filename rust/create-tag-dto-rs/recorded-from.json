@@ -1,0 +1,64 @@
+{
+  "unit": "apps/api/src/tags/dto/create-tag.dto.bridge.ts",
+  "files": 4,
+  "fingerprint": "f3e96932b26b0144",
+  "file_sha256": {
+    "apps/api/src/common/filters/http-exception.filter.ts": "c4cdd5ff41dce5dae847bd29434e36a80495be6c8370d3b44e6f6115d78ec7ab",
+    "apps/api/src/common/validation.ts": "5a34da01aaba4ec53bd24faa5b4ef044d7316afc24918b30f86e1367c3e5c2b6",
+    "apps/api/src/tags/dto/create-tag.dto.bridge.ts": "f673fbe108122f49ad18a17eaae92607c53906428bf5e12f341374a46e8b03f0",
+    "apps/api/src/tags/dto/create-tag.dto.ts": "65934c6a5546b072a647d593291161f6bfd5dd78108f4f9a27a5c12988bb66f2"
+  },
+  "closure": 2,
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": true,
+    "no_messages": false
+  },
+  "time_zone": {
+    "TZ": null
+  },
+  "locale": {
+    "LC_ALL": null,
+    "LC_CTYPE": null,
+    "LC_MESSAGES": null,
+    "LANG": null
+  },
+  "cases": 208,
+  "cases_hash": "4a92551f36d54a43",
+  "generated": 208,
+  "dropped": 0,
+  "inapplicable": 0,
+  "explored": [],
+  "sources": true,
+  "ran": [
+    "apps/api/src/common/filters/http-exception.filter.ts",
+    "apps/api/src/common/validation.ts",
+    "apps/api/src/tags/dto/create-tag.dto.bridge.ts",
+    "apps/api/src/tags/dto/create-tag.dto.ts"
+  ],
+  "runtime": {
+    "program": "node",
+    "version": "v26.15.1",
+    "v8": "14.6.202.34-node.59",
+    "icu": "78.3",
+    "unicode": "17.0",
+    "tz": "2026e",
+    "cldr": "48.0",
+    "intl_locale": "en-US"
+  },
+  "invocation": {
+    "args": [
+      "record",
+      ".",
+      "--inputs",
+      "inputs/edge.jsonl",
+      "--messages",
+      "--resolve-from",
+      "../../apps/api",
+      "--node-arg=--env-file=C:/Users/ASUS/Downloads/my_day_main/My_day/rust/create-tag-dto-rs/tsx.env",
+      "--node-arg=--import=tsx"
+    ],
+    "cwd": "."
+  }
+}

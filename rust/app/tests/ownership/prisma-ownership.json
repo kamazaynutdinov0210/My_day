@@ -1,0 +1,2328 @@
+{
+  "prisma": "5.22.0",
+  "oddIds": [
+    "Clh-Case-Id",
+    "café",
+    "a%_b",
+    "😀",
+    "x\u0000y"
+  ],
+  "bulk": 250001,
+  "cases": [
+    {
+      "name": "task owned",
+      "method": "assertOwnedTask",
+      "args": [
+        "clh000000000000000000001",
+        "clh000000000000000000201"
+      ],
+      "outcome": {
+        "ok": true
+      },
+      "queries": [
+        {
+          "sql": "SELECT `main`.`tasks`.`id` FROM `main`.`tasks` WHERE (`main`.`tasks`.`id` = ? AND `main`.`tasks`.`userId` = ?) LIMIT ? OFFSET ?",
+          "params": [
+            "clh000000000000000000201",
+            "clh000000000000000000001",
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "task of another user",
+      "method": "assertOwnedTask",
+      "args": [
+        "clh000000000000000000001",
+        "clh000000000000000000204"
+      ],
+      "outcome": {
+        "status": 400,
+        "response": {
+          "message": "Task not found",
+          "error": "Bad Request",
+          "statusCode": 400
+        }
+      },
+      "queries": [
+        {
+          "sql": "SELECT `main`.`tasks`.`id` FROM `main`.`tasks` WHERE (`main`.`tasks`.`id` = ? AND `main`.`tasks`.`userId` = ?) LIMIT ? OFFSET ?",
+          "params": [
+            "clh000000000000000000204",
+            "clh000000000000000000001",
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "task missing",
+      "method": "assertOwnedTask",
+      "args": [
+        "clh000000000000000000001",
+        "clh0000000000000000missing"
+      ],
+      "outcome": {
+        "status": 400,
+        "response": {
+          "message": "Task not found",
+          "error": "Bad Request",
+          "statusCode": 400
+        }
+      },
+      "queries": [
+        {
+          "sql": "SELECT `main`.`tasks`.`id` FROM `main`.`tasks` WHERE (`main`.`tasks`.`id` = ? AND `main`.`tasks`.`userId` = ?) LIMIT ? OFFSET ?",
+          "params": [
+            "clh0000000000000000missing",
+            "clh000000000000000000001",
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "task id upper case",
+      "method": "assertOwnedTask",
+      "args": [
+        "clh000000000000000000001",
+        "CLH000000000000000000201"
+      ],
+      "outcome": {
+        "status": 400,
+        "response": {
+          "message": "Task not found",
+          "error": "Bad Request",
+          "statusCode": 400
+        }
+      },
+      "queries": [
+        {
+          "sql": "SELECT `main`.`tasks`.`id` FROM `main`.`tasks` WHERE (`main`.`tasks`.`id` = ? AND `main`.`tasks`.`userId` = ?) LIMIT ? OFFSET ?",
+          "params": [
+            "CLH000000000000000000201",
+            "clh000000000000000000001",
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "task user upper case",
+      "method": "assertOwnedTask",
+      "args": [
+        "CLH000000000000000000001",
+        "clh000000000000000000201"
+      ],
+      "outcome": {
+        "status": 400,
+        "response": {
+          "message": "Task not found",
+          "error": "Bad Request",
+          "statusCode": 400
+        }
+      },
+      "queries": [
+        {
+          "sql": "SELECT `main`.`tasks`.`id` FROM `main`.`tasks` WHERE (`main`.`tasks`.`id` = ? AND `main`.`tasks`.`userId` = ?) LIMIT ? OFFSET ?",
+          "params": [
+            "clh000000000000000000201",
+            "CLH000000000000000000001",
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "task id trailing space",
+      "method": "assertOwnedTask",
+      "args": [
+        "clh000000000000000000001",
+        "clh000000000000000000201 "
+      ],
+      "outcome": {
+        "status": 400,
+        "response": {
+          "message": "Task not found",
+          "error": "Bad Request",
+          "statusCode": 400
+        }
+      },
+      "queries": [
+        {
+          "sql": "SELECT `main`.`tasks`.`id` FROM `main`.`tasks` WHERE (`main`.`tasks`.`id` = ? AND `main`.`tasks`.`userId` = ?) LIMIT ? OFFSET ?",
+          "params": [
+            "clh000000000000000000201 ",
+            "clh000000000000000000001",
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "task id empty",
+      "method": "assertOwnedTask",
+      "args": [
+        "clh000000000000000000001",
+        ""
+      ],
+      "outcome": {
+        "status": 400,
+        "response": {
+          "message": "Task not found",
+          "error": "Bad Request",
+          "statusCode": 400
+        }
+      },
+      "queries": [
+        {
+          "sql": "SELECT `main`.`tasks`.`id` FROM `main`.`tasks` WHERE (`main`.`tasks`.`id` = ? AND `main`.`tasks`.`userId` = ?) LIMIT ? OFFSET ?",
+          "params": [
+            "",
+            "clh000000000000000000001",
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "task user empty",
+      "method": "assertOwnedTask",
+      "args": [
+        "",
+        "clh000000000000000000201"
+      ],
+      "outcome": {
+        "status": 400,
+        "response": {
+          "message": "Task not found",
+          "error": "Bad Request",
+          "statusCode": 400
+        }
+      },
+      "queries": [
+        {
+          "sql": "SELECT `main`.`tasks`.`id` FROM `main`.`tasks` WHERE (`main`.`tasks`.`id` = ? AND `main`.`tasks`.`userId` = ?) LIMIT ? OFFSET ?",
+          "params": [
+            "clh000000000000000000201",
+            "",
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "task odd id exact case",
+      "method": "assertOwnedTask",
+      "args": [
+        "clh000000000000000000001",
+        "Clh-Case-Id"
+      ],
+      "outcome": {
+        "ok": true
+      },
+      "queries": [
+        {
+          "sql": "SELECT `main`.`tasks`.`id` FROM `main`.`tasks` WHERE (`main`.`tasks`.`id` = ? AND `main`.`tasks`.`userId` = ?) LIMIT ? OFFSET ?",
+          "params": [
+            "Clh-Case-Id",
+            "clh000000000000000000001",
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "task odd id lower case",
+      "method": "assertOwnedTask",
+      "args": [
+        "clh000000000000000000001",
+        "clh-case-id"
+      ],
+      "outcome": {
+        "status": 400,
+        "response": {
+          "message": "Task not found",
+          "error": "Bad Request",
+          "statusCode": 400
+        }
+      },
+      "queries": [
+        {
+          "sql": "SELECT `main`.`tasks`.`id` FROM `main`.`tasks` WHERE (`main`.`tasks`.`id` = ? AND `main`.`tasks`.`userId` = ?) LIMIT ? OFFSET ?",
+          "params": [
+            "clh-case-id",
+            "clh000000000000000000001",
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "task NFC id",
+      "method": "assertOwnedTask",
+      "args": [
+        "clh000000000000000000001",
+        "café"
+      ],
+      "outcome": {
+        "ok": true
+      },
+      "queries": [
+        {
+          "sql": "SELECT `main`.`tasks`.`id` FROM `main`.`tasks` WHERE (`main`.`tasks`.`id` = ? AND `main`.`tasks`.`userId` = ?) LIMIT ? OFFSET ?",
+          "params": [
+            "café",
+            "clh000000000000000000001",
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "task NFD id",
+      "method": "assertOwnedTask",
+      "args": [
+        "clh000000000000000000001",
+        "café"
+      ],
+      "outcome": {
+        "status": 400,
+        "response": {
+          "message": "Task not found",
+          "error": "Bad Request",
+          "statusCode": 400
+        }
+      },
+      "queries": [
+        {
+          "sql": "SELECT `main`.`tasks`.`id` FROM `main`.`tasks` WHERE (`main`.`tasks`.`id` = ? AND `main`.`tasks`.`userId` = ?) LIMIT ? OFFSET ?",
+          "params": [
+            "café",
+            "clh000000000000000000001",
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "task LIKE id exact",
+      "method": "assertOwnedTask",
+      "args": [
+        "clh000000000000000000001",
+        "a%_b"
+      ],
+      "outcome": {
+        "ok": true
+      },
+      "queries": [
+        {
+          "sql": "SELECT `main`.`tasks`.`id` FROM `main`.`tasks` WHERE (`main`.`tasks`.`id` = ? AND `main`.`tasks`.`userId` = ?) LIMIT ? OFFSET ?",
+          "params": [
+            "a%_b",
+            "clh000000000000000000001",
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "task LIKE id pattern",
+      "method": "assertOwnedTask",
+      "args": [
+        "clh000000000000000000001",
+        "aXYb"
+      ],
+      "outcome": {
+        "status": 400,
+        "response": {
+          "message": "Task not found",
+          "error": "Bad Request",
+          "statusCode": 400
+        }
+      },
+      "queries": [
+        {
+          "sql": "SELECT `main`.`tasks`.`id` FROM `main`.`tasks` WHERE (`main`.`tasks`.`id` = ? AND `main`.`tasks`.`userId` = ?) LIMIT ? OFFSET ?",
+          "params": [
+            "aXYb",
+            "clh000000000000000000001",
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "task astral id",
+      "method": "assertOwnedTask",
+      "args": [
+        "clh000000000000000000001",
+        "😀"
+      ],
+      "outcome": {
+        "ok": true
+      },
+      "queries": [
+        {
+          "sql": "SELECT `main`.`tasks`.`id` FROM `main`.`tasks` WHERE (`main`.`tasks`.`id` = ? AND `main`.`tasks`.`userId` = ?) LIMIT ? OFFSET ?",
+          "params": [
+            "😀",
+            "clh000000000000000000001",
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "task NUL id",
+      "method": "assertOwnedTask",
+      "args": [
+        "clh000000000000000000001",
+        "x\u0000y"
+      ],
+      "outcome": {
+        "ok": true
+      },
+      "queries": [
+        {
+          "sql": "SELECT `main`.`tasks`.`id` FROM `main`.`tasks` WHERE (`main`.`tasks`.`id` = ? AND `main`.`tasks`.`userId` = ?) LIMIT ? OFFSET ?",
+          "params": [
+            "x\u0000y",
+            "clh000000000000000000001",
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "task NUL id prefix",
+      "method": "assertOwnedTask",
+      "args": [
+        "clh000000000000000000001",
+        "x"
+      ],
+      "outcome": {
+        "status": 400,
+        "response": {
+          "message": "Task not found",
+          "error": "Bad Request",
+          "statusCode": 400
+        }
+      },
+      "queries": [
+        {
+          "sql": "SELECT `main`.`tasks`.`id` FROM `main`.`tasks` WHERE (`main`.`tasks`.`id` = ? AND `main`.`tasks`.`userId` = ?) LIMIT ? OFFSET ?",
+          "params": [
+            "x",
+            "clh000000000000000000001",
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "event owned",
+      "method": "assertOwnedEvent",
+      "args": [
+        "clh000000000000000000001",
+        "clh000000000000000000701"
+      ],
+      "outcome": {
+        "ok": true
+      },
+      "queries": [
+        {
+          "sql": "SELECT `main`.`calendar_events`.`id` FROM `main`.`calendar_events` WHERE (`main`.`calendar_events`.`id` = ? AND `main`.`calendar_events`.`userId` = ?) LIMIT ? OFFSET ?",
+          "params": [
+            "clh000000000000000000701",
+            "clh000000000000000000001",
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "event of another user",
+      "method": "assertOwnedEvent",
+      "args": [
+        "clh000000000000000000002",
+        "clh000000000000000000701"
+      ],
+      "outcome": {
+        "status": 400,
+        "response": {
+          "message": "Calendar event not found",
+          "error": "Bad Request",
+          "statusCode": 400
+        }
+      },
+      "queries": [
+        {
+          "sql": "SELECT `main`.`calendar_events`.`id` FROM `main`.`calendar_events` WHERE (`main`.`calendar_events`.`id` = ? AND `main`.`calendar_events`.`userId` = ?) LIMIT ? OFFSET ?",
+          "params": [
+            "clh000000000000000000701",
+            "clh000000000000000000002",
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "event missing",
+      "method": "assertOwnedEvent",
+      "args": [
+        "clh000000000000000000001",
+        "clh0000000000000000missing"
+      ],
+      "outcome": {
+        "status": 400,
+        "response": {
+          "message": "Calendar event not found",
+          "error": "Bad Request",
+          "statusCode": 400
+        }
+      },
+      "queries": [
+        {
+          "sql": "SELECT `main`.`calendar_events`.`id` FROM `main`.`calendar_events` WHERE (`main`.`calendar_events`.`id` = ? AND `main`.`calendar_events`.`userId` = ?) LIMIT ? OFFSET ?",
+          "params": [
+            "clh0000000000000000missing",
+            "clh000000000000000000001",
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "event id upper case",
+      "method": "assertOwnedEvent",
+      "args": [
+        "clh000000000000000000001",
+        "CLH000000000000000000701"
+      ],
+      "outcome": {
+        "status": 400,
+        "response": {
+          "message": "Calendar event not found",
+          "error": "Bad Request",
+          "statusCode": 400
+        }
+      },
+      "queries": [
+        {
+          "sql": "SELECT `main`.`calendar_events`.`id` FROM `main`.`calendar_events` WHERE (`main`.`calendar_events`.`id` = ? AND `main`.`calendar_events`.`userId` = ?) LIMIT ? OFFSET ?",
+          "params": [
+            "CLH000000000000000000701",
+            "clh000000000000000000001",
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "event odd id",
+      "method": "assertOwnedEvent",
+      "args": [
+        "clh000000000000000000001",
+        "Clh-Case-Id"
+      ],
+      "outcome": {
+        "ok": true
+      },
+      "queries": [
+        {
+          "sql": "SELECT `main`.`calendar_events`.`id` FROM `main`.`calendar_events` WHERE (`main`.`calendar_events`.`id` = ? AND `main`.`calendar_events`.`userId` = ?) LIMIT ? OFFSET ?",
+          "params": [
+            "Clh-Case-Id",
+            "clh000000000000000000001",
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "event task id",
+      "method": "assertOwnedEvent",
+      "args": [
+        "clh000000000000000000001",
+        "clh000000000000000000201"
+      ],
+      "outcome": {
+        "status": 400,
+        "response": {
+          "message": "Calendar event not found",
+          "error": "Bad Request",
+          "statusCode": 400
+        }
+      },
+      "queries": [
+        {
+          "sql": "SELECT `main`.`calendar_events`.`id` FROM `main`.`calendar_events` WHERE (`main`.`calendar_events`.`id` = ? AND `main`.`calendar_events`.`userId` = ?) LIMIT ? OFFSET ?",
+          "params": [
+            "clh000000000000000000201",
+            "clh000000000000000000001",
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "project owner member",
+      "method": "assertProjectMembership",
+      "args": [
+        "clh000000000000000000001",
+        "clh000000000000000000101"
+      ],
+      "outcome": {
+        "ok": true
+      },
+      "queries": [
+        {
+          "sql": "SELECT `main`.`project_members`.`id` FROM `main`.`project_members` WHERE (`main`.`project_members`.`projectId` = ? AND `main`.`project_members`.`userId` = ?) LIMIT ? OFFSET ?",
+          "params": [
+            "clh000000000000000000101",
+            "clh000000000000000000001",
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "project editor member",
+      "method": "assertProjectMembership",
+      "args": [
+        "clh000000000000000000002",
+        "clh000000000000000000101"
+      ],
+      "outcome": {
+        "ok": true
+      },
+      "queries": [
+        {
+          "sql": "SELECT `main`.`project_members`.`id` FROM `main`.`project_members` WHERE (`main`.`project_members`.`projectId` = ? AND `main`.`project_members`.`userId` = ?) LIMIT ? OFFSET ?",
+          "params": [
+            "clh000000000000000000101",
+            "clh000000000000000000002",
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "project viewer member",
+      "method": "assertProjectMembership",
+      "args": [
+        "clh000000000000000000003",
+        "clh000000000000000000101"
+      ],
+      "outcome": {
+        "ok": true
+      },
+      "queries": [
+        {
+          "sql": "SELECT `main`.`project_members`.`id` FROM `main`.`project_members` WHERE (`main`.`project_members`.`projectId` = ? AND `main`.`project_members`.`userId` = ?) LIMIT ? OFFSET ?",
+          "params": [
+            "clh000000000000000000101",
+            "clh000000000000000000003",
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "project owner without member row",
+      "method": "assertProjectMembership",
+      "args": [
+        "clh000000000000000000001",
+        "clh000000000000000000102"
+      ],
+      "outcome": {
+        "status": 400,
+        "response": {
+          "message": "Project not found or access denied",
+          "error": "Bad Request",
+          "statusCode": 400
+        }
+      },
+      "queries": [
+        {
+          "sql": "SELECT `main`.`project_members`.`id` FROM `main`.`project_members` WHERE (`main`.`project_members`.`projectId` = ? AND `main`.`project_members`.`userId` = ?) LIMIT ? OFFSET ?",
+          "params": [
+            "clh000000000000000000102",
+            "clh000000000000000000001",
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "project of another user",
+      "method": "assertProjectMembership",
+      "args": [
+        "clh000000000000000000001",
+        "clh000000000000000000103"
+      ],
+      "outcome": {
+        "status": 400,
+        "response": {
+          "message": "Project not found or access denied",
+          "error": "Bad Request",
+          "statusCode": 400
+        }
+      },
+      "queries": [
+        {
+          "sql": "SELECT `main`.`project_members`.`id` FROM `main`.`project_members` WHERE (`main`.`project_members`.`projectId` = ? AND `main`.`project_members`.`userId` = ?) LIMIT ? OFFSET ?",
+          "params": [
+            "clh000000000000000000103",
+            "clh000000000000000000001",
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "project missing",
+      "method": "assertProjectMembership",
+      "args": [
+        "clh000000000000000000001",
+        "clh0000000000000000missing"
+      ],
+      "outcome": {
+        "status": 400,
+        "response": {
+          "message": "Project not found or access denied",
+          "error": "Bad Request",
+          "statusCode": 400
+        }
+      },
+      "queries": [
+        {
+          "sql": "SELECT `main`.`project_members`.`id` FROM `main`.`project_members` WHERE (`main`.`project_members`.`projectId` = ? AND `main`.`project_members`.`userId` = ?) LIMIT ? OFFSET ?",
+          "params": [
+            "clh0000000000000000missing",
+            "clh000000000000000000001",
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "project id upper case",
+      "method": "assertProjectMembership",
+      "args": [
+        "clh000000000000000000001",
+        "CLH000000000000000000101"
+      ],
+      "outcome": {
+        "status": 400,
+        "response": {
+          "message": "Project not found or access denied",
+          "error": "Bad Request",
+          "statusCode": 400
+        }
+      },
+      "queries": [
+        {
+          "sql": "SELECT `main`.`project_members`.`id` FROM `main`.`project_members` WHERE (`main`.`project_members`.`projectId` = ? AND `main`.`project_members`.`userId` = ?) LIMIT ? OFFSET ?",
+          "params": [
+            "CLH000000000000000000101",
+            "clh000000000000000000001",
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "project member row id",
+      "method": "assertProjectMembership",
+      "args": [
+        "clh000000000000000000001",
+        "clh000000000000000001001"
+      ],
+      "outcome": {
+        "status": 400,
+        "response": {
+          "message": "Project not found or access denied",
+          "error": "Bad Request",
+          "statusCode": 400
+        }
+      },
+      "queries": [
+        {
+          "sql": "SELECT `main`.`project_members`.`id` FROM `main`.`project_members` WHERE (`main`.`project_members`.`projectId` = ? AND `main`.`project_members`.`userId` = ?) LIMIT ? OFFSET ?",
+          "params": [
+            "clh000000000000000001001",
+            "clh000000000000000000001",
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "project odd id",
+      "method": "assertProjectMembership",
+      "args": [
+        "clh000000000000000000001",
+        "Clh-Case-Id"
+      ],
+      "outcome": {
+        "ok": true
+      },
+      "queries": [
+        {
+          "sql": "SELECT `main`.`project_members`.`id` FROM `main`.`project_members` WHERE (`main`.`project_members`.`projectId` = ? AND `main`.`project_members`.`userId` = ?) LIMIT ? OFFSET ?",
+          "params": [
+            "Clh-Case-Id",
+            "clh000000000000000000001",
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tags empty",
+      "method": "assertOwnedTags",
+      "args": [
+        "clh000000000000000000001",
+        []
+      ],
+      "outcome": {
+        "ok": true
+      },
+      "queries": []
+    },
+    {
+      "name": "tags owned",
+      "method": "assertOwnedTags",
+      "args": [
+        "clh000000000000000000001",
+        [
+          "clh000000000000000000301",
+          "clh000000000000000000302"
+        ]
+      ],
+      "outcome": {
+        "ok": true
+      },
+      "queries": [
+        {
+          "sql": "SELECT COUNT(*) FROM (SELECT `main`.`tags`.`id` FROM `main`.`tags` WHERE (`main`.`tags`.`userId` = ? AND `main`.`tags`.`id` IN (?×2)) LIMIT ? OFFSET ?) AS `sub`",
+          "params": [
+            "clh000000000000000000001",
+            "clh000000000000000000301",
+            "clh000000000000000000302",
+            -1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tags duplicate",
+      "method": "assertOwnedTags",
+      "args": [
+        "clh000000000000000000001",
+        [
+          "clh000000000000000000301",
+          "clh000000000000000000301",
+          "clh000000000000000000302",
+          "clh000000000000000000301"
+        ]
+      ],
+      "outcome": {
+        "ok": true
+      },
+      "queries": [
+        {
+          "sql": "SELECT COUNT(*) FROM (SELECT `main`.`tags`.`id` FROM `main`.`tags` WHERE (`main`.`tags`.`userId` = ? AND `main`.`tags`.`id` IN (?×2)) LIMIT ? OFFSET ?) AS `sub`",
+          "params": [
+            "clh000000000000000000001",
+            "clh000000000000000000301",
+            "clh000000000000000000302",
+            -1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tags one foreign",
+      "method": "assertOwnedTags",
+      "args": [
+        "clh000000000000000000001",
+        [
+          "clh000000000000000000301",
+          "clh000000000000000000303"
+        ]
+      ],
+      "outcome": {
+        "status": 400,
+        "response": {
+          "message": "Tag not found",
+          "error": "Bad Request",
+          "statusCode": 400
+        }
+      },
+      "queries": [
+        {
+          "sql": "SELECT COUNT(*) FROM (SELECT `main`.`tags`.`id` FROM `main`.`tags` WHERE (`main`.`tags`.`userId` = ? AND `main`.`tags`.`id` IN (?×2)) LIMIT ? OFFSET ?) AS `sub`",
+          "params": [
+            "clh000000000000000000001",
+            "clh000000000000000000301",
+            "clh000000000000000000303",
+            -1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tags only foreign",
+      "method": "assertOwnedTags",
+      "args": [
+        "clh000000000000000000001",
+        [
+          "clh000000000000000000303"
+        ]
+      ],
+      "outcome": {
+        "status": 400,
+        "response": {
+          "message": "Tag not found",
+          "error": "Bad Request",
+          "statusCode": 400
+        }
+      },
+      "queries": [
+        {
+          "sql": "SELECT COUNT(*) FROM (SELECT `main`.`tags`.`id` FROM `main`.`tags` WHERE (`main`.`tags`.`userId` = ? AND `main`.`tags`.`id` IN (?×1)) LIMIT ? OFFSET ?) AS `sub`",
+          "params": [
+            "clh000000000000000000001",
+            "clh000000000000000000303",
+            -1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tags owned by other user",
+      "method": "assertOwnedTags",
+      "args": [
+        "clh000000000000000000002",
+        [
+          "clh000000000000000000303"
+        ]
+      ],
+      "outcome": {
+        "ok": true
+      },
+      "queries": [
+        {
+          "sql": "SELECT COUNT(*) FROM (SELECT `main`.`tags`.`id` FROM `main`.`tags` WHERE (`main`.`tags`.`userId` = ? AND `main`.`tags`.`id` IN (?×1)) LIMIT ? OFFSET ?) AS `sub`",
+          "params": [
+            "clh000000000000000000002",
+            "clh000000000000000000303",
+            -1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tags missing",
+      "method": "assertOwnedTags",
+      "args": [
+        "clh000000000000000000001",
+        [
+          "clh000000000000000000301",
+          "clh0000000000000000missing"
+        ]
+      ],
+      "outcome": {
+        "status": 400,
+        "response": {
+          "message": "Tag not found",
+          "error": "Bad Request",
+          "statusCode": 400
+        }
+      },
+      "queries": [
+        {
+          "sql": "SELECT COUNT(*) FROM (SELECT `main`.`tags`.`id` FROM `main`.`tags` WHERE (`main`.`tags`.`userId` = ? AND `main`.`tags`.`id` IN (?×2)) LIMIT ? OFFSET ?) AS `sub`",
+          "params": [
+            "clh000000000000000000001",
+            "clh000000000000000000301",
+            "clh0000000000000000missing",
+            -1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tags duplicate missing",
+      "method": "assertOwnedTags",
+      "args": [
+        "clh000000000000000000001",
+        [
+          "clh000000000000000000301",
+          "clh000000000000000000301",
+          "nope",
+          "nope"
+        ]
+      ],
+      "outcome": {
+        "status": 400,
+        "response": {
+          "message": "Tag not found",
+          "error": "Bad Request",
+          "statusCode": 400
+        }
+      },
+      "queries": [
+        {
+          "sql": "SELECT COUNT(*) FROM (SELECT `main`.`tags`.`id` FROM `main`.`tags` WHERE (`main`.`tags`.`userId` = ? AND `main`.`tags`.`id` IN (?×2)) LIMIT ? OFFSET ?) AS `sub`",
+          "params": [
+            "clh000000000000000000001",
+            "clh000000000000000000301",
+            "nope",
+            -1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tags upper case",
+      "method": "assertOwnedTags",
+      "args": [
+        "clh000000000000000000001",
+        [
+          "CLH000000000000000000301"
+        ]
+      ],
+      "outcome": {
+        "status": 400,
+        "response": {
+          "message": "Tag not found",
+          "error": "Bad Request",
+          "statusCode": 400
+        }
+      },
+      "queries": [
+        {
+          "sql": "SELECT COUNT(*) FROM (SELECT `main`.`tags`.`id` FROM `main`.`tags` WHERE (`main`.`tags`.`userId` = ? AND `main`.`tags`.`id` IN (?×1)) LIMIT ? OFFSET ?) AS `sub`",
+          "params": [
+            "clh000000000000000000001",
+            "CLH000000000000000000301",
+            -1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tags odd id exact",
+      "method": "assertOwnedTags",
+      "args": [
+        "clh000000000000000000001",
+        [
+          "Clh-Case-Id"
+        ]
+      ],
+      "outcome": {
+        "ok": true
+      },
+      "queries": [
+        {
+          "sql": "SELECT COUNT(*) FROM (SELECT `main`.`tags`.`id` FROM `main`.`tags` WHERE (`main`.`tags`.`userId` = ? AND `main`.`tags`.`id` IN (?×1)) LIMIT ? OFFSET ?) AS `sub`",
+          "params": [
+            "clh000000000000000000001",
+            "Clh-Case-Id",
+            -1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tags odd id both cases",
+      "method": "assertOwnedTags",
+      "args": [
+        "clh000000000000000000001",
+        [
+          "Clh-Case-Id",
+          "clh-case-id"
+        ]
+      ],
+      "outcome": {
+        "status": 400,
+        "response": {
+          "message": "Tag not found",
+          "error": "Bad Request",
+          "statusCode": 400
+        }
+      },
+      "queries": [
+        {
+          "sql": "SELECT COUNT(*) FROM (SELECT `main`.`tags`.`id` FROM `main`.`tags` WHERE (`main`.`tags`.`userId` = ? AND `main`.`tags`.`id` IN (?×2)) LIMIT ? OFFSET ?) AS `sub`",
+          "params": [
+            "clh000000000000000000001",
+            "Clh-Case-Id",
+            "clh-case-id",
+            -1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tags NFC and NFD",
+      "method": "assertOwnedTags",
+      "args": [
+        "clh000000000000000000001",
+        [
+          "café",
+          "café"
+        ]
+      ],
+      "outcome": {
+        "status": 400,
+        "response": {
+          "message": "Tag not found",
+          "error": "Bad Request",
+          "statusCode": 400
+        }
+      },
+      "queries": [
+        {
+          "sql": "SELECT COUNT(*) FROM (SELECT `main`.`tags`.`id` FROM `main`.`tags` WHERE (`main`.`tags`.`userId` = ? AND `main`.`tags`.`id` IN (?×2)) LIMIT ? OFFSET ?) AS `sub`",
+          "params": [
+            "clh000000000000000000001",
+            "café",
+            "café",
+            -1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tags NFC twice",
+      "method": "assertOwnedTags",
+      "args": [
+        "clh000000000000000000001",
+        [
+          "café",
+          "café"
+        ]
+      ],
+      "outcome": {
+        "ok": true
+      },
+      "queries": [
+        {
+          "sql": "SELECT COUNT(*) FROM (SELECT `main`.`tags`.`id` FROM `main`.`tags` WHERE (`main`.`tags`.`userId` = ? AND `main`.`tags`.`id` IN (?×1)) LIMIT ? OFFSET ?) AS `sub`",
+          "params": [
+            "clh000000000000000000001",
+            "café",
+            -1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tags odd ids all",
+      "method": "assertOwnedTags",
+      "args": [
+        "clh000000000000000000001",
+        [
+          "Clh-Case-Id",
+          "café",
+          "a%_b",
+          "😀",
+          "x\u0000y"
+        ]
+      ],
+      "outcome": {
+        "ok": true
+      },
+      "queries": [
+        {
+          "sql": "SELECT COUNT(*) FROM (SELECT `main`.`tags`.`id` FROM `main`.`tags` WHERE (`main`.`tags`.`userId` = ? AND `main`.`tags`.`id` IN (?×5)) LIMIT ? OFFSET ?) AS `sub`",
+          "params": [
+            "clh000000000000000000001",
+            "Clh-Case-Id",
+            "café",
+            "a%_b",
+            "😀",
+            "x\u0000y",
+            -1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tags NUL prefix",
+      "method": "assertOwnedTags",
+      "args": [
+        "clh000000000000000000001",
+        [
+          "x"
+        ]
+      ],
+      "outcome": {
+        "status": 400,
+        "response": {
+          "message": "Tag not found",
+          "error": "Bad Request",
+          "statusCode": 400
+        }
+      },
+      "queries": [
+        {
+          "sql": "SELECT COUNT(*) FROM (SELECT `main`.`tags`.`id` FROM `main`.`tags` WHERE (`main`.`tags`.`userId` = ? AND `main`.`tags`.`id` IN (?×1)) LIMIT ? OFFSET ?) AS `sub`",
+          "params": [
+            "clh000000000000000000001",
+            "x",
+            -1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tags empty string",
+      "method": "assertOwnedTags",
+      "args": [
+        "clh000000000000000000001",
+        [
+          ""
+        ]
+      ],
+      "outcome": {
+        "status": 400,
+        "response": {
+          "message": "Tag not found",
+          "error": "Bad Request",
+          "statusCode": 400
+        }
+      },
+      "queries": [
+        {
+          "sql": "SELECT COUNT(*) FROM (SELECT `main`.`tags`.`id` FROM `main`.`tags` WHERE (`main`.`tags`.`userId` = ? AND `main`.`tags`.`id` IN (?×1)) LIMIT ? OFFSET ?) AS `sub`",
+          "params": [
+            "clh000000000000000000001",
+            "",
+            -1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tags 998",
+      "method": "assertOwnedTags",
+      "args": [
+        "clh000000000000000000001",
+        {
+          "list": {
+            "owned": 998
+          }
+        }
+      ],
+      "outcome": {
+        "ok": true
+      },
+      "queries": [
+        {
+          "sql": "SELECT COUNT(*) FROM (SELECT `main`.`tags`.`id` FROM `main`.`tags` WHERE (`main`.`tags`.`userId` = ? AND `main`.`tags`.`id` IN (?×998)) LIMIT ? OFFSET ?) AS `sub`",
+          "paramCount": 1001,
+          "head": [
+            "clh000000000000000000001",
+            "bulk-000000"
+          ],
+          "tail": [
+            -1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tags 999",
+      "method": "assertOwnedTags",
+      "args": [
+        "clh000000000000000000001",
+        {
+          "list": {
+            "owned": 999
+          }
+        }
+      ],
+      "outcome": {
+        "ok": true
+      },
+      "queries": [
+        {
+          "sql": "SELECT COUNT(*) FROM (SELECT `main`.`tags`.`id` FROM `main`.`tags` WHERE (`main`.`tags`.`userId` = ? AND `main`.`tags`.`id` IN (?×999)) LIMIT ? OFFSET ?) AS `sub`",
+          "paramCount": 1002,
+          "head": [
+            "clh000000000000000000001",
+            "bulk-000000"
+          ],
+          "tail": [
+            -1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tags 1000",
+      "method": "assertOwnedTags",
+      "args": [
+        "clh000000000000000000001",
+        {
+          "list": {
+            "owned": 1000
+          }
+        }
+      ],
+      "outcome": {
+        "ok": true
+      },
+      "queries": [
+        {
+          "sql": "SELECT COUNT(*) FROM (SELECT `main`.`tags`.`id` FROM `main`.`tags` WHERE (`main`.`tags`.`userId` = ? AND `main`.`tags`.`id` IN (?×1000)) LIMIT ? OFFSET ?) AS `sub`",
+          "paramCount": 1003,
+          "head": [
+            "clh000000000000000000001",
+            "bulk-000000"
+          ],
+          "tail": [
+            -1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tags 1001",
+      "method": "assertOwnedTags",
+      "args": [
+        "clh000000000000000000001",
+        {
+          "list": {
+            "owned": 1001
+          }
+        }
+      ],
+      "outcome": {
+        "ok": true
+      },
+      "queries": [
+        {
+          "sql": "SELECT COUNT(*) FROM (SELECT `main`.`tags`.`id` FROM `main`.`tags` WHERE (`main`.`tags`.`userId` = ? AND `main`.`tags`.`id` IN (?×1001)) LIMIT ? OFFSET ?) AS `sub`",
+          "paramCount": 1004,
+          "head": [
+            "clh000000000000000000001",
+            "bulk-000000"
+          ],
+          "tail": [
+            -1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tags 999 + missing",
+      "method": "assertOwnedTags",
+      "args": [
+        "clh000000000000000000001",
+        {
+          "list": {
+            "owned": 999,
+            "tail": [
+              "nope"
+            ]
+          }
+        }
+      ],
+      "outcome": {
+        "status": 400,
+        "response": {
+          "message": "Tag not found",
+          "error": "Bad Request",
+          "statusCode": 400
+        }
+      },
+      "queries": [
+        {
+          "sql": "SELECT COUNT(*) FROM (SELECT `main`.`tags`.`id` FROM `main`.`tags` WHERE (`main`.`tags`.`userId` = ? AND `main`.`tags`.`id` IN (?×1000)) LIMIT ? OFFSET ?) AS `sub`",
+          "paramCount": 1003,
+          "head": [
+            "clh000000000000000000001",
+            "bulk-000000"
+          ],
+          "tail": [
+            -1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tags 32763",
+      "method": "assertOwnedTags",
+      "args": [
+        "clh000000000000000000001",
+        {
+          "list": {
+            "owned": 32763
+          }
+        }
+      ],
+      "outcome": {
+        "ok": true
+      },
+      "queries": [
+        {
+          "sql": "SELECT COUNT(*) FROM (SELECT `main`.`tags`.`id` FROM `main`.`tags` WHERE (`main`.`tags`.`userId` = ? AND `main`.`tags`.`id` IN (?×32763)) LIMIT ? OFFSET ?) AS `sub`",
+          "paramCount": 32766,
+          "head": [
+            "clh000000000000000000001",
+            "bulk-000000"
+          ],
+          "tail": [
+            -1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tags 32764",
+      "method": "assertOwnedTags",
+      "args": [
+        "clh000000000000000000001",
+        {
+          "list": {
+            "owned": 32764
+          }
+        }
+      ],
+      "outcome": {
+        "ok": true
+      },
+      "queries": [
+        {
+          "sql": "SELECT COUNT(*) FROM (SELECT `main`.`tags`.`id` FROM `main`.`tags` WHERE (`main`.`tags`.`userId` = ? AND `main`.`tags`.`id` IN (?×32764)) LIMIT ? OFFSET ?) AS `sub`",
+          "paramCount": 32767,
+          "head": [
+            "clh000000000000000000001",
+            "bulk-000000"
+          ],
+          "tail": [
+            -1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tags 32765",
+      "method": "assertOwnedTags",
+      "args": [
+        "clh000000000000000000001",
+        {
+          "list": {
+            "owned": 32765
+          }
+        }
+      ],
+      "outcome": {
+        "ok": true
+      },
+      "queries": [
+        {
+          "sql": "SELECT COUNT(*) FROM (SELECT `main`.`tags`.`id` FROM `main`.`tags` WHERE (`main`.`tags`.`userId` = ? AND `main`.`tags`.`id` IN (?×32765)) LIMIT ? OFFSET ?) AS `sub`",
+          "paramCount": 32768,
+          "head": [
+            "clh000000000000000000001",
+            "bulk-000000"
+          ],
+          "tail": [
+            -1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tags 32766",
+      "method": "assertOwnedTags",
+      "args": [
+        "clh000000000000000000001",
+        {
+          "list": {
+            "owned": 32766
+          }
+        }
+      ],
+      "outcome": {
+        "ok": true
+      },
+      "queries": [
+        {
+          "sql": "SELECT COUNT(*) FROM (SELECT `main`.`tags`.`id` FROM `main`.`tags` WHERE (`main`.`tags`.`userId` = ? AND `main`.`tags`.`id` IN (?×32766)) LIMIT ? OFFSET ?) AS `sub`",
+          "paramCount": 32769,
+          "head": [
+            "clh000000000000000000001",
+            "bulk-000000"
+          ],
+          "tail": [
+            -1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tags 32767",
+      "method": "assertOwnedTags",
+      "args": [
+        "clh000000000000000000001",
+        {
+          "list": {
+            "owned": 32767
+          }
+        }
+      ],
+      "outcome": {
+        "ok": true
+      },
+      "queries": [
+        {
+          "sql": "SELECT COUNT(*) FROM (SELECT `main`.`tags`.`id` FROM `main`.`tags` WHERE (`main`.`tags`.`userId` = ? AND `main`.`tags`.`id` IN (?×32767)) LIMIT ? OFFSET ?) AS `sub`",
+          "paramCount": 32770,
+          "head": [
+            "clh000000000000000000001",
+            "bulk-000000"
+          ],
+          "tail": [
+            -1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tags 40000",
+      "method": "assertOwnedTags",
+      "args": [
+        "clh000000000000000000001",
+        {
+          "list": {
+            "owned": 40000
+          }
+        }
+      ],
+      "outcome": {
+        "ok": true
+      },
+      "queries": [
+        {
+          "sql": "SELECT COUNT(*) FROM (SELECT `main`.`tags`.`id` FROM `main`.`tags` WHERE (`main`.`tags`.`userId` = ? AND `main`.`tags`.`id` IN (?×40000)) LIMIT ? OFFSET ?) AS `sub`",
+          "paramCount": 40003,
+          "head": [
+            "clh000000000000000000001",
+            "bulk-000000"
+          ],
+          "tail": [
+            -1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tags 40000 + missing",
+      "method": "assertOwnedTags",
+      "args": [
+        "clh000000000000000000001",
+        {
+          "list": {
+            "owned": 40000,
+            "tail": [
+              "nope"
+            ]
+          }
+        }
+      ],
+      "outcome": {
+        "status": 400,
+        "response": {
+          "message": "Tag not found",
+          "error": "Bad Request",
+          "statusCode": 400
+        }
+      },
+      "queries": [
+        {
+          "sql": "SELECT COUNT(*) FROM (SELECT `main`.`tags`.`id` FROM `main`.`tags` WHERE (`main`.`tags`.`userId` = ? AND `main`.`tags`.`id` IN (?×40001)) LIMIT ? OFFSET ?) AS `sub`",
+          "paramCount": 40004,
+          "head": [
+            "clh000000000000000000001",
+            "bulk-000000"
+          ],
+          "tail": [
+            -1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tags missing + 40000",
+      "method": "assertOwnedTags",
+      "args": [
+        "clh000000000000000000001",
+        {
+          "list": {
+            "owned": 40000,
+            "head": [
+              "nope"
+            ]
+          }
+        }
+      ],
+      "outcome": {
+        "status": 400,
+        "response": {
+          "message": "Tag not found",
+          "error": "Bad Request",
+          "statusCode": 400
+        }
+      },
+      "queries": [
+        {
+          "sql": "SELECT COUNT(*) FROM (SELECT `main`.`tags`.`id` FROM `main`.`tags` WHERE (`main`.`tags`.`userId` = ? AND `main`.`tags`.`id` IN (?×40001)) LIMIT ? OFFSET ?) AS `sub`",
+          "paramCount": 40004,
+          "head": [
+            "clh000000000000000000001",
+            "nope"
+          ],
+          "tail": [
+            -1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tags 40000 + foreign",
+      "method": "assertOwnedTags",
+      "args": [
+        "clh000000000000000000001",
+        {
+          "list": {
+            "owned": 40000,
+            "tail": [
+              "clh000000000000000000303"
+            ]
+          }
+        }
+      ],
+      "outcome": {
+        "status": 400,
+        "response": {
+          "message": "Tag not found",
+          "error": "Bad Request",
+          "statusCode": 400
+        }
+      },
+      "queries": [
+        {
+          "sql": "SELECT COUNT(*) FROM (SELECT `main`.`tags`.`id` FROM `main`.`tags` WHERE (`main`.`tags`.`userId` = ? AND `main`.`tags`.`id` IN (?×40001)) LIMIT ? OFFSET ?) AS `sub`",
+          "paramCount": 40004,
+          "head": [
+            "clh000000000000000000001",
+            "bulk-000000"
+          ],
+          "tail": [
+            -1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tags 40000 twice each",
+      "method": "assertOwnedTags",
+      "args": [
+        "clh000000000000000000001",
+        {
+          "list": {
+            "owned": 40000,
+            "repeat": 2
+          }
+        }
+      ],
+      "outcome": {
+        "ok": true
+      },
+      "queries": [
+        {
+          "sql": "SELECT COUNT(*) FROM (SELECT `main`.`tags`.`id` FROM `main`.`tags` WHERE (`main`.`tags`.`userId` = ? AND `main`.`tags`.`id` IN (?×40000)) LIMIT ? OFFSET ?) AS `sub`",
+          "paramCount": 40003,
+          "head": [
+            "clh000000000000000000001",
+            "bulk-000000"
+          ],
+          "tail": [
+            -1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tags 20000 x3 + missing",
+      "method": "assertOwnedTags",
+      "args": [
+        "clh000000000000000000001",
+        {
+          "list": {
+            "owned": 20000,
+            "repeat": 3,
+            "tail": [
+              "nope"
+            ]
+          }
+        }
+      ],
+      "outcome": {
+        "status": 400,
+        "response": {
+          "message": "Tag not found",
+          "error": "Bad Request",
+          "statusCode": 400
+        }
+      },
+      "queries": [
+        {
+          "sql": "SELECT COUNT(*) FROM (SELECT `main`.`tags`.`id` FROM `main`.`tags` WHERE (`main`.`tags`.`userId` = ? AND `main`.`tags`.`id` IN (?×20001)) LIMIT ? OFFSET ?) AS `sub`",
+          "paramCount": 20004,
+          "head": [
+            "clh000000000000000000001",
+            "bulk-000000"
+          ],
+          "tail": [
+            -1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tags 40000 as other user",
+      "method": "assertOwnedTags",
+      "args": [
+        "clh000000000000000000002",
+        {
+          "list": {
+            "owned": 40000
+          }
+        }
+      ],
+      "outcome": {
+        "status": 400,
+        "response": {
+          "message": "Tag not found",
+          "error": "Bad Request",
+          "statusCode": 400
+        }
+      },
+      "queries": [
+        {
+          "sql": "SELECT COUNT(*) FROM (SELECT `main`.`tags`.`id` FROM `main`.`tags` WHERE (`main`.`tags`.`userId` = ? AND `main`.`tags`.`id` IN (?×40000)) LIMIT ? OFFSET ?) AS `sub`",
+          "paramCount": 40003,
+          "head": [
+            "clh000000000000000000002",
+            "bulk-000000"
+          ],
+          "tail": [
+            -1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tags 249997",
+      "method": "assertOwnedTags",
+      "args": [
+        "clh000000000000000000001",
+        {
+          "list": {
+            "owned": 249997
+          }
+        }
+      ],
+      "outcome": {
+        "ok": true
+      },
+      "queries": [
+        {
+          "sql": "SELECT COUNT(*) FROM (SELECT `main`.`tags`.`id` FROM `main`.`tags` WHERE (`main`.`tags`.`userId` = ? AND `main`.`tags`.`id` IN (?×249997)) LIMIT ? OFFSET ?) AS `sub`",
+          "paramCount": 250000,
+          "head": [
+            "clh000000000000000000001",
+            "bulk-000000"
+          ],
+          "tail": [
+            -1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tags 249998",
+      "method": "assertOwnedTags",
+      "args": [
+        "clh000000000000000000001",
+        {
+          "list": {
+            "owned": 249998
+          }
+        }
+      ],
+      "outcome": {
+        "unknown": "\nInvalid `this.prisma.tag.count()` invocation in\nC:\\Users\\ASUS\\Downloads\\my_day_main\\My_day\\apps\\desktop\\resources-stage\\api\\dist\\common\\ownership.service.js:40:45\n\n  37 const unique = [...new Set(tagIds)];\n  38 if (!unique.length)\n  39     return;\n→ 40 const count = await this.prisma.tag.count(\nError occurred during query execution:\nConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(SqliteError { extended_code: 1, message: Some(\"too many SQL variables\") }), transient: false })"
+      },
+      "queries": [
+        {
+          "sql": "SELECT COUNT(*) FROM (SELECT `main`.`tags`.`id` FROM `main`.`tags` WHERE (`main`.`tags`.`userId` = ? AND `main`.`tags`.`id` IN (?×249998)) LIMIT ? OFFSET ?) AS `sub`",
+          "paramCount": 250001,
+          "head": [
+            "clh000000000000000000001",
+            "bulk-000000"
+          ],
+          "tail": [
+            -1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tags 250001",
+      "method": "assertOwnedTags",
+      "args": [
+        "clh000000000000000000001",
+        {
+          "list": {
+            "owned": 250001
+          }
+        }
+      ],
+      "outcome": {
+        "unknown": "\nInvalid `this.prisma.tag.count()` invocation in\nC:\\Users\\ASUS\\Downloads\\my_day_main\\My_day\\apps\\desktop\\resources-stage\\api\\dist\\common\\ownership.service.js:40:45\n\n  37 const unique = [...new Set(tagIds)];\n  38 if (!unique.length)\n  39     return;\n→ 40 const count = await this.prisma.tag.count(\nError occurred during query execution:\nConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(SqliteError { extended_code: 1, message: Some(\"too many SQL variables\") }), transient: false })"
+      },
+      "queries": [
+        {
+          "sql": "SELECT COUNT(*) FROM (SELECT `main`.`tags`.`id` FROM `main`.`tags` WHERE (`main`.`tags`.`userId` = ? AND `main`.`tags`.`id` IN (?×250001)) LIMIT ? OFFSET ?) AS `sub`",
+          "paramCount": 250004,
+          "head": [
+            "clh000000000000000000001",
+            "bulk-000000"
+          ],
+          "tail": [
+            -1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "owned none",
+      "method": "assertOwned",
+      "args": [
+        "clh000000000000000000001",
+        {}
+      ],
+      "outcome": {
+        "ok": true
+      },
+      "queries": []
+    },
+    {
+      "name": "owned empty strings",
+      "method": "assertOwned",
+      "args": [
+        "clh000000000000000000001",
+        {
+          "taskId": "",
+          "eventId": "",
+          "projectId": ""
+        }
+      ],
+      "outcome": {
+        "ok": true
+      },
+      "queries": []
+    },
+    {
+      "name": "owned all",
+      "method": "assertOwned",
+      "args": [
+        "clh000000000000000000001",
+        {
+          "taskId": "clh000000000000000000201",
+          "eventId": "clh000000000000000000701",
+          "projectId": "clh000000000000000000101"
+        }
+      ],
+      "outcome": {
+        "ok": true
+      },
+      "queries": [
+        {
+          "sql": "SELECT `main`.`project_members`.`id` FROM `main`.`project_members` WHERE (`main`.`project_members`.`projectId` = ? AND `main`.`project_members`.`userId` = ?) LIMIT ? OFFSET ?",
+          "params": [
+            "clh000000000000000000101",
+            "clh000000000000000000001",
+            1,
+            0
+          ]
+        },
+        {
+          "sql": "SELECT `main`.`calendar_events`.`id` FROM `main`.`calendar_events` WHERE (`main`.`calendar_events`.`id` = ? AND `main`.`calendar_events`.`userId` = ?) LIMIT ? OFFSET ?",
+          "params": [
+            "clh000000000000000000701",
+            "clh000000000000000000001",
+            1,
+            0
+          ]
+        },
+        {
+          "sql": "SELECT `main`.`tasks`.`id` FROM `main`.`tasks` WHERE (`main`.`tasks`.`id` = ? AND `main`.`tasks`.`userId` = ?) LIMIT ? OFFSET ?",
+          "params": [
+            "clh000000000000000000201",
+            "clh000000000000000000001",
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "owned task only foreign",
+      "method": "assertOwned",
+      "args": [
+        "clh000000000000000000001",
+        {
+          "taskId": "clh000000000000000000204"
+        }
+      ],
+      "outcome": {
+        "status": 400,
+        "response": {
+          "message": "Task not found",
+          "error": "Bad Request",
+          "statusCode": 400
+        }
+      },
+      "queries": [
+        {
+          "sql": "SELECT `main`.`tasks`.`id` FROM `main`.`tasks` WHERE (`main`.`tasks`.`id` = ? AND `main`.`tasks`.`userId` = ?) LIMIT ? OFFSET ?",
+          "params": [
+            "clh000000000000000000204",
+            "clh000000000000000000001",
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "owned event foreign",
+      "method": "assertOwned",
+      "args": [
+        "clh000000000000000000002",
+        {
+          "eventId": "clh000000000000000000701"
+        }
+      ],
+      "outcome": {
+        "status": 400,
+        "response": {
+          "message": "Calendar event not found",
+          "error": "Bad Request",
+          "statusCode": 400
+        }
+      },
+      "queries": [
+        {
+          "sql": "SELECT `main`.`calendar_events`.`id` FROM `main`.`calendar_events` WHERE (`main`.`calendar_events`.`id` = ? AND `main`.`calendar_events`.`userId` = ?) LIMIT ? OFFSET ?",
+          "params": [
+            "clh000000000000000000701",
+            "clh000000000000000000002",
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "owned project foreign",
+      "method": "assertOwned",
+      "args": [
+        "clh000000000000000000001",
+        {
+          "projectId": "clh000000000000000000103"
+        }
+      ],
+      "outcome": {
+        "status": 400,
+        "response": {
+          "message": "Project not found or access denied",
+          "error": "Bad Request",
+          "statusCode": 400
+        }
+      },
+      "queries": [
+        {
+          "sql": "SELECT `main`.`project_members`.`id` FROM `main`.`project_members` WHERE (`main`.`project_members`.`projectId` = ? AND `main`.`project_members`.`userId` = ?) LIMIT ? OFFSET ?",
+          "params": [
+            "clh000000000000000000103",
+            "clh000000000000000000001",
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "owned task foreign rest ok",
+      "method": "assertOwned",
+      "args": [
+        "clh000000000000000000001",
+        {
+          "taskId": "clh000000000000000000204",
+          "eventId": "clh000000000000000000701",
+          "projectId": "clh000000000000000000101"
+        }
+      ],
+      "outcome": {
+        "status": 400,
+        "response": {
+          "message": "Task not found",
+          "error": "Bad Request",
+          "statusCode": 400
+        }
+      },
+      "queries": [
+        {
+          "sql": "SELECT `main`.`calendar_events`.`id` FROM `main`.`calendar_events` WHERE (`main`.`calendar_events`.`id` = ? AND `main`.`calendar_events`.`userId` = ?) LIMIT ? OFFSET ?",
+          "params": [
+            "clh000000000000000000701",
+            "clh000000000000000000001",
+            1,
+            0
+          ]
+        },
+        {
+          "sql": "SELECT `main`.`tasks`.`id` FROM `main`.`tasks` WHERE (`main`.`tasks`.`id` = ? AND `main`.`tasks`.`userId` = ?) LIMIT ? OFFSET ?",
+          "params": [
+            "clh000000000000000000204",
+            "clh000000000000000000001",
+            1,
+            0
+          ]
+        },
+        {
+          "sql": "SELECT `main`.`project_members`.`id` FROM `main`.`project_members` WHERE (`main`.`project_members`.`projectId` = ? AND `main`.`project_members`.`userId` = ?) LIMIT ? OFFSET ?",
+          "params": [
+            "clh000000000000000000101",
+            "clh000000000000000000001",
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "owned project foreign rest ok",
+      "method": "assertOwned",
+      "args": [
+        "clh000000000000000000001",
+        {
+          "taskId": "clh000000000000000000201",
+          "eventId": "clh000000000000000000701",
+          "projectId": "clh000000000000000000103"
+        }
+      ],
+      "outcome": {
+        "status": 400,
+        "response": {
+          "message": "Project not found or access denied",
+          "error": "Bad Request",
+          "statusCode": 400
+        }
+      },
+      "queries": [
+        {
+          "sql": "SELECT `main`.`calendar_events`.`id` FROM `main`.`calendar_events` WHERE (`main`.`calendar_events`.`id` = ? AND `main`.`calendar_events`.`userId` = ?) LIMIT ? OFFSET ?",
+          "params": [
+            "clh000000000000000000701",
+            "clh000000000000000000001",
+            1,
+            0
+          ]
+        },
+        {
+          "sql": "SELECT `main`.`project_members`.`id` FROM `main`.`project_members` WHERE (`main`.`project_members`.`projectId` = ? AND `main`.`project_members`.`userId` = ?) LIMIT ? OFFSET ?",
+          "params": [
+            "clh000000000000000000103",
+            "clh000000000000000000001",
+            1,
+            0
+          ]
+        },
+        {
+          "sql": "SELECT `main`.`tasks`.`id` FROM `main`.`tasks` WHERE (`main`.`tasks`.`id` = ? AND `main`.`tasks`.`userId` = ?) LIMIT ? OFFSET ?",
+          "params": [
+            "clh000000000000000000201",
+            "clh000000000000000000001",
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "owned empty task skips",
+      "method": "assertOwned",
+      "args": [
+        "clh000000000000000000001",
+        {
+          "taskId": "",
+          "projectId": "clh000000000000000000101"
+        }
+      ],
+      "outcome": {
+        "ok": true
+      },
+      "queries": [
+        {
+          "sql": "SELECT `main`.`project_members`.`id` FROM `main`.`project_members` WHERE (`main`.`project_members`.`projectId` = ? AND `main`.`project_members`.`userId` = ?) LIMIT ? OFFSET ?",
+          "params": [
+            "clh000000000000000000101",
+            "clh000000000000000000001",
+            1,
+            0
+          ]
+        }
+      ]
+    }
+  ],
+  "races": [
+    {
+      "name": "task+event+project",
+      "userId": "clh000000000000000000001",
+      "ids": {
+        "taskId": "clh000000000000000000204",
+        "eventId": "nope",
+        "projectId": "clh000000000000000000103"
+      },
+      "queries": [
+        {
+          "sql": "SELECT `main`.`project_members`.`id` FROM `main`.`project_members` WHERE (`main`.`project_members`.`projectId` = ? AND `main`.`project_members`.`userId` = ?) LIMIT ? OFFSET ?",
+          "params": [
+            "clh000000000000000000103",
+            "clh000000000000000000001",
+            1,
+            0
+          ]
+        },
+        {
+          "sql": "SELECT `main`.`calendar_events`.`id` FROM `main`.`calendar_events` WHERE (`main`.`calendar_events`.`id` = ? AND `main`.`calendar_events`.`userId` = ?) LIMIT ? OFFSET ?",
+          "params": [
+            "nope",
+            "clh000000000000000000001",
+            1,
+            0
+          ]
+        },
+        {
+          "sql": "SELECT `main`.`tasks`.`id` FROM `main`.`tasks` WHERE (`main`.`tasks`.`id` = ? AND `main`.`tasks`.`userId` = ?) LIMIT ? OFFSET ?",
+          "params": [
+            "clh000000000000000000204",
+            "clh000000000000000000001",
+            1,
+            0
+          ]
+        }
+      ],
+      "sequential": {
+        "Task not found": 523,
+        "Calendar event not found": 216,
+        "Project not found or access denied": 261
+      },
+      "concurrent": {
+        "Calendar event not found": 252,
+        "Project not found or access denied": 198,
+        "Task not found": 550
+      }
+    },
+    {
+      "name": "task+event",
+      "userId": "clh000000000000000000001",
+      "ids": {
+        "taskId": "clh000000000000000000204",
+        "eventId": "nope"
+      },
+      "queries": [
+        {
+          "sql": "SELECT `main`.`tasks`.`id` FROM `main`.`tasks` WHERE (`main`.`tasks`.`id` = ? AND `main`.`tasks`.`userId` = ?) LIMIT ? OFFSET ?",
+          "params": [
+            "clh000000000000000000204",
+            "clh000000000000000000001",
+            1,
+            0
+          ]
+        },
+        {
+          "sql": "SELECT `main`.`calendar_events`.`id` FROM `main`.`calendar_events` WHERE (`main`.`calendar_events`.`id` = ? AND `main`.`calendar_events`.`userId` = ?) LIMIT ? OFFSET ?",
+          "params": [
+            "nope",
+            "clh000000000000000000001",
+            1,
+            0
+          ]
+        }
+      ],
+      "sequential": {
+        "Calendar event not found": 617,
+        "Task not found": 383
+      },
+      "concurrent": {
+        "Task not found": 661,
+        "Calendar event not found": 339
+      }
+    },
+    {
+      "name": "task+project",
+      "userId": "clh000000000000000000001",
+      "ids": {
+        "taskId": "clh000000000000000000204",
+        "projectId": "clh000000000000000000103"
+      },
+      "queries": [
+        {
+          "sql": "SELECT `main`.`project_members`.`id` FROM `main`.`project_members` WHERE (`main`.`project_members`.`projectId` = ? AND `main`.`project_members`.`userId` = ?) LIMIT ? OFFSET ?",
+          "params": [
+            "clh000000000000000000103",
+            "clh000000000000000000001",
+            1,
+            0
+          ]
+        },
+        {
+          "sql": "SELECT `main`.`tasks`.`id` FROM `main`.`tasks` WHERE (`main`.`tasks`.`id` = ? AND `main`.`tasks`.`userId` = ?) LIMIT ? OFFSET ?",
+          "params": [
+            "clh000000000000000000204",
+            "clh000000000000000000001",
+            1,
+            0
+          ]
+        }
+      ],
+      "sequential": {
+        "Task not found": 228,
+        "Project not found or access denied": 772
+      },
+      "concurrent": {
+        "Project not found or access denied": 417,
+        "Task not found": 583
+      }
+    },
+    {
+      "name": "event+project",
+      "userId": "clh000000000000000000001",
+      "ids": {
+        "eventId": "nope",
+        "projectId": "clh000000000000000000103"
+      },
+      "queries": [
+        {
+          "sql": "SELECT `main`.`project_members`.`id` FROM `main`.`project_members` WHERE (`main`.`project_members`.`projectId` = ? AND `main`.`project_members`.`userId` = ?) LIMIT ? OFFSET ?",
+          "params": [
+            "clh000000000000000000103",
+            "clh000000000000000000001",
+            1,
+            0
+          ]
+        },
+        {
+          "sql": "SELECT `main`.`calendar_events`.`id` FROM `main`.`calendar_events` WHERE (`main`.`calendar_events`.`id` = ? AND `main`.`calendar_events`.`userId` = ?) LIMIT ? OFFSET ?",
+          "params": [
+            "nope",
+            "clh000000000000000000001",
+            1,
+            0
+          ]
+        }
+      ],
+      "sequential": {
+        "Project not found or access denied": 616,
+        "Calendar event not found": 384
+      },
+      "concurrent": {
+        "Calendar event not found": 599,
+        "Project not found or access denied": 401
+      }
+    }
+  ]
+}

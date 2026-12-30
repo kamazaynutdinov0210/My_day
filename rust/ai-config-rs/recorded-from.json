@@ -1,0 +1,60 @@
+{
+  "unit": "apps/desktop/src/ai-config.bridge.ts",
+  "files": 2,
+  "fingerprint": "312fbfe212268a84",
+  "file_sha256": {
+    "apps/desktop/src/ai-config.bridge.ts": "29cb961da2ab4ed7ea3315e3952d35dcfb9744e58da0979f72859ac24ba93f54",
+    "apps/desktop/src/ai-config.ts": "dee5fb16f39858178841755b84fc5f32c8f4ea38d734f8cb720d4a855d664fe8"
+  },
+  "closure": 2,
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": true,
+    "no_messages": false
+  },
+  "time_zone": {
+    "TZ": null
+  },
+  "locale": {
+    "LC_ALL": null,
+    "LC_CTYPE": null,
+    "LC_MESSAGES": null,
+    "LANG": null
+  },
+  "cases": 3878,
+  "cases_hash": "ce839a335111fdd2",
+  "generated": 3878,
+  "dropped": 0,
+  "inapplicable": 0,
+  "explored": [],
+  "sources": true,
+  "ran": [
+    "apps/desktop/src/ai-config.bridge.ts",
+    "apps/desktop/src/ai-config.ts"
+  ],
+  "runtime": {
+    "program": "node",
+    "version": "v26.15.1",
+    "v8": "14.6.202.34-node.59",
+    "icu": "78.3",
+    "unicode": "17.0",
+    "tz": "2026e",
+    "cldr": "48.0",
+    "intl_locale": "en-US"
+  },
+  "invocation": {
+    "args": [
+      "record",
+      ".",
+      "--messages",
+      "--inputs",
+      "inputs/edge.jsonl",
+      "--resolve-from",
+      "../../apps/desktop",
+      "--node-arg=--env-file=C:/Users/ASUS/Downloads/my_day_main/My_day/rust/ai-config-rs/tsx.env",
+      "--node-arg=--import=file:///C:/Users/ASUS/Downloads/my_day_main/My_day/node_modules/tsx/dist/loader.mjs"
+    ],
+    "cwd": "."
+  }
+}

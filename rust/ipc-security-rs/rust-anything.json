@@ -1,0 +1,111 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "apps/desktop/src/ipc-security.ts",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "ipc-security-rs",
+  "exports": [
+    {
+      "name": "isExactAppOrigin",
+      "file": "apps/desktop/src/ipc-security.ts",
+      "line": 16,
+      "params": [
+        {
+          "name": "url",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "origin",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "isAllowedAppNavigation",
+      "file": "apps/desktop/src/ipc-security.ts",
+      "line": 30,
+      "params": [
+        {
+          "name": "url",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "origin",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [
+    {
+      "name": "PendingDialogSelection",
+      "file": "apps/desktop/src/ipc-security.ts",
+      "line": 44,
+      "constructor": [],
+      "methods": [
+        {
+          "name": "set",
+          "file": "apps/desktop/src/ipc-security.ts",
+          "line": 47,
+          "params": [
+            {
+              "name": "path",
+              "ts_type": "string",
+              "optional": false,
+              "rest": false
+            }
+          ],
+          "returns": "void",
+          "is_async": false,
+          "is_generator": false,
+          "type_params": [],
+          "uses_instanceof": false
+        },
+        {
+          "name": "clear",
+          "file": "apps/desktop/src/ipc-security.ts",
+          "line": 51,
+          "params": [],
+          "returns": "void",
+          "is_async": false,
+          "is_generator": false,
+          "type_params": [],
+          "uses_instanceof": false
+        },
+        {
+          "name": "take",
+          "file": "apps/desktop/src/ipc-security.ts",
+          "line": 56,
+          "params": [],
+          "returns": "string | null",
+          "is_async": false,
+          "is_generator": false,
+          "type_params": [],
+          "uses_instanceof": false
+        }
+      ],
+      "blocker": null
+    }
+  ],
+  "js_only": [],
+  "end_state": "scaffold"
+}

@@ -1,0 +1,69 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "apps/desktop/src/data-dir.ts",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "data-dir-rs",
+  "exports": [
+    {
+      "name": "dataPaths",
+      "file": "apps/desktop/src/data-dir.ts",
+      "line": 95,
+      "params": [
+        {
+          "name": "root",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "DataPaths",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "localAppDataDir",
+      "file": "apps/desktop/src/data-dir.ts",
+      "line": 56,
+      "reason": "reads the environment (`process.env`): the recording would hold this machine's value"
+    },
+    {
+      "name": "defaultDataDir",
+      "file": "apps/desktop/src/data-dir.ts",
+      "line": 61,
+      "reason": "reads the environment (`process.env`): the recording would hold this machine's value"
+    },
+    {
+      "name": "dataLocationPointerFile",
+      "file": "apps/desktop/src/data-dir.ts",
+      "line": 66,
+      "reason": "reads the environment (`process.env`): the recording would hold this machine's value"
+    },
+    {
+      "name": "resolveDataDir",
+      "file": "apps/desktop/src/data-dir.ts",
+      "line": 83,
+      "reason": "reads the environment (`process.env`): the recording would hold this machine's value"
+    },
+    {
+      "name": "rememberDataDir",
+      "file": "apps/desktop/src/data-dir.ts",
+      "line": 89,
+      "reason": "reads the environment (`process.env`): the recording would hold this machine's value"
+    },
+    {
+      "name": "ensureDataDir",
+      "file": "apps/desktop/src/data-dir.ts",
+      "line": 117,
+      "reason": "writes folders and a metadata file under `root`: generated or held-out roots would create them anywhere on disk (no sandbox on Windows); ported in Rust and proven by temp-dir tests"
+    }
+  ],
+  "messages": true,
+  "end_state": "scaffold"
+}

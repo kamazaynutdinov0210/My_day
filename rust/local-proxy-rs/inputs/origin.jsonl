@@ -1,0 +1,14 @@
+{"fn":"isForeignApiOrigin","args":[{"$undefined":true},"http://127.0.0.1:54321"]}
+{"fn":"isForeignApiOrigin","args":["http://127.0.0.1:54321","http://127.0.0.1:54321"]}
+{"fn":"isForeignApiOrigin","args":["https://evil.example","http://127.0.0.1:54321"]}
+{"fn":"isForeignApiOrigin","args":["null","http://127.0.0.1:54321"]}
+{"fn":"isForeignApiOrigin","args":["","http://127.0.0.1:54321"]}
+{"fn":"isForeignApiOrigin","args":[[],"http://127.0.0.1:54321"]}
+{"fn":"isForeignApiOrigin","args":[["http://127.0.0.1:54321","x"],"http://127.0.0.1:54321"]}
+{"fn":"isForeignApiOrigin","args":[["x","http://127.0.0.1:54321"],"http://127.0.0.1:54321"]}
+{"fn":"isForeignApiOrigin","args":[[""],"http://127.0.0.1:54321"]}
+{"fn":"isForeignApiOrigin","args":["HTTP://127.0.0.1:54321","http://127.0.0.1:54321"]}
+{"fn":"isForeignApiOrigin","args":["http://127.0.0.1:54321/","http://127.0.0.1:54321"]}
+{"fn":"isForeignApiOrigin","args":["http://127.0.0.1:54321, http://127.0.0.1:54321","http://127.0.0.1:54321"]}
+{"fn":"isForeignApiOrigin","args":["",""]}
+{"fn":"isForeignApiOrigin","args":[[""],""]}
