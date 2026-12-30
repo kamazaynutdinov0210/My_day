@@ -1,0 +1,7 @@
+{
+  "name": "my-day-demo-video",
+  "private": true,
+  "type": "module",
+  "description": "Tools for the My Day demo video. Not part of the app.",
+  "dependencies": { "kokoro-js": "1.2.1" }
+}

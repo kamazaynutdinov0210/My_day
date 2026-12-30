@@ -1,0 +1,382 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>My Day film</title>
+<style>
+  @font-face { font-family: Inter; font-weight: 400; src: url("../../apps/web/node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2"); }
+  @font-face { font-family: Inter; font-weight: 600; src: url("../../apps/web/node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2"); }
+  @font-face { font-family: Inter; font-weight: 700; src: url("../../apps/web/node_modules/@fontsource/inter/files/inter-latin-700-normal.woff2"); }
+  @font-face { font-family: InterC; font-weight: 700; src: url("../../apps/web/node_modules/@fontsource/inter/files/inter-cyrillic-700-normal.woff2"); }
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1920px; height: 1080px; overflow: hidden; background: #090909; color: #fff; font-family: Inter, InterC; position: relative; }
+  .fill, .scene { position: absolute; inset: 0; }
+  .scene { opacity: 0; }
+  #glow { position: absolute; width: 1700px; height: 1300px; left: -850px; top: -650px; background: radial-gradient(closest-side, rgba(245,197,66,.17), rgba(245,197,66,.05) 55%, transparent); }
+  .app { position: absolute; left: 0; top: 0; width: 1440px; height: 810px; transform-origin: 0 0; border-radius: 14px; overflow: hidden; background: #0B0A08; box-shadow: 0 50px 120px rgba(0,0,0,.75), 0 0 0 1px #35312699; }
+  .app img { position: absolute; inset: 0; width: 1440px; height: 810px; }
+  .cursor { position: absolute; left: 0; top: 0; width: 26px; height: 30px; transform-origin: 3px 2px; filter: drop-shadow(0 3px 5px rgba(0,0,0,.6)); }
+  .ripple { position: absolute; border-radius: 50%; border: 2px solid #F5C542; width: 60px; height: 60px; margin: -30px; opacity: 0; }
+  .spot { position: absolute; border-radius: 18px; opacity: 0; }
+  .ring { position: absolute; border: 2px solid #F5C542; opacity: 0; box-shadow: 0 0 22px rgba(245,197,66,.45); }
+  #scrim { position: absolute; left: 0; right: 0; bottom: 0; height: 420px; background: linear-gradient(transparent, rgba(9,9,9,.94) 72%); opacity: 0; }
+  .say { position: absolute; font-weight: 700; letter-spacing: -.03em; white-space: nowrap; line-height: 1.1; text-shadow: 0 2px 30px rgba(9,9,9,.9); }
+  .say span { display: inline-block; white-space: pre; }
+  .gold { color: #F5C542; }
+  .soft { color: #A1A1A1; }
+  #tag { position: absolute; right: 30px; bottom: 26px; font-size: 21px; color: #D0CCC0; background: rgba(9,9,9,.78); padding: 7px 15px; border-radius: 99px; }
+  .piece { position: absolute; border-radius: 16px; overflow: hidden; background-size: 1440px 810px; box-shadow: 0 40px 90px rgba(0,0,0,.7), 0 0 0 1px #353126; transform-origin: 0 0; }
+  .box { position: absolute; background: #151515; border: 1.5px solid #353126; border-radius: 24px; text-align: center; }
+  .box b { display: block; font-size: 42px; letter-spacing: -.02em; }
+  .box i { display: block; font-style: normal; font-size: 27px; color: #A1A1A1; margin-top: 8px; }
+  .abs { position: absolute; }
+  .mid { left: 0; right: 0; text-align: center; }
+  svg { fill: none; stroke: #F5C542; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+</style>
+<div class="fill"><div id="glow"></div></div>
+<div id="layers" class="fill"></div>
+
+<div class="scene" id="pieces"></div>
+
+<div class="scene" id="private">
+  <div class="abs" id="laptop" style="left:460px;top:120px;width:1000px;height:640px;transform-origin:500px 300px">
+    <div class="abs" style="left:30px;top:30px;width:940px;height:529px;border-radius:12px;overflow:hidden"><img id="mini" style="width:940px"></div>
+    <svg class="abs" width="1000" height="640"><rect x="14" y="14" width="972" height="561" rx="24" stroke="#A1A1A1"/><path d="M-70 612h1140" stroke="#A1A1A1" stroke-width="9"/></svg>
+  </div>
+  <div class="fill" id="shade" style="background:#090909"></div>
+  <div class="say mid" id="v0" style="top:470px;font-size:78px"></div>
+  <div class="say mid" id="v1" style="top:380px;font-size:118px"></div>
+  <div class="say mid" id="v2" style="top:540px;font-size:118px"></div>
+  <div class="say mid" id="v3" style="top:855px;font-size:72px"></div>
+</div>
+
+<div class="scene" id="inside">
+  <div class="abs" id="machine" style="left:130px;top:130px;width:1660px;height:800px;border:2px solid #4a4536;border-radius:36px"><p class="abs soft" style="left:44px;top:30px;font-size:27px">Your computer</p><p class="abs soft" style="right:44px;top:30px;font-size:27px">Windows app: Electron</p></div>
+  <svg class="fill" width="1920" height="1080"><g stroke="#4a4536"><path id="w1" pathLength="1" stroke-dasharray="1" d="M600 385h170"/><path id="w2" pathLength="1" stroke-dasharray="1" d="M1150 385h170"/><path id="w3" pathLength="1" stroke-dasharray="1" d="M600 745h360V500"/></g></svg>
+  <div class="box" id="n1" style="left:220px;top:270px;width:380px;height:230px;padding-top:64px"><b>Screens</b><i>Next.js</i></div>
+  <div class="box" id="n2" style="left:770px;top:270px;width:380px;height:230px;padding-top:64px"><b>Server</b><i>NestJS</i></div>
+  <div class="box" id="n3" style="left:1320px;top:270px;width:380px;height:230px;padding-top:64px"><b>Database</b><i>SQLite, a file on your disk</i></div>
+  <div class="box" id="n4" style="left:220px;top:650px;width:380px;height:190px;padding-top:44px"><b>Assistant</b><i>only prepares</i></div>
+  <div class="box" id="gate" style="left:830px;top:690px;width:260px;height:110px;border-radius:55px;padding-top:31px;font-size:36px;font-weight:700">You confirm</div>
+  <div class="abs" id="check" style="left:1078px;top:236px;width:76px;height:76px;border-radius:50%;background:#F5C542"><svg width="76" height="76" style="stroke:#151515;stroke-width:7"><path d="M22 39l11 11 22-24"/></svg></div>
+  <div class="abs" id="packet" style="width:220px;height:60px;margin:-30px -110px;border-radius:14px;background:#F5C542;color:#151515;font-weight:700;font-size:25px;line-height:60px;text-align:center;box-shadow:0 0 50px rgba(245,197,66,.45)">Project review</div>
+</div>
+
+<div class="scene" id="proof">
+  <div class="say mid" id="q0" style="top:460px;font-size:120px"></div>
+  <div class="fill" id="tests">
+    <div class="abs gold" id="count" style="left:170px;top:270px;font-size:330px;font-weight:700;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums"></div>
+    <p class="abs" style="left:190px;top:620px;font-size:46px;font-weight:600">automatic tests passed</p>
+    <p class="abs soft" style="left:190px;top:690px;font-size:28px">2 skipped. Run on December 31, 2026</p>
+    <div class="abs" id="bars" style="left:1010px;top:290px"></div>
+  </div>
+  <div class="fill" id="early">
+    <div class="say mid" id="q1" style="top:340px;font-size:104px"></div>
+    <div class="say mid soft" id="q2" style="top:480px;font-size:48px;font-weight:600;letter-spacing:-.01em"></div>
+    <div class="box" id="repo" style="left:410px;top:640px;width:1100px;height:120px;border-radius:60px;font-size:42px;font-weight:600;line-height:116px;border-color:#F5C542"></div>
+  </div>
+</div>
+
+<div class="scene" id="close">
+  <div class="fill" id="closeback"><div class="app"><img id="lastshot"></div></div><div class="fill" style="background:linear-gradient(transparent 68%, rgba(9,9,9,.35) 80%, #090909 100%)"></div>
+  <img class="abs" id="logo" src="../../apps/desktop/build/icon-512.png" style="left:870px;top:90px;width:180px">
+  <div class="say mid" id="k0" style="top:300px;font-size:150px"></div>
+  <div class="say mid" id="k1" style="top:485px;font-size:66px"></div>
+  <p class="abs mid soft" id="k2" style="top:602px;font-size:38px;font-weight:600">github.com/kamazaynutdinov0210/My_day</p>
+</div>
+<div id="scrim"></div>
+<div id="says" class="fill"></div>
+<div id="tag"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const clamp = (v) => Math.min(1, Math.max(0, v));
+const mix = (a, b, k) => a + (b - a) * k;
+const ease = (k) => (k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2);
+const out = (k) => 1 - (1 - k) ** 4;
+const go = (t, start, length = 0.7) => ease(clamp((t - start) / length));
+const land = (t, start, length = 0.7) => out(clamp((t - start) / length));
+let D, start, end;
+const layers = {};
+const BLEND = 0.3;
+const SWAP = 0.2;
+
+/** Splits "*gold* words" into spans that can rise one after another. */
+function fillWords(el, text) {
+  el.innerHTML = "";
+  let gold = false;
+  for (const word of text.split(" ")) {
+    const s = document.createElement("span");
+    for (const [i, part] of word.split("*").entries()) {
+      if (i) gold = !gold;
+      if (part) { const e = document.createElement("i"); e.style.fontStyle = "normal"; if (gold) e.className = "gold"; e.textContent = part; s.append(e); }
+    }
+    s.append(" ");
+    el.append(s);
+  }
+}
+function wordsIn(el, t, at, until = 1e9, later) {
+  const away = go(t, until - 0.25, 0.25);
+  el.style.opacity = t < at || t > until ? 0 : 1 - away;
+  [...el.children].forEach((s, i) => { const k = land(t, later && i >= later[0] ? later[1] + (i - later[0]) * 0.09 : at + i * 0.09, 0.55); s.style.opacity = k; s.style.transform = `translateY(${(1 - k) * 0.55}em)`; });
+}
+const rise = (el, k, far = 40) => { el.style.opacity = clamp(k * 1.4); el.style.transform = `translateY(${(1 - k) * far}px) scale(${mix(0.96, 1, k)})`; };
+
+const calm = (k) => k * k * k * (k * (6 * k - 15) + 10);
+/** Between two views the camera zooms straight towards one point: every point of the app moves on a straight line. */
+function camera(keys, t) {
+  let i = keys.findIndex(([at]) => at > t);
+  if (i === 0) return { c: [...keys[0][1].c], s: keys[0][1].s };
+  if (i < 0) i = keys.length;
+  const [a, A] = keys[i - 1];
+  const [b, B] = keys[i] ?? [a, A];
+  const k = b > a ? calm(clamp((t - a) / (b - a))) : 1;
+  const s = A.s * (B.s / A.s) ** k;
+  const w = Math.abs(1 / A.s - 1 / B.s) < 1e-5 ? k : (1 / A.s - 1 / s) / (1 / A.s - 1 / B.s);
+  return { c: [mix(A.c[0], B.c[0], w), mix(A.c[1], B.c[1], w)], s };
+}
+const onScreen = ({ c, s }, x, y) => [(x - c[0]) * s + 960, (y - c[1]) * s + 540];
+function place(el, cam) {
+  const [x, y] = onScreen(cam, 0, 0);
+  el.style.transform = `matrix(${cam.s},0,0,${cam.s},${x},${y})`;
+  // Round corners only while the edges of the app can be seen.
+  el.style.borderRadius = `${14 * clamp((4 / 3 - cam.s) / 0.12)}px`;
+}
+const takeTime = (sync, t) => {
+  let i = sync.findIndex(([at]) => at > t);
+  i = i < 0 ? sync.length - 1 : Math.max(1, i);
+  const [[a, x], [b, y]] = [sync[i - 1], sync[i]];
+  return x + ((t - a) / (b - a)) * (y - x);
+};
+const frameAt = (take, at) => {
+  const { frames } = D.takes[take];
+  let lo = 0, hi = frames.length - 1;
+  while (lo < hi) { const m = (lo + hi + 1) >> 1; if (frames[m][0] <= at) lo = m; else hi = m - 1; }
+  return `../recordings/v2/${take}/${frames[lo][1]}`;
+};
+async function show(img, src) { if (img.getAttribute("src") !== src) { img.src = src; await img.decode(); } }
+
+function makeLayer(id) {
+  const el = document.createElement("div");
+  el.className = "scene";
+  el.innerHTML = '<div class="app"><img class="shot"><div class="spots"></div><div class="rings"></div><div class="ripple"></div><svg class="cursor" viewBox="0 0 26 30" style="stroke:none"><path d="M3 2v21l5.6-5 3.9 9 4.3-1.9-3.9-8.8H21z" fill="#fff" stroke="#090909" stroke-width="1.6" stroke-linejoin="round"/></svg></div>';
+  $("layers").append(el);
+  const layer = { el, app: el.querySelector(".app"), img: el.querySelector("img"), cursor: el.querySelector(".cursor"), ripple: el.querySelector(".ripple"), rings: [], spots: [] };
+  for (const spot of D.shots[id].spots ?? []) {
+    const d = document.createElement("div");
+    d.className = "spot";
+    const [x, y, w, h] = spot.box;
+    d.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px;box-shadow:0 0 0 2000px rgba(9,9,9,${spot.dark})`;
+    el.querySelector(".spots").append(d);
+    layer.spots.push([d, spot]);
+  }
+  for (const ring of D.shots[id].rings ?? []) {
+    const r = document.createElement("div");
+    r.className = "ring";
+    const [x, y, w, h] = ring.box ?? [ring.c[0] - ring.r, ring.c[1] - (ring.ry ?? ring.r), ring.r * 2, (ring.ry ?? ring.r) * 2];
+    r.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-radius:${ring.box ? 12 : 99}px`;
+    el.querySelector(".rings").append(r);
+    layer.rings.push([r, ring]);
+  }
+  if (id === "look") for (const [i, lang] of ["ru", "uz"].entries()) {
+    const im = document.createElement("img");
+    im.src = `../recordings/v2/words-${lang}.png`;
+    layer.img.after(im);
+    if (i) im.previousElementSibling.before(im), el.querySelector(".app").insertBefore(im, el.querySelector(".spots"));
+    (layer.langs ??= []).push(im);
+  }
+  layers[id] = layer;
+}
+async function drawShot(id, t, from, to, last) {
+  const L = layers[id], S = D.shots[id];
+  const k = from <= 0 ? go(t, -0.35, 0.5) : go(t, from - SWAP, SWAP * 2);
+  const fade = last ? 1 - go(t, to - SWAP, SWAP * 2) : 1;
+  const on = t >= from - SWAP && t < to + SWAP;
+  L.el.style.opacity = on ? k * fade : 0;
+  if (!on) return;
+  // One scene fades into the next while both stand still and show the whole app, so only the page changes.
+  const cam = camera(S.cam, t);
+  place(L.app, cam);
+  const at = takeTime(S.sync, t);
+  await show(L.img, frameAt(S.take, at));
+  // The pointer, drawn from the saved path.
+  const { begin, events } = D.takes[S.take];
+  let { x, y } = begin;
+  let down = -9, held = false;
+  for (const e of events) {
+    if (e.t > at) break;
+    if (e.type === "move") { const m = ease(clamp((at - e.t) / e.length)); x = mix(x, e.x, m); y = mix(y, e.y, m); }
+    if (e.type === "down") { down = e.t; held = true; }
+    if (e.type === "up") held = false;
+  }
+  const press = held ? 0.86 : mix(0.86, 1, clamp((at - down - 0.06) / 0.2));
+  L.cursor.style.transform = `translate(${x - 3}px,${y - 2}px) scale(${(1.75 / Math.sqrt(cam.s)) * (down < 0 ? 1 : press)})`;
+  L.cursor.style.opacity = id === "reveal" ? 0 : id === "ask" && at > D.takes.ask.marks.type && at < D.takes.ask.marks.card + 2 ? 0 : 1;
+  const wave = clamp((at - down) / 0.55);
+  Object.assign(L.ripple.style, { left: `${x}px`, top: `${y}px`, opacity: down < 0 || wave >= 1 ? 0 : (1 - wave) * 0.9, transform: `scale(${mix(0.25, 1.25, out(wave))})` });
+  for (const [el, spot] of L.spots) el.style.opacity = go(t, spot.at, 0.8) * (1 - go(t, spot.until - 0.1, 0.6));
+  for (const [el, ring] of L.rings) {
+    const g = land(t, ring.at, 0.6) * (1 - go(t, ring.until - 0.3, 0.3));
+    el.style.opacity = g;
+    el.style.transform = `scale(${mix(1.18, 1, land(t, ring.at, 0.6))})`;
+  }
+  if (id === "look") L.langs.forEach((im, i) => { const w = go(t, D.languages[i] - 0.25, 0.5) * 115; im.style.clipPath = `polygon(0 0, ${w}% 0, ${w - 15}% 100%, 0 100%)`; });
+}
+
+const PANELS = [[260, 462, 434, 318, "Tasks", "in one app"], [709, 462, 348, 318, "Calendar", "in another"], [1072, 462, 340, 318, "Habits", "on paper"]];
+/** The three panels lift off the home page, stand apart in one straight row, and return to the page. */
+function drawPieces(t) {
+  const from = start("pieces"), to = start("reveal");
+  const el = $("pieces");
+  const gone = go(t, to + 1.0, 0.4);
+  const on = t > from - BLEND && t < to + 1.4;
+  el.style.opacity = on ? go(t, from - BLEND, 0.25) * (1 - gone) : 0;
+  if (!on) return;
+  const B = D.beats.pieces;
+  const leave = camera(D.shots.open.cam, D.end);
+  const home = camera(D.shots.reveal.cam, to);
+  const apart = calm(clamp((t - from) / 1.3));
+  const back = calm(clamp((t - to) / 1.05));
+  PANELS.forEach(([x, y], i) => {
+    const p = el.children[i];
+    const label = el.children[i + 3];
+    const lit = go(t, B[i + 1] - 0.15, 0.5);
+    const [ax, ay] = onScreen(leave, x, y);
+    const [bx, by] = onScreen(home, x, y);
+    const X = [171, 795, 1307][i], Y = 330;
+    p.style.opacity = mix(mix(1, mix(0.6, 1, lit), apart), 1, back);
+    p.style.transform = `matrix(${mix(mix(leave.s, 1.3, apart), home.s, back)},0,0,${mix(mix(leave.s, 1.3, apart), home.s, back)},${mix(mix(ax, X, apart), bx, back)},${mix(mix(ay, Y, apart), by, back)})`;
+    label.style.transform = `translate(${X + 4}px,${Y - 92 + (1 - lit) * 24}px)`;
+    label.style.opacity = lit * (1 - go(t, to - 0.35, 0.3));
+  });
+}
+async function drawPrivate(t) {
+  const from = start("private"), to = end("private"), B = D.beats.private;
+  const on = t > from - BLEND && t < to + BLEND;
+  $("private").style.opacity = on ? go(t, from - BLEND, 0.6) * (1 - go(t, to - 0.2, 0.5)) : 0;
+  if (!on) return;
+  await show($("mini"), frameAt("open", D.home.calm + (t - from)));
+  const lit = go(t, B[3] - 0.3, 0.9);
+  $("shade").style.opacity = mix(0.86, 0, lit);
+  $("laptop").style.transform = `scale(${mix(1.5, 1, lit) * (1 + 0.006 * (t - from)) * (1 + 0.25 * go(t, to - 0.3, 0.6))})`;
+  wordsIn($("v0"), t, B[0], B[1] - 0.12);
+  wordsIn($("v1"), t, B[1], B[3] - 0.15);
+  wordsIn($("v2"), t, B[2], B[3] - 0.15);
+  wordsIn($("v3"), t, B[3]);
+}
+function drawInside(t) {
+  const from = start("inside"), to = end("inside"), B = D.beats.inside;
+  const on = t > from - BLEND && t < to + BLEND;
+  $("inside").style.opacity = on ? go(t, from - BLEND, 0.6) * (1 - go(t, to - 0.2, 0.5)) : 0;
+  if (!on) return;
+  const zoom = mix(0.93, 1, land(t, from - 0.3, 1.6)) * (1 + 0.0025 * (t - from));
+  // Only the upper row exists at first, so the picture sits lower and closer until the assistant appears.
+  const whole = go(t, B[3] - 0.7, 1);
+  $("inside").style.transform = `translateY(${mix(150, 0, whole)}px) scale(${zoom * mix(1.06, 1, whole)})`;
+  $("machine").style.height = `${mix(470, 800, whole)}px`;
+  [["n1", B[0]], ["n2", B[0] + 0.45], ["n3", B[0] + 0.9], ["n4", B[3] - 0.1], ["gate", B[3] + 0.9]].forEach(([id, at]) => rise($(id), land(t, at, 0.8)));
+  $("w1").style.strokeDashoffset = 1 - go(t, B[1] + 0.3);
+  $("w2").style.strokeDashoffset = 1 - go(t, B[2] + 1.0);
+  $("w3").style.strokeDashoffset = 1 - go(t, B[3] + 0.4, 1);
+  const yes = B[4] - 0.7;
+  // First trip: screens, server, database. Second trip: the assistant waits until the person confirms.
+  const legs = [[B[1] + 1.2, 1.1, [410, 500], [960, 500]], [B[2] + 1.6, 1.0, [960, 500], [1510, 500]]];
+  let [x, y] = legs[0][2];
+  let shown = go(t, B[1] + 0.7, 0.4) * (1 - go(t, B[2] + 2.9, 0.4));
+  for (const [at, length, , target] of legs) { const k = go(t, at, length); x = mix(x, target[0], k); y = mix(y, target[1], k); }
+  if (t > B[3]) {
+    shown = go(t, B[3] + 0.3, 0.4) * (1 - go(t, yes + 1.3, 0.3));
+    x = mix(410, 700, go(t, B[3] + 0.8, 0.9)); y = 800 - 55 * go(t, B[3] + 0.8, 0.9);
+    x = mix(x, 960, go(t, yes + 0.15, 0.5)); y = mix(y, 500, go(t, yes + 0.5, 0.7));
+  }
+  Object.assign($("packet").style, { left: `${x}px`, top: `${y}px`, opacity: shown });
+  const ok = Math.max(land(t, B[2] + 0.5, 0.5) * (1 - go(t, B[3] - 0.2, 0.3)), land(t, yes + 1.0, 0.4));
+  $("check").style.opacity = ok; $("check").style.transform = `scale(${mix(0.3, 1, ok)})`;
+  const pressed = go(t, yes, 0.25);
+  Object.assign($("gate").style, { background: pressed > 0.5 ? "#F5C542" : "#151515", color: pressed > 0.5 ? "#151515" : "#fff", borderColor: "#F5C542" });
+  $("n2").style.borderColor = t > B[1] + 2 ? "#E5AA24" : "#353126";
+  $("n3").style.borderColor = t > B[2] + 2.5 ? "#E5AA24" : "#353126";
+}
+function drawProof(t) {
+  const from = start("proof"), to = end("proof"), B = D.beats.proof;
+  const on = t > from - BLEND && t < to + BLEND;
+  $("proof").style.opacity = on ? go(t, from - BLEND, 0.6) * (1 - go(t, to - 0.2, 0.5)) : 0;
+  if (!on) return;
+  wordsIn($("q0"), t, B[0], B[1] - 0.05);
+  const tests = land(t, B[1] - 0.05, 0.6) * (1 - go(t, B[2] - 0.3, 0.35));
+  $("tests").style.opacity = tests;
+  $("tests").style.transform = `scale(${1 + 0.008 * (t - B[1])}) translateX(${-200 * go(t, B[2] - 0.3, 0.4)}px)`;
+  $("count").textContent = Math.round(814 * out(clamp((t - B[1]) / 1.6)));
+  [...$("bars").children].forEach((row, i) => { row.style.opacity = land(t, B[1] + 0.25 + i * 0.16, 0.5); row.querySelector("u").style.width = `${land(t, B[1] + 0.3 + i * 0.16, 1.1) * (D.tests[i][1] / 394) * 480}px`; });
+  $("early").style.opacity = go(t, B[2] - 0.2, 0.3);
+  $("early").style.transform = `scale(${1 + 0.009 * Math.max(0, t - B[2])})`;
+  wordsIn($("q1"), t, B[2]);
+  wordsIn($("q2"), t, B[2] + 1.1);
+  rise($("repo"), land(t, B[3] - 0.05, 0.7));
+  const address = "github.com/kamazaynutdinov0210/My_day";
+  $("repo").textContent = address.slice(0, Math.round(address.length * clamp((t - B[3] - 0.1) / 1.1)));
+}
+async function drawClose(t) {
+  const from = start("close"), B = D.beats.close;
+  const on = t > from - BLEND;
+  $("close").style.opacity = on ? go(t, from - BLEND, 0.6) * (1 - go(t, D.end - 0.7, 0.6)) : 0;
+  if (!on) return;
+  const k = land(t, B[0] - 0.35, 0.9);
+  const up = land(t, B[1] - 0.2, 1.8);
+  await show($("lastshot"), frameAt("open", D.home.calm + (t - from)));
+  place($("closeback").firstElementChild, { c: [720, (540 - mix(1120, 725, up) + 5 * Math.max(0, t - B[1])) / 0.98], s: 0.98 });
+  $("closeback").style.opacity = up;
+  $("logo").style.opacity = k; $("logo").style.transform = `scale(${mix(0.6, 1, k) * (1 + 0.004 * (t - from))}) translateY(${(1 - k) * 60}px)`;
+  wordsIn($("k0"), t, B[0]);
+  wordsIn($("k1"), t, B[1]);
+  [...$("k1").children].forEach((s, i) => { if (i > 1) { const w = land(t, B[2] + (i - 2) * 0.09, 0.55); s.style.opacity = w; s.style.transform = `translateY(${(1 - w) * 0.55}em)`; } });
+  rise($("k2"), land(t, B[2] + 0.9, 0.8));
+}
+
+window.setup = async (data) => {
+  D = data;
+  D.end = D.times.end;
+  start = (id) => D.times.scenes.find((s) => s.id === id).start;
+  end = (id) => D.times.scenes.find((s) => s.id === id).end;
+  for (const id of Object.keys(D.shots)) makeLayer(id);
+  const still = new Image();
+  still.src = frameAt("open", D.home.end);
+  await still.decode();
+  for (const [x, y, w, h] of PANELS) $("pieces").insertAdjacentHTML("beforeend", `<div class="piece" style="width:${w}px;height:${h}px;background-image:url('${still.src}');background-position:-${x}px -${y}px"></div>`);
+  for (const [, , , , name, where] of PANELS) $("pieces").insertAdjacentHTML("beforeend", `<div class="abs" style="font-size:50px;font-weight:700;letter-spacing:-.02em">${name} <span class="soft" style="font-weight:600;font-size:38px">${where}</span></div>`);
+  for (const [name, n] of D.tests) $("bars").insertAdjacentHTML("beforeend", `<div style="height:125px"><p style="font-size:32px;font-weight:600;margin-bottom:12px">${name}</p><u style="display:inline-block;height:26px;border-radius:13px;background:#F5C542"></u><span class="soft" style="font-size:30px;margin-left:18px">${n}</span></div>`);
+  for (const w of D.words) {
+    const el = document.createElement("div");
+    el.className = "say";
+    el.style.cssText = `left:${w.x ?? 960}px;top:${w.y}px;font-size:${w.size}px;transform:translate(-50%,-50%)`;
+    if (w.pill) el.style.cssText += ";background:rgba(9,9,9,.92);padding:16px 38px 20px;border-radius:60px;letter-spacing:-.02em";
+    fillWords(el, w.text);
+    $("says").append(el);
+    w.el = el;
+  }
+  for (const [id, text] of [["v0", "The best part: what you *don’t* see."], ["v1", "No online *account*."], ["v2", "No *tracking*."], ["v3", "Your plans stay on *your computer*."], ["q0", "Is it *solid*?"], ["q1", "Still *early*."], ["q2", "The public download isn’t out yet."], ["k0", "My Day"], ["k1", "*One* page. Your *whole day*."]]) fillWords($(id), text);
+  await document.fonts.load("700 40px InterC", "Русский");
+  await document.fonts.ready;
+  await Promise.all([...document.images].filter((x) => x.src).map((x) => x.decode()));
+};
+window.renderAt = async (t) => {
+  $("glow").style.transform = `translate(${960 + Math.sin(t * 0.21) * 620}px,${300 + Math.cos(t * 0.17) * 260}px)`;
+  // The arc scene goes on with the shot of the reveal, so that shot lasts two scenes.
+  const span = (id) => (id === "reveal" ? [start("reveal") + 0.95, end("arc")] : [start(id), end(id)]);
+  for (const id of Object.keys(D.shots)) { const [a, b] = span(id); await drawShot(id, t, a, b, ["open", "look"].includes(id)); }
+  drawPieces(t);
+  await drawPrivate(t);
+  drawInside(t);
+  drawProof(t);
+  await drawClose(t);
+  let dark = 0;
+  for (const w of D.words) {
+    wordsIn(w.el, t, w.at, w.until, w.later);
+    if (w.pill) w.el.style.opacity *= go(t, w.at, 0.3);
+    if (w.y > 700 && !w.pill && w.at > start("reveal") + 6) dark = Math.max(dark, go(t, w.at - 0.3, 0.5) * (1 - go(t, w.until - 0.15, 0.4)));
+  }
+  $("scrim").style.opacity = dark;
+  const inApp = t < end("open") || (t > start("reveal") + 1 && t < end("look") - 0.2);
+  $("tag").style.opacity = inApp ? 1 : 0;
+  const f = D.beats.jump;
+  $("tag").textContent = t < end("open") ? "Example data, recorded in a browser" : t > f && t < end("focus") ? "Example data. Clock moved forward 25 minutes" : "Example data";
+};
+</script>

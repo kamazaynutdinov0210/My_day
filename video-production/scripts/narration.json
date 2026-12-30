@@ -1,0 +1,24 @@
+{
+  "voice": "am_michael",
+  "speed": 1,
+  "captions": {
+    "Add a meeting tomorrow at ten: project review.": "“Add a meeting tomorrow at 10: project review”",
+    "And there it is, tomorrow at ten.": "And there it is, tomorrow at 10.",
+    "Inside, it is TypeScript: Electron, Next, Nest and SQLite.": "Inside, it is TypeScript: Electron, Next.js, NestJS and SQLite.",
+    "On December thirty-first, eight hundred and fourteen automatic tests passed.": "On December 31, 814 automatic tests passed."
+  },
+  "highlight": ["whole day", "one page", "online account", "own computer", "own disk", "without internet", "arc", "sun", "count goes up", "focus timer", "Hold the button", "one sentence", "no internet", "no AI key", "Add to calendar", "One click", "nothing before you say yes", "while the app is open", "no public download yet", "checks the request again", "814", "not tested yet", "GitHub"],
+  "scenes": [
+    { "id": "hook", "lines": ["Your tasks are in one app.", "Your calendar is in another.", "Your habits are on paper.", "My Day puts the whole day on one page."] },
+    { "id": "problem", "lines": ["Many planners also want an online account.", "My Day does not."] },
+    { "id": "how", "lines": ["It is a Windows app.", "The screens and a small server run on your own computer.", "What you write goes into a database file on your own disk.", "So it works without internet."] },
+    { "id": "day", "lines": ["This is your day.", "The arc runs from six in the morning to midnight.", "The sun shows the time now, and the coloured pieces are your events.", "Below are your tasks, your schedule and your habits.", "Finish a task, and the count goes up."] },
+    { "id": "focus", "lines": ["Need quiet time?", "Start the focus timer.", "Hold the button when you are done, and your time is saved."] },
+    { "id": "sentence", "lines": ["Now plan with one sentence.", "Add a meeting tomorrow at ten: project review.", "My Day reads it and prepares the event.", "It needs no internet, and no AI key.", "Press Add to calendar.", "And there it is, tomorrow at ten."] },
+    { "id": "look", "lines": ["Prefer a light look?", "One click."] },
+    { "id": "limits", "lines": ["The assistant saves nothing before you say yes.", "And two honest limits.", "Reminders arrive only while the app is open.", "And there is no public download yet."] },
+    { "id": "hood", "lines": ["Inside, it is TypeScript: Electron, Next, Nest and SQLite.", "When you say yes, the server checks the request again before it saves."] },
+    { "id": "results", "lines": ["On December thirty-first, eight hundred and fourteen automatic tests passed.", "Real phones are not tested yet."] },
+    { "id": "closing", "lines": ["My Day.", "See the code on GitHub."] }
+  ]
+}

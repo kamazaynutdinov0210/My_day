@@ -32,6 +32,18 @@
 
 <p align="center"><em>Your whole day on one page, in warm cream or in black and yellow. Example data.</em></p>
 
+## 🎬 Product demo
+
+<p align="center">
+  <a href="https://youtu.be/pg1Q7zS707A"><img src="video-production/thumbnails/my-day-film.png" width="720" alt="Watch the My Day film: your whole day, one page"></a>
+</p>
+
+<p align="center"><strong>2 min 4 s, Full HD, English.</strong> Subtitles: <a href="video-production/subtitles/my-day-film.srt">SRT</a>, <a href="video-production/subtitles/my-day-film.vtt">VTT</a>. <a href="video-production/README.md">How it was made</a>.</p>
+
+- **Shown:** the day page, focus time, planning with one sentence, calendar, habits, projects, notes, analytics, reminders, the light theme, three languages, and how the app works inside.
+- **Made up or shortened:** the data is made up, the screens were recorded in a browser, waiting times were cut, and in the focus scene the clock was moved forward 25 minutes.
+- **Not shown:** the Windows installer, Windows pop-ups, backups and phones. The public download is not out yet.
+
 ---
 
 ## ✨ Why My Day?

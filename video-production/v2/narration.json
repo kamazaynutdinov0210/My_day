@@ -1,0 +1,19 @@
+{
+  "voice": "am_michael",
+  "speed": 1.04,
+  "scenes": [
+    { "id": "open", "lead": 3.0, "tail": 2.4, "parts": [["Watch the number."], ["One click, and the whole day moves forward."]], "gap": 0.35 },
+    { "id": "pieces", "lead": 0.25, "tail": 0.45, "parts": [["Most days are not that simple."], ["Tasks live in one app.", "The calendar in another.", "Habits, on paper."], ["So you plan your day in pieces."]], "gap": 0.3 },
+    { "id": "reveal", "lead": 0.4, "tail": 1.3, "parts": [["My Day puts the pieces together."], ["One page.", "Your whole day."]], "gap": 0.45 },
+    { "id": "arc", "lead": 0.4, "tail": 1.7, "parts": [["This arc is today, from six in the morning to midnight."], ["The sun is now, and the coloured blocks are what's coming."]], "gap": 0.35 },
+    { "id": "focus", "lead": 0.6, "tail": 3.4, "parts": [["Pick what matters, and start a focus session."], ["When you're done, hold the button, and your time is saved."]], "gap": 0.9 },
+    { "id": "ask", "lead": 0.35, "tail": 3.6, "parts": [["Something new comes up?", "Just write it down."], ["Add a meeting tomorrow at ten: project review."], ["My Day understands the sentence, and shows you the event first."], ["You say yes, and it's on your calendar."]], "gap": 0.5 },
+    { "id": "habits", "lead": 0.35, "tail": 2.0, "parts": [["Small things count too."], ["Tick a habit, and your streak grows."]], "gap": 0.4 },
+    { "id": "more", "lead": 0.3, "tail": 1.2, "parts": [["Projects.", "Notes.", "Analytics."], ["Reminders, that arrive while the app is open."], ["All in the same place."]], "gap": 0.45 },
+    { "id": "look", "lead": 0.3, "tail": 1.9, "parts": [["Dark, or light."], ["English, Russian, or Uzbek."]], "gap": 0.7 },
+    { "id": "private", "lead": 0.5, "tail": 0.6, "parts": [["But the best part is something you don't see."], ["No online account.", "No tracking."], ["Your plans stay on your own computer."]], "gap": 0.4 },
+    { "id": "inside", "lead": 0.25, "tail": 0.9, "parts": [["Here is how it works."], ["The screens talk to a small server on your own machine."], ["It checks each request, and writes it to a local database."], ["Even the assistant can't save anything, until you confirm."]], "gap": 0.35 },
+    { "id": "proof", "lead": 0.4, "tail": 0.8, "parts": [["Is it solid?"], ["Eight hundred and fourteen automatic tests say yes."], ["It's still early, and the public download isn't out yet."], ["But the code is already there to see."]], "gap": 0.35 },
+    { "id": "close", "lead": 0.5, "tail": 3.2, "parts": [["My Day."], ["One page.", "Your whole day."]], "gap": 0.5 }
+  ]
+}

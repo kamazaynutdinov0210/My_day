@@ -1,0 +1,14 @@
+# Large or generated files stay on this computer.
+renders/
+audio/
+recordings/
+models/
+tools/
+node_modules/
+*.mp4
+*.mov
+*.webm
+*.wav
+*.mp3
+*.db
+demo-account.json
