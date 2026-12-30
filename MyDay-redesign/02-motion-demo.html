@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>My Day — motion spec & demo</title>
+<meta name="claude:search" content="A live, triggerable demo of the My Day planner's animation system in its slate + green developer-tool aesthetic: sidebar nav transitions, staggered dashboard entrance, card hover lift, task-completion check, modal and dropdown transitions, progress ring with counter count-up, toast slide-in, and skeleton shimmer loading. Pure CSS and small JS, offline-safe, with reduced-motion handling. A motion reference for implementing subtle UI animation in a dense productivity app.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --bg:#0f172a; --surface:#1b2336; --raised:#272f42; --line:#334155; --line-soft:#232c44;
+    --fg:#f8fafc; --muted:#94a3b8; --faint:#5b6678;
+    --accent:#22c55e; --accent-dim:#163123; --bad:#ef4444; --warn:#e0b24a;
+    --r:6px; --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    /* skill motion tokens — subtle tier */
+    --ease:cubic-bezier(.22,1,.36,1); --ease-in:cubic-bezier(.4,0,1,1);
+    --t-fast:160ms; --t-base:240ms; --t-slow:340ms;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--fg);font:13px/1.5 var(--sans);-webkit-font-smoothing:antialiased;padding:22px}
+  .mono{font-family:var(--mono);font-size:11.5px}
+  h1{font-size:17px;font-weight:600;letter-spacing:-.3px}
+  .lead{color:var(--muted);font-size:12.5px;margin:4px 0 18px;max-width:70ch}
+  button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;align-items:start}
+  .demo{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+  .demo>header{display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;border-bottom:1px solid var(--line);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .demo>header .tier{margin-left:auto;font-family:var(--mono);font-size:9.5px;letter-spacing:0;text-transform:none;border:1px solid var(--line);border-radius:3px;padding:1px 5px;color:var(--faint)}
+  .demo>header .tier.e{color:var(--accent);border-color:var(--accent-dim)}
+  .stage{padding:14px 12px;min-height:118px;position:relative}
+  .replay{display:flex;align-items:center;gap:6px;height:28px;padding:0 10px;border:1px solid var(--line);border-radius:var(--r);color:var(--muted);font-size:11px;background:var(--raised)}
+  .replay:hover{color:var(--fg);border-color:var(--faint)}
+  .spec{font-family:var(--mono);font-size:10px;color:var(--faint);padding:7px 12px;border-top:1px solid var(--line-soft);background:#161e30}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+  /* shared bits */
+  .chk{width:16px;height:16px;border:1.6px solid var(--faint);border-radius:4px;flex:0 0 auto;position:relative;transition:background var(--t-fast),border-color var(--t-fast)}
+  .chk svg{position:absolute;inset:0;width:100%;height:100%;stroke:#0f172a;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:18;stroke-dashoffset:18}
+  .chk.on{background:var(--accent);border-color:var(--accent)}
+  .chk.on svg{stroke-dashoffset:0;transition:stroke-dashoffset var(--t-base) var(--ease) 60ms}
+  .pill{font-family:var(--mono);font-size:10px;color:var(--muted);border:1px solid var(--line);border-radius:3px;padding:1px 6px}
+</style>
+</head>
+<body>
+<h1>My Day — motion spec &amp; live demo</h1>
+<p class="lead">Subtle-tier motion (UI/UX Pro Max dial 3) for the dense slate + green shell. Pure CSS + small JS, no GSAP/Lottie/CDN — offline-safe. Every effect degrades to its final state under <span class="mono">prefers-reduced-motion</span>. Hover or hit <span class="mono">Replay</span> on each.</p>
+<div class="grid" id="grid"></div>
+
+<script>
+const PRM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const demos = [];
+function demo(title, tier, spec, buildStage, replay){ demos.push({title,tier,spec,buildStage,replay}); }
+
+/* 1 — Sidebar nav transition */
+demo('Sidebar / nav transition','Essential','active bar slides · 240ms · ease-out', stage=>{
+  stage.innerHTML = `<style>
+    .snav{display:flex;flex-direction:column;gap:2px;position:relative}
+    .snav .bar{position:absolute;left:0;width:2px;height:26px;background:var(--accent);border-radius:2px;top:0;transition:top var(--t-base) var(--ease)}
+    .snav a{display:flex;align-items:center;gap:9px;height:28px;padding:0 10px;border-radius:5px;color:var(--muted);font-size:12.5px;transition:background var(--t-fast),color var(--t-fast)}
+    .snav a.on{background:var(--raised);color:var(--fg)}
+    .snav i{width:6px;height:6px;border-radius:2px;background:currentColor;opacity:.6}
+  </style>
+  <div class="snav"><span class="bar"></span>
+    ${['Today','Tasks','Calendar','Habits'].map((n,i)=>`<a data-i="${i}" class="${i==0?'on':''}"><i></i>${n}</a>`).join('')}
+  </div>`;
+  const bar=stage.querySelector('.bar'), links=[...stage.querySelectorAll('.snav a')];
+  const move=el=>{links.forEach(l=>l.classList.remove('on'));el.classList.add('on');bar.style.top=(el.offsetTop)+'px';};
+  links.forEach(l=>l.addEventListener('mouseenter',()=>move(l)));
+  requestAnimationFrame(()=>{bar.style.top='0px';});
+  return ()=>{let i=0;const seq=()=>{move(links[i%4]);i++;if(i<4)setTimeout(seq,300);};seq();};
+});
+
+/* 2 — Dashboard staggered entrance */
+demo('Dashboard staggered entrance','Essential','opacity+y8 · 300ms · stagger 30ms · power1.out', stage=>{
+  stage.innerHTML=`<style>
+    .stag .row{display:flex;align-items:center;gap:9px;height:26px;padding:0 8px;border-bottom:1px solid var(--line-soft);font-size:12px}
+    .stag .row b{font-family:var(--mono);font-size:10.5px;color:var(--accent);margin-left:auto}
+    .stag.run .row{animation:rise var(--t-base) var(--ease) both}
+    @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  </style>
+  <div class="stag">${['Agenda','Focus block','Habits','Up next','Stats'].map(n=>`<div class="row">${n}<b>↳</b></div>`).join('')}</div>`;
+  const wrap=stage.querySelector('.stag'), rows=[...stage.querySelectorAll('.row')];
+  const run=()=>{wrap.classList.remove('run');void wrap.offsetWidth;rows.forEach((r,i)=>r.style.animationDelay=(i*0.03)+'s');wrap.classList.add('run');};
+  requestAnimationFrame(run); return run;
+});
+
+/* 3 — Card hover lift */
+demo('Card hover &amp; interaction','Essential','translateY -2 + border/bg · 160ms', stage=>{
+  stage.innerHTML=`<style>
+    .hc{border:1px solid var(--line);border-radius:6px;padding:12px;background:var(--raised);transition:transform var(--t-fast) var(--ease),border-color var(--t-fast),box-shadow var(--t-fast);cursor:pointer}
+    .hc:hover{transform:translateY(-2px);border-color:var(--faint);box-shadow:0 6px 18px rgb(0 0 0 /.35)}
+    .hc:active{transform:translateY(0)}
+    .hc .t{font-size:12.5px;font-weight:500;margin-bottom:5px}
+    .hc .m{font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+  </style>
+  <div class="hc"><div class="t">Website relaunch</div><div class="m">6 tasks · due Fri</div></div>
+  <p style="color:var(--faint);font-size:11px;margin-top:10px">Hover the card.</p>`;
+  return ()=>{const c=stage.querySelector('.hc');c.style.transition='none';c.style.transform='translateY(-2px)';setTimeout(()=>{c.style.transition='';c.style.transform='';},180);};
+});
+
+/* 4 — Task completion */
+demo('Task completion','Essential','check draw 240ms → strike → row collapse+fade', stage=>{
+  stage.innerHTML=`<style>
+    .tl .row{display:flex;align-items:center;gap:10px;height:34px;padding:0 4px;border-bottom:1px solid var(--line-soft);font-size:12.5px;overflow:hidden;transition:height var(--t-slow) var(--ease),opacity var(--t-base),margin var(--t-slow) var(--ease)}
+    .tl .row .t{transition:color var(--t-base),text-decoration-color var(--t-base)}
+    .tl .row.done .t{color:var(--faint);text-decoration:line-through}
+    .tl .row.gone{height:0;opacity:0;margin-top:-1px}
+  </style>
+  <div class="tl">
+    ${['Ship CI fix','Review audit','Regenerate backup codes'].map(t=>`<div class="row"><span class="chk"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg></span><span class="t">${t}</span></div>`).join('')}
+  </div>`;
+  const rows=[...stage.querySelectorAll('.row')];
+  rows.forEach(r=>r.querySelector('.chk').addEventListener('click',()=>toggle(r)));
+  function toggle(r){const c=r.querySelector('.chk');const on=c.classList.toggle('on');r.classList.toggle('done',on);if(on)setTimeout(()=>r.classList.add('gone'),520);else r.classList.remove('gone');}
+  return ()=>{rows.forEach(r=>{r.classList.remove('gone','done');r.querySelector('.chk').classList.remove('on');});setTimeout(()=>toggle(rows[0]),200);};
+});
+
+/* 5 — Modal transition */
+demo('Modal transition','Essential','backdrop fade + panel scale .96→1 · 240ms', stage=>{
+  stage.innerHTML=`<style>
+    .mbtn{display:inline-flex;height:30px;align-items:center;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--raised);font-size:12px}
+    .mback{position:absolute;inset:0;background:rgb(3 6 12 /.6);opacity:0;pointer-events:none;transition:opacity var(--t-base);display:grid;place-items:center;backdrop-filter:blur(2px)}
+    .mback.on{opacity:1;pointer-events:auto}
+    .mpan{width:210px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px;transform:scale(.96) translateY(6px);opacity:0;transition:transform var(--t-base) var(--ease),opacity var(--t-base)}
+    .mback.on .mpan{transform:none;opacity:1}
+    .mpan b{font-size:13px}.mpan p{color:var(--muted);font-size:11.5px;margin:6px 0 12px}
+    .mpan .x{height:28px;padding:0 12px;border-radius:5px;background:var(--accent);color:#0f172a;font-weight:600;font-size:11.5px}
+  </style>
+  <button class="mbtn">Open dialog</button>
+  <div class="mback"><div class="mpan"><b>Delete project?</b><p>This removes all 6 tasks.</p><button class="x">Confirm</button></div></div>`;
+  const back=stage.querySelector('.mback');
+  stage.querySelector('.mbtn').addEventListener('click',()=>back.classList.add('on'));
+  back.addEventListener('click',e=>{if(e.target===back||e.target.classList.contains('x'))back.classList.remove('on');});
+  return ()=>{back.classList.add('on');setTimeout(()=>back.classList.remove('on'),1400);};
+});
+
+/* 6 — Dropdown transition */
+demo('Dropdown transition','Essential','pop-in scale .98 + y-4 · 160ms', stage=>{
+  stage.innerHTML=`<style>
+    .ddb{display:inline-flex;height:30px;align-items:center;gap:6px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--raised);font-size:12px}
+    .ddm{position:absolute;margin-top:6px;width:150px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:4px;transform-origin:top left;transform:scale(.98) translateY(-4px);opacity:0;pointer-events:none;transition:transform var(--t-fast) var(--ease),opacity var(--t-fast)}
+    .ddm.on{transform:none;opacity:1;pointer-events:auto}
+    .ddm a{display:block;padding:6px 8px;border-radius:4px;font-size:12px;color:var(--muted)}
+    .ddm a:hover{background:var(--raised);color:var(--fg)}
+  </style>
+  <button class="ddb">Options ▾</button>
+  <div class="ddm">${['Rename','Duplicate','Archive','Delete'].map(x=>`<a>${x}</a>`).join('')}</div>`;
+  const m=stage.querySelector('.ddm');
+  stage.querySelector('.ddb').addEventListener('click',e=>{e.stopPropagation();m.classList.toggle('on');});
+  document.addEventListener('click',()=>m.classList.remove('on'));
+  return ()=>{m.classList.add('on');setTimeout(()=>m.classList.remove('on'),1200);};
+});
+
+/* 7 — Progress ring + counter */
+demo('Progress ring + counter','High','stroke-dashoffset + count-up · 800ms', stage=>{
+  stage.innerHTML=`<style>
+    .ring{display:flex;align-items:center;gap:16px}
+    .ring svg{transform:rotate(-90deg)}
+    .ring .track{stroke:var(--line)}.ring .val{stroke:var(--accent);stroke-linecap:round;transition:stroke-dashoffset 800ms var(--ease)}
+    .ring .num{font-family:var(--mono);font-size:26px;letter-spacing:-1px}
+    .ring .num small{font-size:12px;color:var(--faint)}
+    .ring .lab{color:var(--muted);font-size:11.5px}
+  </style>
+  <div class="ring">
+    <svg width="72" height="72" viewBox="0 0 72 72"><circle class="track" cx="36" cy="36" r="30" fill="none" stroke-width="6"/><circle class="val" cx="36" cy="36" r="30" fill="none" stroke-width="6" stroke-dasharray="188.5" stroke-dashoffset="188.5"/></svg>
+    <div><div class="num"><span class="c">0</span><small>%</small></div><div class="lab">Week completion</div></div>
+  </div>`;
+  const val=stage.querySelector('.val'), num=stage.querySelector('.c');
+  const run=(pct=87)=>{const circ=188.5;val.style.transition='none';val.style.strokeDashoffset=circ;num.textContent='0';void val.offsetWidth;val.style.transition='';requestAnimationFrame(()=>val.style.strokeDashoffset=circ*(1-pct/100));
+    const t0=performance.now();const step=t=>{const k=Math.min((t-t0)/800,1);num.textContent=Math.round(k*pct);if(k<1)requestAnimationFrame(step);};requestAnimationFrame(step);};
+  requestAnimationFrame(()=>run()); return ()=>run();
+});
+
+/* 8 — Toast */
+demo('Toast / notification','High','slide-in y8 + fade · 200ms, auto-dismiss', stage=>{
+  stage.innerHTML=`<style>
+    .tbtn{display:inline-flex;height:30px;align-items:center;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--raised);font-size:12px}
+    .tstack{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:7px;align-items:flex-end}
+    .toast{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-left:2px solid var(--accent);border-radius:6px;padding:8px 11px;font-size:12px;animation:tin var(--t-base) var(--ease) both}
+    @keyframes tin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+    .toast.out{animation:tout 180ms var(--ease-in) both}
+    @keyframes tout{to{opacity:0;transform:translateY(6px)}}
+    .toast i{width:7px;height:7px;border-radius:50%;background:var(--accent)}
+  </style>
+  <button class="tbtn">Trigger toast</button><div class="tstack"></div>`;
+  const stack=stage.querySelector('.tstack');let n=0;
+  const fire=()=>{const el=document.createElement('div');el.className='toast';el.innerHTML='<i></i>Task saved';stack.appendChild(el);setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),200);},2000);};
+  stage.querySelector('.tbtn').addEventListener('click',fire);
+  return fire;
+});
+
+/* 9 — Skeleton loading */
+demo('Skeleton loading','High','shimmer sweep 1.1s → content cross-fade', stage=>{
+  stage.innerHTML=`<style>
+    .sk .line{height:11px;border-radius:4px;background:linear-gradient(90deg,var(--raised) 0%,#30405e 50%,var(--raised) 100%);background-size:200% 100%;animation:sweep 1.1s linear infinite;margin:0 0 9px}
+    @keyframes sweep{to{background-position:-200% 0}}
+    .real{animation:fin var(--t-base) var(--ease) both}
+    @keyframes fin{from{opacity:0}to{opacity:1}}
+    .real .r{display:flex;gap:8px;align-items:center;font-size:12.5px;margin-bottom:9px}.real .r b{font-family:var(--mono);font-size:10.5px;color:var(--accent);margin-left:auto}
+  </style>
+  <div class="box"></div>`;
+  const box=stage.querySelector('.box');
+  const load=()=>{box.innerHTML='<div class="sk"><div class="line" style="width:80%"></div><div class="line" style="width:95%"></div><div class="line" style="width:60%"></div></div>';
+    setTimeout(()=>{box.innerHTML='<div class="real"><div class="r">Finish Q4 report<b>2h</b></div><div class="r">Review audit<b>done</b></div><div class="r">Deploy build<b>15:30</b></div></div>';},1400);};
+  load(); return load;
+});
+
+/* render */
+const grid=document.getElementById('grid');
+demos.forEach(d=>{
+  const card=document.createElement('section');card.className='demo';
+  card.innerHTML=`<header>${d.title}<span class="tier ${d.tier==='Essential'?'e':''}">${d.tier}</span></header><div class="stage"></div><div class="spec"><button class="replay">↻ Replay</button><span style="margin-left:9px">${d.spec}</span></div>`;
+  const stage=card.querySelector('.stage');
+  const replay=d.buildStage(stage);
+  card.querySelector('.replay').addEventListener('click',()=>{try{replay&&replay();}catch(e){}});
+  grid.appendChild(card);
+});
+</script>
+</body>
+</html>
