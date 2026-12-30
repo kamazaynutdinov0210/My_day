@@ -1,0 +1,778 @@
+// My Day — Prisma schema
+// SOURCE OF TRUTH for all persisted entities.
+// Owned by: AI #1 (Architect). Do not fork or duplicate models elsewhere.
+// Any breaking change must follow the process in docs/ARCHITECTURE.md §"Changing the contract".
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// ENUMS — removed for SQLite (no enum types). Enum-typed fields are String
+// columns whose values are the same literals; allowed values are enforced by
+// DTO validation (@IsEnum against apps/api/src/common/enums.ts).
+// Generated from prisma/schema.prisma by scripts/convert-sqlite-schema.py — do not edit by hand.
+// ─────────────────────────────────────────────────────────────────────────
+
+// Habit tracking (see docs/DATABASE.md §Habits).
+// Only COMPLETED and SKIPPED are persisted; MISSED/DUE_TODAY/UPCOMING/NOT_SCHEDULED are derived.
+// ─────────────────────────────────────────────────────────────────────────
+// HABITS
+// ─────────────────────────────────────────────────────────────────────────
+
+// A user-defined recurring routine. The schedule is a set of weekdays
+// (0 = Sunday .. 6 = Saturday) stored as an Int[]; `reminderTime` is an
+// optional "HH:mm" 24h string. Logs live in HabitLog with a per-day
+// (habitId, date) unique constraint; MISSED/DUE_TODAY/UPCOMING/NOT_SCHEDULED
+// are derived, never stored (see docs/DATABASE.md §Habits).
+model Habit {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  name          String
+  icon          String   // icon key, e.g. "moon", "dumbbell"
+  color         String   // color key / hex, e.g. "#8b5cf6"
+  scheduleDays String // 0 (Sun) .. 6 (Sat); empty array = every day
+  reminderTime String?  // "HH:mm" 24h
+  position     Int
+  startDate    DateTime @default(now())
+  archivedAt   DateTime?
+
+  logs          HabitLog[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([userId, archivedAt, position])
+  @@map("habits")
+}
+
+model HabitLog {
+  id           String         @id @default(cuid())
+  habitId     String
+  habit       Habit          @relation(fields: [habitId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date        DateTime       // user's local calendar day, date only
+  status String @default("COMPLETED")
+  note        String?
+  completedAt DateTime?
+
+  @@unique([habitId, date])
+  @@index([userId, date])
+  @@map("habit_logs")
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// CORE: USER / SESSION
+// ─────────────────────────────────────────────────────────────────────────
+
+model User {
+  id             String   @id @default(cuid())
+  email          String   @unique
+  passwordHash   String
+  name           String
+  avatarUrl      String?
+  timezone       String   @default("Asia/Tashkent")
+  locale         String   @default("en")
+  themePreference String  @default("dark") // "dark" | "light" | "system"
+  emailVerified  Boolean @default(false)
+  // TOTP two-factor (V2-05). Secret is AES-256-GCM encrypted at rest with
+  // TWO_FACTOR_ENCRYPTION_KEY; `totpEnabledAt` null + secret set = pending setup.
+  // `totpLastCounter` is the last accepted TOTP counter (replay protection).
+  totpSecretEnc  String?
+  totpEnabledAt  DateTime?
+  totpLastCounter Int     @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  sessions             Session[]
+  passwordResetTokens      PasswordResetToken[]
+  emailVerificationTokens EmailVerificationToken[]
+  oauthAccounts            OAuthAccount[]
+  tasks                Task[]
+  habits               Habit[]
+  habitLogs            HabitLog[]
+  projects             Project[]
+  projectMemberships   ProjectMember[]
+  events               CalendarEvent[]
+  calendarEventOverrides CalendarEventOverride[]
+  notes                Note[]
+  reminders            Reminder[]
+  notifications        Notification[]
+  tags                 Tag[]
+  activityLogs         ActivityLog[]
+  integrationAccounts  IntegrationAccount[]
+  messages             Message[]
+  emailMessages        EmailMessage[]
+  dailyBriefings       DailyBriefing[]
+  timeEntries          TimeEntry[]
+  analyticsSnapshots   AnalyticsSnapshot[]
+  taskComments         TaskComment[]
+  outboundEmails       OutboundEmail[]
+  totpBackupCodes      TotpBackupCode[]
+  totpLoginChallenges  TotpLoginChallenge[]
+  pushSubscriptions    PushSubscription[]
+
+  @@map("users")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash    String   @unique
+  userAgent    String?
+  ipAddress    String?
+  expiresAt    DateTime
+  createdAt    DateTime @default(now())
+  revokedAt    DateTime?
+  // Step-up ("sudo") verification for sensitive operations (V2-09): set by
+  // POST /auth/sudo after a fresh password / TOTP / Google credential check.
+  // Sensitive endpoints require this to be within the last 10 minutes.
+  sudoVerifiedAt DateTime?
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+  @@map("password_reset_tokens")
+}
+
+model EmailVerificationToken {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+  @@map("email_verification_tokens")
+}
+
+model OAuthAccount {
+  id             String   @id @default(cuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  provider       String   // "google"
+  providerUserId String
+  email          String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([provider, providerUserId])
+  @@index([userId])
+  @@map("oauth_accounts")
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// TASKS
+// ─────────────────────────────────────────────────────────────────────────
+
+model Task {
+  id                String       @id @default(cuid())
+  userId            String
+  user              User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  title             String
+  description       String?
+  status String @default("TODO")
+  priority String @default("MEDIUM")
+
+  dueDate           DateTime?
+  startDate         DateTime?
+  estimatedDuration Int?         // minutes
+  actualDuration    Int?         // minutes, derived/adjusted from TimeEntry
+
+  projectId         String?
+  project           Project?     @relation(fields: [projectId], references: [id], onDelete: SetNull)
+
+  parentTaskId      String?
+  parentTask        Task?        @relation("TaskSubtasks", fields: [parentTaskId], references: [id], onDelete: Cascade)
+  subtasks          Task[]       @relation("TaskSubtasks")
+
+  recurrenceFreq String @default("NONE")
+  recurrenceRule    String?      // RFC 5545 RRULE string when CUSTOM/complex
+
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  completedAt       DateTime?
+
+  tags              TaskTag[]
+  comments          TaskComment[]
+  reminders         Reminder[]
+  timeEntries       TimeEntry[]
+
+  @@index([userId, status])
+  @@index([projectId])
+  @@index([dueDate])
+  @@map("tasks")
+}
+
+model TaskComment {
+  id        String   @id @default(cuid())
+  taskId    String
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  body      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([taskId])
+  @@map("task_comments")
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// PROJECTS
+// ─────────────────────────────────────────────────────────────────────────
+
+model Project {
+  id          String        @id @default(cuid())
+  ownerId     String
+  owner       User          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  name        String
+  description String?
+  status String @default("PLANNING")
+  priority String @default("MEDIUM")
+  deadline    DateTime?
+
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  tasks       Task[]
+  events      CalendarEvent[]
+  notes       Note[]
+  members     ProjectMember[]
+  tags        ProjectTag[]
+
+  // NOTE: progress % is NEVER stored as a static field — it is always
+  // computed at read-time from related Task counts (see docs/DATABASE.md §Project).
+
+  @@index([ownerId, status])
+  @@map("projects")
+}
+
+model ProjectMember {
+  id        String            @id @default(cuid())
+  projectId String
+  project   Project           @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role String @default("EDITOR")
+  joinedAt  DateTime          @default(now())
+
+  @@unique([projectId, userId])
+  @@map("project_members")
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// CALENDAR
+// ─────────────────────────────────────────────────────────────────────────
+
+model CalendarEvent {
+  id              String              @id @default(cuid())
+  userId          String
+  user            User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  title           String
+  description     String?
+  startAt         DateTime
+  endAt           DateTime
+  timezone        String              @default("Asia/Tashkent")
+  location        String?
+  category String @default("OTHER")
+  priority String @default("MEDIUM")
+  status String @default("CONFIRMED")
+
+  recurrenceFreq String @default("NONE")
+  recurrenceRule  String?
+
+  projectId       String?
+  project         Project?            @relation(fields: [projectId], references: [id], onDelete: SetNull)
+
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  reminders       Reminder[]
+  overrides       CalendarEventOverride[]
+
+  @@index([userId, startAt])
+  @@index([projectId])
+  @@map("calendar_events")
+}
+
+/// Per-occurrence exception for a recurring series (V2-08): a single
+/// occurrence can be cancelled ("skip") or moved/renamed without touching
+/// the rest of the series. `occurrenceStartAt` is the ORIGINAL (pre-override)
+/// start instant of that occurrence in the series timezone.
+model CalendarEventOverride {
+  id                String        @id @default(cuid())
+  seriesId          String
+  series            CalendarEvent @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  userId            String
+  user              User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  occurrenceStartAt DateTime
+  cancelled         Boolean       @default(false)
+  title             String?
+  description       String?
+  startAt           DateTime?
+  endAt             DateTime?
+  location          String?
+
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@unique([seriesId, occurrenceStartAt])
+  @@index([seriesId])
+  @@index([userId])
+  @@map("calendar_event_overrides")
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// NOTES
+// ─────────────────────────────────────────────────────────────────────────
+
+model Note {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  title     String
+  content   String
+  type String @default("NOTE")
+
+  projectId String?
+  project   Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  taskId    String?
+  eventId   String?  // no FK-enforced relation for CalendarEvent to keep model additive; validated at service layer
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tags NoteTag[]
+
+  // Reserved for future semantic search (see docs/AI_CONTRACT.md §Knowledge Search):
+  // embedding vector storage will be added via a separate NoteEmbedding model
+  // once pgvector (or equivalent) is approved as an architecture change.
+
+  @@index([userId])
+  @@index([projectId])
+  @@map("notes")
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// REMINDERS / NOTIFICATIONS
+// ─────────────────────────────────────────────────────────────────────────
+
+model Reminder {
+  id           String          @id @default(cuid())
+  userId       String
+  user         User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  title        String
+  remindAt     DateTime
+  channel String @default("BROWSER")
+  status String @default("SCHEDULED")
+  retryCount   Int             @default(0)
+  lastError    String?
+
+  taskId       String?
+  task         Task?           @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  eventId      String?
+  event        CalendarEvent?  @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  sentAt       DateTime?
+
+  @@index([userId, status, remindAt])
+  @@index([status, remindAt])
+  @@map("reminders")
+}
+
+model Notification {
+  id         String               @id @default(cuid())
+  userId     String
+  user       User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  type String
+  title      String
+  message    String
+  priority String @default("NORMAL")
+  read       Boolean              @default(false)
+
+  entityType String?
+  entityId   String?
+
+  createdAt  DateTime             @default(now())
+  expiresAt  DateTime?
+  readAt     DateTime?
+
+  @@index([userId, read])
+  @@index([userId, createdAt])
+  @@map("notifications")
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// TAGS
+// ─────────────────────────────────────────────────────────────────────────
+
+model Tag {
+  id        String       @id @default(cuid())
+  userId    String
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  color     String?
+  createdAt DateTime     @default(now())
+
+  taskTags    TaskTag[]
+  projectTags ProjectTag[]
+  noteTags    NoteTag[]
+
+  @@unique([userId, name])
+  @@map("tags")
+}
+
+model TaskTag {
+  taskId String
+  task   Task   @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  tagId  String
+  tag    Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([taskId, tagId])
+  @@map("task_tags")
+}
+
+model ProjectTag {
+  projectId String
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  tagId     String
+  tag       Tag     @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, tagId])
+  @@map("project_tags")
+}
+
+model NoteTag {
+  noteId String
+  note   Note   @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  tagId  String
+  tag    Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([noteId, tagId])
+  @@map("note_tags")
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// ACTIVITY LOG / AUDIT
+// ─────────────────────────────────────────────────────────────────────────
+
+model ActivityLog {
+  id         String         @id @default(cuid())
+  userId     String
+  user       User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  action String
+  entityType String
+  entityId   String
+  metadata String?
+
+  createdAt  DateTime       @default(now())
+
+  @@index([userId, createdAt])
+  @@index([entityType, entityId])
+  @@map("activity_logs")
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// INTEGRATIONS
+// ─────────────────────────────────────────────────────────────────────────
+
+// Catalog of providers available in this deployment (not per-user).
+model Integration {
+  id           String                  @id @default(cuid())
+  provider String @unique
+  displayName  String
+  enabled      Boolean                 @default(true)
+  createdAt    DateTime                @default(now())
+  updatedAt    DateTime                @updatedAt
+
+  accounts     IntegrationAccount[]
+
+  @@map("integrations")
+}
+
+// Per-user connection to a provider (OAuth tokens etc. are encrypted at rest;
+// see docs/INTEGRATIONS.md §Security).
+model IntegrationAccount {
+  id              String            @id @default(cuid())
+  userId          String
+  user            User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  integrationId   String
+  integration     Integration       @relation(fields: [integrationId], references: [id], onDelete: Cascade)
+
+  status String @default("DISCONNECTED")
+  externalAccountId String?
+  accessTokenEnc  String?           // encrypted, never returned via API
+  refreshTokenEnc String?           // encrypted, never returned via API
+  scope           String?
+  expiresAt       DateTime?
+  lastSyncedAt    DateTime?
+  lastError       String?
+
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  @@unique([userId, integrationId])
+  @@map("integration_accounts")
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// MESSAGES / EMAIL (from connected chat & email integrations)
+// ─────────────────────────────────────────────────────────────────────────
+
+model Message {
+  id         String        @id @default(cuid())
+  userId     String
+  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  source String
+  externalId String?       // id in the source system, for idempotent sync
+  sender     String
+  body       String
+  read       Boolean       @default(false)
+  receivedAt DateTime
+
+  createdAt  DateTime      @default(now())
+
+  @@unique([source, externalId])
+  @@index([userId, read])
+  @@map("messages")
+}
+
+model EmailMessage {
+  id         String      @id @default(cuid())
+  userId     String
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  externalId String      // id in the source mailbox, for idempotent sync
+  provider String
+  folder String @default("INBOX")
+  from       String
+  to String
+  subject    String
+  bodyPreview String?
+  read       Boolean     @default(false)
+  receivedAt DateTime
+
+  createdAt  DateTime    @default(now())
+
+  @@unique([provider, externalId])
+  @@index([userId, folder, read])
+  @@map("email_messages")
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// DAILY BRIEFING
+// ─────────────────────────────────────────────────────────────────────────
+
+model DailyBriefing {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  date        DateTime // truncated to day, in user's timezone at generation time
+  summary     String   // rendered text (template- or AI-generated per docs/AI_CONTRACT.md)
+  stats String // structured snapshot: meetingsCount, activeTasks, overdueTasks, etc.
+  generatedBy String   @default("template") // "template" | "ai"
+
+  createdAt   DateTime @default(now())
+
+  @@unique([userId, date])
+  @@map("daily_briefings")
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// TIME TRACKING
+// ─────────────────────────────────────────────────────────────────────────
+
+model TimeEntry {
+  id        String          @id @default(cuid())
+  userId    String
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  taskId    String?
+  task      Task?           @relation(fields: [taskId], references: [id], onDelete: SetNull)
+
+  startedAt DateTime
+  endedAt   DateTime?
+  durationMinutes Int?      // denormalized once endedAt is set, for fast aggregation
+  source String @default("MANUAL")
+  note      String?
+
+  createdAt DateTime        @default(now())
+
+  @@index([userId, startedAt])
+  @@index([taskId])
+  @@map("time_entries")
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// ANALYTICS
+// ─────────────────────────────────────────────────────────────────────────
+
+// Precomputed aggregation snapshots produced by the analytics worker so the
+// Analytics API can serve historical periods without recomputation.
+// Never used as a substitute for real-time "Today" figures — those are
+// always computed live. See docs/DATABASE.md §Analytics.
+model AnalyticsSnapshot {
+  id             String          @id @default(cuid())
+  userId         String
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  period String
+  periodStart    DateTime
+  periodEnd      DateTime
+
+  tasksCompleted Int
+  tasksOverdue   Int
+  completionRate Float
+  scheduledMinutes Int
+  actualMinutes  Int
+  meetingMinutes Int
+  focusMinutes   Int
+  habitsCompleted Int                @default(0)
+
+  computedAt     DateTime        @default(now())
+
+  @@unique([userId, period, periodStart])
+  @@map("analytics_snapshots")
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// RATE LIMITING (V2-03)
+// ─────────────────────────────────────────────────────────────────────────
+
+// One row per throttler key. The key is stored only as its SHA-256 hash, so
+// tracker values (client IPs, login emails) never land in the database in
+// plaintext. `expiresAt` is the end of the fixed window that started at
+// `windowStart`; `blockedUntil` is set once `count` exceeds the limit.
+model RateLimit {
+  keyHash      String    @id
+  windowStart  DateTime
+  expiresAt    DateTime
+  count        Int
+  blockedUntil DateTime?
+  updatedAt    DateTime  @updatedAt
+
+  @@index([expiresAt])
+  @@map("rate_limits")
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// EMAIL OUTBOX (V2-16)
+// ─────────────────────────────────────────────────────────────────────────
+
+// Transactional email queue. Auth flows insert a row in the same transaction
+// as the token they reference; a dispatcher in the API process sends due rows
+// (claim via conditional update, so multiple API instances are safe). The raw
+// token only ever exists inside the not-yet-sent body — the token tables keep
+// hashes only. Reminder emails are NOT routed here: the reminders worker has
+// its own durable queue (the Reminder row itself).
+model OutboundEmail {
+  id           String              @id @default(cuid())
+  userId       String?
+  user         User?               @relation(fields: [userId], references: [id], onDelete: SetNull)
+  toEmail      String
+  subject      String
+  bodyText     String
+  bodyHtml     String?
+  status String @default("PENDING")
+  attempts     Int                 @default(0)
+  lastError    String?
+  nextAttemptAt DateTime           @default(now())
+  sentAt       DateTime?
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+
+  @@index([status, nextAttemptAt])
+  @@index([userId])
+  @@map("outbound_emails")
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// TWO-FACTOR AUTH (V2-05)
+// ─────────────────────────────────────────────────────────────────────────
+
+/// Short-lived second step after a correct password / Google credential.
+/// Only the SHA-256 hash of the client-held token is stored; attempts are
+/// capped and the challenge is single-use.
+model TotpLoginChallenge {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  attempts  Int       @default(0)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+  @@map("totp_login_challenges")
+}
+
+/// One-time recovery codes, stored only as SHA-256 hashes of the normalized
+/// code. Plaintext codes are shown to the user exactly once, at enrollment.
+model TotpBackupCode {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  codeHash  String    @unique
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+  @@map("totp_backup_codes")
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// WEB PUSH SUBSCRIPTIONS (V2-06)
+// ─────────────────────────────────────────────────────────────────────────
+
+/// One browser push subscription per (user, endpoint). The endpoint URL and
+/// the p256dh/auth keys are stored server-side only; they are never returned
+/// to other users. Dead endpoints (404/410 from the push service) are pruned
+/// by the reminders worker after a send attempt.
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@map("push_subscriptions")
+}
